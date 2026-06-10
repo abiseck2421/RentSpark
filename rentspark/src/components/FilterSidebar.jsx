@@ -1,0 +1,131 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { ChevronDown } from 'lucide-react';
+
+const FilterSidebar = ({
+  onlyAvailable,
+  setOnlyAvailable,
+  locationFilter,
+  setLocationFilter,
+  typeFilter,
+  setTypeFilter,
+  maxPriceFilter,
+  setMaxPriceFilter
+}) => {
+  const [isTypeOpen, setIsTypeOpen] = useState(false);
+  const typeRef = useRef(null);
+
+  const propertyTypes = [
+    { label: "All Types", value: "" },
+    { label: "Apartment", value: "Apartment" },
+    { label: "House", value: "House" },
+    { label: "Room", value: "Room" },
+    { label: "PG / Co-living", value: "PG" }
+  ];
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (typeRef.current && !typeRef.current.contains(event.target)) {
+        setIsTypeOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <aside className="w-full md:w-72 bg-white border-r border-gray-300 p-6 flex-shrink-0 md:overflow-y-auto z-10 shadow-[2px_0_8px_rgba(0,0,0,0.05)] sticky top-0 h-screen">
+      <h2 className="text-xl font-bold mb-6 text-gray-900">Filters</h2>
+      
+      <div className="space-y-6">
+        {/* Checkbox */}
+        <label className="flex items-center space-x-3 cursor-pointer group">
+          <div className="relative flex items-center justify-center w-5 h-5">
+            <input 
+              type="checkbox" 
+              checked={onlyAvailable}
+              onChange={(e) => setOnlyAvailable(e.target.checked)}
+              className="peer appearance-none w-5 h-5 border-2 border-gray-300 rounded-md checked:bg-blue-600 checked:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all cursor-pointer bg-white"
+            />
+            <svg className="absolute w-3 h-3 text-white pointer-events-none opacity-0 peer-checked:opacity-100 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <span className="text-gray-700 font-medium group-hover:text-gray-900 transition-colors">Only show available</span>
+        </label>
+
+        <hr className="border-gray-300" />
+
+        {/* Location */}
+        <div className="flex flex-col space-y-2">
+          <label className="text-sm font-semibold text-gray-700">Location</label>
+          <input 
+            type="text" 
+            placeholder="Search by neighborhood..."
+            value={locationFilter}
+            onChange={(e) => setLocationFilter(e.target.value)}
+            className="px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-400 text-gray-900 font-medium"
+          />
+        </div>
+
+        {/* Property Type */}
+        <div className="flex flex-col space-y-2">
+          <label className="text-sm font-semibold text-gray-700">Property Type</label>
+          <div className="relative" ref={typeRef}>
+            <div 
+              className="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent transition-all text-gray-900 font-medium cursor-pointer flex justify-between items-center"
+              onClick={() => setIsTypeOpen(!isTypeOpen)}
+            >
+              <span>{propertyTypes.find(t => t.value === typeFilter)?.label || "All Types"}</span>
+              <ChevronDown size={16} className={`text-gray-400 transition-transform ${isTypeOpen ? 'rotate-180' : ''}`} />
+            </div>
+            
+            {isTypeOpen && (
+              <div className="absolute top-full left-0 w-full mt-1 bg-white rounded-lg shadow-xl border border-gray-300 overflow-hidden z-20">
+                {propertyTypes.map((type) => (
+                  <div 
+                    key={type.value}
+                    className="px-4 py-2.5 hover:bg-blue-50 hover:text-blue-600 cursor-pointer text-gray-600 font-medium transition-colors"
+                    onClick={() => {
+                      setTypeFilter(type.value);
+                      setIsTypeOpen(false);
+                    }}
+                  >
+                    {type.label}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Max Price */}
+        <div className="flex flex-col space-y-2">
+          <label className="text-sm font-semibold text-gray-700">Max Price (₹)</label>
+          <input 
+            type="number" 
+            min="0"
+            step="100"
+            placeholder="e.g. 5000"
+            value={maxPriceFilter}
+            onChange={(e) => setMaxPriceFilter(e.target.value)}
+            className="px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-400 text-gray-900 font-medium"
+          />
+        </div>
+        
+        <button 
+          onClick={() => {
+            setOnlyAvailable(false);
+            setLocationFilter('');
+            setTypeFilter('');
+            setMaxPriceFilter('');
+          }}
+          className="w-full mt-4 py-2.5 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-all bg-white border border-gray-300 shadow-sm hover:shadow-md hover:bg-gray-50 rounded-lg active:scale-[0.98] cursor-pointer"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </aside>
+  );
+};
+
+export default FilterSidebar;
