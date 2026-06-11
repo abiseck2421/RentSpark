@@ -11,10 +11,12 @@ const Rentals = () => {
   const [properties, setProperties] = useState([]);
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const [locationFilter, setLocationFilter] = useState(state?.locationFilter || '');
   const [typeFilter, setTypeFilter] = useState(state?.typeFilter || '');
   const [maxPriceFilter, setMaxPriceFilter] = useState(state?.maxPriceFilter || '');
+  const [hasError, setHasError] = useState(false);
 
   const fetchProperties = async () => {
     try {
@@ -24,8 +26,11 @@ const Rentals = () => {
         available: onlyAvailable
       });
       setProperties(data);
+      setHasError(false);
     } catch (err) {
       console.error("Fetch failed:", err);
+      setProperties([]);
+      setHasError(true);
     }
   };
 
@@ -39,10 +44,20 @@ const Rentals = () => {
       available: onlyAvailable
     })
       .then((data) => {
-        if (!cancelled) setProperties(data);
+        if (!cancelled) {
+          setProperties(data);
+          setHasError(false);
+        }
       })
       .catch((err) => {
-        console.error("Fetch failed:", err);
+        if (!cancelled) {
+          console.error("Fetch failed:", err);
+          setProperties([]);
+          setHasError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
 
     return () => {
@@ -106,12 +121,18 @@ const Rentals = () => {
           <div className="flex justify-between items-end mb-6">
             <div>
               <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Rentals in RentSpark</h1>
-              <p className="text-gray-500 mt-1 font-medium">Find your perfect home from {filteredProperties.length} matches</p>
+              {!loading && (
+                <p className="text-gray-500 mt-1 font-medium">Find your perfect home from {filteredProperties.length} matches</p>
+              )}
             </div>
           </div>
           
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 pb-20">
-            {filteredProperties.length > 0 ? (
+            {loading ? (
+              <div className="col-span-full flex justify-center py-20">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+              </div>
+            ) : filteredProperties.length > 0 ? (
               filteredProperties.map(property => (
                 <PropertyCard 
                   key={property.id} 
@@ -128,19 +149,21 @@ const Rentals = () => {
                 <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
                   <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-1">No matching properties</h3>
-                <p className="text-gray-500 max-w-sm mb-6">We couldn't find any rentals that match your current filters. Try adjusting your search criteria.</p>
-                <button 
-                  onClick={() => {
-                    setOnlyAvailable(false);
-                    setLocationFilter('');
-                    setTypeFilter('');
-                    setMaxPriceFilter('');
-                  }}
-                  className="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm cursor-pointer"
-                >
-                  Clear All Filters
-                </button>
+                <h3 className="text-lg font-bold text-gray-900 mb-1">{hasError ? "Couldn't load properties" : "No matching properties"}</h3>
+                <p className="text-gray-500 max-w-sm mb-6">{hasError ? "Properties could not be loaded right now. Please check your connection and try again." : "We couldn't find any rentals that match your current filters. Try adjusting your search criteria."}</p>
+                {!hasError && (
+                  <button 
+                    onClick={() => {
+                      setOnlyAvailable(false);
+                      setLocationFilter('');
+                      setTypeFilter('');
+                      setMaxPriceFilter('');
+                    }}
+                    className="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm cursor-pointer"
+                  >
+                    Clear All Filters
+                  </button>
+                )}
               </div>
             )}
           </div>

@@ -11,7 +11,7 @@ export default function FeaturedProperties() {
   useEffect(() => {
     const fetchProperties = async () => {
       try {
-        const data = await getProperties({ limit: 8, available: true });
+        const data = await getProperties({ limit: 8 });
         setProperties(data);
         setHasError(false);
       } catch {
