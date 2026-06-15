@@ -24,7 +24,7 @@ export const bookProperty = async (id) => {
     const res = await fetch(`${BASE_URL}/bookings/${id}`, {
       method: "POST",
     });
-
+    
     const data = await res.json();
 
     if (!res.ok) throw new Error(data.error || "Booking failed");

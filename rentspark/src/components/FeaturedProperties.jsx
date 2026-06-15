@@ -11,7 +11,7 @@ export default function FeaturedProperties() {
   useEffect(() => {
     const fetchProperties = async () => {
       try {
-        const data = await getProperties({ limit: 8 });
+        const data = await getProperties({ limit: 8, available: true });
         setProperties(data);
         setHasError(false);
       } catch {
@@ -26,7 +26,7 @@ export default function FeaturedProperties() {
   }, []);
 
   return (
-    <section className="pb-20 pt-12 md:pt-16 bg-gray-900">
+    <section className="pb-20 pt-6 md:pt-10 bg-gray-900">
       <div className="max-w-[90rem] mx-auto px-4 md:px-10">
         <div className="flex justify-between items-end mb-6 md:mb-8">
           <div>
@@ -60,10 +60,19 @@ export default function FeaturedProperties() {
           </div>
         ) : (
           <div className="border border-gray-700 bg-gray-950/60 rounded-xl px-6 py-12 text-center">
-            <h3 className="text-xl font-bold text-white mb-2">No featured properties yet</h3>
-            <p className="text-gray-400">
-              {hasError ? "Properties could not be loaded right now." : "Add properties in the database to show them here."}
+            <h3 className="text-xl font-bold text-white mb-2">{hasError ? "Couldn't load featured properties" : "No featured properties available"}</h3>
+            <p className="text-gray-400 mb-6">
+              {hasError ? "Properties could not be loaded right now." : "All featured properties are currently booked. Browse all rentals to find your next home."}
             </p>
+            {!hasError && (
+              <Link
+                to="/rentals"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                Browse All Rentals
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+              </Link>
+            )}
           </div>
         )}
         

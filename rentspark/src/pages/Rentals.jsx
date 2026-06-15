@@ -149,20 +149,38 @@ const Rentals = () => {
                 <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
                   <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-1">{hasError ? "Couldn't load properties" : "No matching properties"}</h3>
-                <p className="text-gray-500 max-w-sm mb-6">{hasError ? "Properties could not be loaded right now. Please check your connection and try again." : "We couldn't find any rentals that match your current filters. Try adjusting your search criteria."}</p>
-                {!hasError && (
-                  <button 
-                    onClick={() => {
-                      setOnlyAvailable(false);
-                      setLocationFilter('');
-                      setTypeFilter('');
-                      setMaxPriceFilter('');
-                    }}
-                    className="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm cursor-pointer"
-                  >
-                    Clear All Filters
-                  </button>
+                {hasError ? (
+                  <>
+                    <h3 className="text-lg font-bold text-gray-900 mb-1">Couldn't load properties</h3>
+                    <p className="text-gray-500 max-w-sm mb-6">Properties could not be loaded right now. Please check your connection and try again.</p>
+                  </>
+                ) : onlyAvailable && !locationFilter && !typeFilter && !maxPriceFilter ? (
+                  <>
+                    <h3 className="text-lg font-bold text-gray-900 mb-1">All properties are booked</h3>
+                    <p className="text-gray-500 max-w-sm mb-6">There are no available rentals right now. Turn off the filter to browse all listings.</p>
+                    <button 
+                      onClick={() => setOnlyAvailable(false)}
+                      className="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm cursor-pointer"
+                    >
+                      Show All Properties
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <h3 className="text-lg font-bold text-gray-900 mb-1">No matching properties</h3>
+                    <p className="text-gray-500 max-w-sm mb-6">We couldn't find any rentals that match your current filters. Try adjusting your search criteria.</p>
+                    <button 
+                      onClick={() => {
+                        setOnlyAvailable(false);
+                        setLocationFilter('');
+                        setTypeFilter('');
+                        setMaxPriceFilter('');
+                      }}
+                      className="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm cursor-pointer"
+                    >
+                      Clear All Filters
+                    </button>
+                  </>
                 )}
               </div>
             )}
