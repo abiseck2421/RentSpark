@@ -61,4 +61,31 @@ router.get('/', async (req, res) => {
   }
 });
 
+// GET /api/properties/:id
+router.get('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const [rows] = await pool.execute('SELECT * FROM properties WHERE id = ?', [id]);
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Property not found' });
+    }
+
+    const property = rows[0];
+    property.available = Boolean(property.available);
+
+    if (typeof property.images === 'string') {
+      try { property.images = JSON.parse(property.images); } catch { property.images = []; }
+    }
+    if (typeof property.amenities === 'string') {
+      try { property.amenities = JSON.parse(property.amenities); } catch { property.amenities = []; }
+    }
+
+    res.json(property);
+  } catch (error) {
+    console.error('Error fetching property:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 module.exports = router;

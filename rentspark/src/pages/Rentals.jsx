@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import toast from 'react-hot-toast';
 import FilterSidebar from '../components/FilterSidebar';
 import PropertyCard from '../components/PropertyCard';
 import MapView from '../components/MapView';
-import { getProperties, bookProperty } from '../api';
+import { getProperties } from '../api';
 
 const Rentals = () => {
   const { state } = useLocation();
@@ -37,6 +36,7 @@ const Rentals = () => {
   // Apply API fetching when filters change
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
 
     getProperties({
       type: typeFilter,
@@ -64,22 +64,6 @@ const Rentals = () => {
       cancelled = true;
     };
   }, [typeFilter, maxPriceFilter, onlyAvailable]);
-
-  const handleBooking = async (id) => {
-    try {
-      const res = await bookProperty(id);
-      if (!res) {
-        toast.error("Booking failed");
-        return;
-      }
-      toast.success("Booking successful!");
-      // Refetch latest data
-      await fetchProperties();
-    } catch (err) {
-      console.error(err);
-      toast.error("Something went wrong");
-    }
-  };
 
   // Location filter remains local, while others are offloaded to Backend API
   const filteredProperties = properties.filter(property => {
@@ -139,7 +123,6 @@ const Rentals = () => {
                   id={`property-${property.id}`}
                   property={property} 
                   isHovered={hoveredPropertyId === property.id}
-                  onBook={handleBooking} 
                   onMouseEnter={() => setHoveredPropertyId(property.id)}
                   onMouseLeave={() => setHoveredPropertyId(null)}
                 />
@@ -159,7 +142,10 @@ const Rentals = () => {
                     <h3 className="text-lg font-bold text-gray-900 mb-1">All properties are booked</h3>
                     <p className="text-gray-500 max-w-sm mb-6">There are no available rentals right now. Turn off the filter to browse all listings.</p>
                     <button 
-                      onClick={() => setOnlyAvailable(false)}
+                      onClick={() => {
+                        setLoading(true);
+                        setOnlyAvailable(false);
+                      }}
                       className="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm cursor-pointer"
                     >
                       Show All Properties
@@ -171,6 +157,7 @@ const Rentals = () => {
                     <p className="text-gray-500 max-w-sm mb-6">We couldn't find any rentals that match your current filters. Try adjusting your search criteria.</p>
                     <button 
                       onClick={() => {
+                        setLoading(true);
                         setOnlyAvailable(false);
                         setLocationFilter('');
                         setTypeFilter('');

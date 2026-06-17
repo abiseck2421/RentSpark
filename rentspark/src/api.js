@@ -19,6 +19,14 @@ export const getProperties = async (filters = {}) => {
   return await response.json();
 };
 
+export const getPropertyById = async (id) => {
+  const response = await fetch(`${BASE_URL}/properties/${id}`);
+  if (!response.ok) {
+    throw new Error(`Error: ${response.status} - Failed to fetch property`);
+  }
+  return await response.json();
+};
+
 export const bookProperty = async (id) => {
   try {
     const res = await fetch(`${BASE_URL}/bookings/${id}`, {

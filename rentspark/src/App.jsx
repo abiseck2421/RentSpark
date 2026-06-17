@@ -4,6 +4,7 @@ import { Toaster } from "react-hot-toast";
 import Home from "./pages/Home";
 import Rentals from "./pages/Rentals";
 import BecomeHost from "./pages/BecomeHost";
+import PropertyDetails from "./pages/PropertyDetails";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/rentals" element={<Rentals />} />
           <Route path="/host" element={<BecomeHost />} />
+          <Route path="/property/:id" element={<PropertyDetails />} />
         </Routes>
       </Router>
     </>

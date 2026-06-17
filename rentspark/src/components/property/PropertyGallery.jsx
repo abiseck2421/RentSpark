@@ -1,0 +1,126 @@
+import React, { useState, useEffect, useCallback } from 'react';
+
+const PLACEHOLDER_IMAGES = [
+  'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800',
+  'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&q=80&w=800',
+  'https://images.unsplash.com/photo-1560185893-a55cbc8c57e8?auto=format&fit=crop&q=80&w=800',
+  'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&q=80&w=800',
+  'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&q=80&w=800',
+];
+
+export default function PropertyGallery({ images, image, title }) {
+  const allImages = images?.length > 0 ? images : (image ? [image] : PLACEHOLDER_IMAGES);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  const handlePrev = useCallback(() => {
+    setSelectedIndex((i) => (i === 0 ? allImages.length - 1 : i - 1));
+  }, [allImages.length]);
+
+  const handleNext = useCallback(() => {
+    setSelectedIndex((i) => (i === allImages.length - 1 ? 0 : i + 1));
+  }, [allImages.length]);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const handler = (e) => {
+      if (e.key === 'Escape') setLightboxOpen(false);
+      if (e.key === 'ArrowLeft') handlePrev();
+      if (e.key === 'ArrowRight') handleNext();
+    };
+    document.addEventListener('keydown', handler);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', handler);
+      document.body.style.overflow = '';
+    };
+  }, [lightboxOpen, handlePrev, handleNext]);
+
+  return (
+    <>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 rounded-xl overflow-hidden">
+        <div
+          className="md:col-span-3 aspect-[4/3] md:aspect-auto relative group cursor-pointer overflow-hidden bg-gray-200"
+          onClick={() => setLightboxOpen(true)}
+        >
+          <img
+            src={allImages[selectedIndex]}
+            alt={`${title} - Image ${selectedIndex + 1}`}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
+          <button
+            aria-label="Open fullscreen gallery"
+            className="absolute bottom-4 right-4 bg-white/90 backdrop-blur text-gray-800 px-3 py-2 rounded-lg text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity shadow-lg flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" /></svg>
+            Show all photos
+          </button>
+        </div>
+        <div className="hidden md:grid grid-cols-2 gap-3">
+          {allImages.slice(0, 4).map((src, i) => (
+            <button
+              key={i}
+              onClick={() => setSelectedIndex(i)}
+              className={`aspect-[4/3] overflow-hidden rounded-lg transition-all duration-200 ${
+                selectedIndex === i ? 'ring-2 ring-blue-500 ring-offset-2' : 'hover:ring-2 hover:ring-gray-300 hover:ring-offset-1'
+              }`}
+            >
+              <img
+                src={src}
+                alt={`${title} thumbnail ${i + 1}`}
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
+          role="dialog"
+          aria-label="Image gallery lightbox"
+          aria-modal="true"
+        >
+          <button
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors z-10"
+            aria-label="Close lightbox"
+          >
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+
+          <button
+            onClick={handlePrev}
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors p-2"
+            aria-label="Previous image"
+          >
+            <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+
+          <div className="max-w-4xl max-h-[85vh] mx-16">
+            <img
+              src={allImages[selectedIndex]}
+              alt={`${title} - Image ${selectedIndex + 1}`}
+              className="w-full h-full object-contain"
+            />
+          </div>
+
+          <button
+            onClick={handleNext}
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors p-2"
+            aria-label="Next image"
+          >
+            <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
+          </button>
+
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/70 text-sm font-medium">
+            {selectedIndex + 1} / {allImages.length}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

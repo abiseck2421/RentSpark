@@ -62,7 +62,7 @@ export default function FeaturedProperties() {
           <div className="border border-gray-700 bg-gray-950/60 rounded-xl px-6 py-12 text-center">
             <h3 className="text-xl font-bold text-white mb-2">{hasError ? "Couldn't load featured properties" : "No featured properties available"}</h3>
             <p className="text-gray-400 mb-6">
-              {hasError ? "Properties could not be loaded right now." : "All featured properties are currently booked. Browse all rentals to find your next home."}
+              {hasError ? "Please check your connection and try again." : "All featured properties are currently booked. Browse all rentals to find your next home."}
             </p>
             {!hasError && (
               <Link
