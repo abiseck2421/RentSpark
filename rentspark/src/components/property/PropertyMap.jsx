@@ -7,7 +7,7 @@ export default function PropertyMap({ property }) {
   return (
     <div>
       <h2 className="text-2xl font-bold text-gray-900 mb-4">Location</h2>
-      <div className="rounded-xl overflow-hidden border border-gray-200">
+      <div className="rounded-xl overflow-hidden border border-gray-200 relative z-0">
         {hasCoords ? (
           <div className="h-[300px] md:h-[400px]">
             <MapContainer

@@ -135,7 +135,7 @@ export default function PropertyDetails() {
           </div>
 
           <div className="xl:col-span-1">
-            <div className="xl:sticky xl:top-6">
+            <div>
               <BookingSidebar property={property} />
             </div>
           </div>
