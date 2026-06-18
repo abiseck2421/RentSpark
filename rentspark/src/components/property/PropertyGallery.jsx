@@ -38,9 +38,9 @@ export default function PropertyGallery({ images, image, title }) {
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 rounded-xl overflow-hidden">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <div
-          className="md:col-span-3 aspect-[4/3] md:aspect-auto relative group cursor-pointer overflow-hidden bg-gray-200"
+          className="md:col-span-3 aspect-[4/3] md:aspect-auto relative group cursor-pointer overflow-hidden bg-gray-200 rounded-xl"
           onClick={() => setLightboxOpen(true)}
         >
           <img
@@ -57,21 +57,26 @@ export default function PropertyGallery({ images, image, title }) {
             Show all photos
           </button>
         </div>
-        <div className="hidden md:grid grid-cols-2 gap-3">
+        <div className="hidden md:grid grid-cols-2 grid-rows-2 gap-3">
           {allImages.slice(0, 4).map((src, i) => (
             <button
               key={i}
-              onClick={() => setSelectedIndex(i)}
-              className={`aspect-[4/3] overflow-hidden rounded-lg transition-all duration-200 ${
-                selectedIndex === i ? 'ring-2 ring-blue-500 ring-offset-2' : 'hover:ring-2 hover:ring-gray-300 hover:ring-offset-1'
+              onClick={i === 3 && allImages.length > 4 ? () => setLightboxOpen(true) : () => setSelectedIndex(i)}
+              className={`relative overflow-hidden rounded-lg transition-all duration-200 ${
+                selectedIndex === i && !(i === 3 && allImages.length > 4) ? 'ring-2 ring-blue-500 ring-offset-2' : 'hover:ring-2 hover:ring-gray-300 hover:ring-offset-1'
               }`}
             >
               <img
                 src={src}
                 alt={`${title} thumbnail ${i + 1}`}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover absolute inset-0"
                 loading="lazy"
               />
+              {i === 3 && allImages.length > 4 && (
+                <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
+                  <span className="text-white text-2xl font-bold">+{allImages.length - 4}</span>
+                </div>
+              )}
             </button>
           ))}
         </div>
