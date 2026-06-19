@@ -40,7 +40,7 @@ export default function PropertyGallery({ images, image, title }) {
     <>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <div
-          className="md:col-span-3 aspect-[4/3] md:h-[450px] relative group cursor-pointer overflow-hidden bg-gray-200 rounded-xl"
+          className="md:col-span-3 aspect-[4/3] md:h-[450px] relative group cursor-pointer overflow-hidden bg-gray-800 rounded-xl"
           onClick={() => setLightboxOpen(true)}
         >
           <img
@@ -51,7 +51,7 @@ export default function PropertyGallery({ images, image, title }) {
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
           <button
             aria-label="Open fullscreen gallery"
-            className="absolute bottom-4 right-4 bg-white/90 backdrop-blur text-gray-800 px-3 py-2 rounded-lg text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity shadow-lg flex items-center gap-2"
+            className="absolute bottom-4 right-4 bg-gray-900/90 backdrop-blur text-gray-200 px-3 py-2 rounded-lg text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity shadow-lg flex items-center gap-2 border border-gray-700"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" /></svg>
             Show all photos
@@ -63,7 +63,7 @@ export default function PropertyGallery({ images, image, title }) {
               key={i}
               onClick={i === 3 && allImages.length > 4 ? () => setLightboxOpen(true) : () => setSelectedIndex(i)}
               className={`relative overflow-hidden rounded-lg transition-all duration-200 h-24 ${
-                selectedIndex === i && !(i === 3 && allImages.length > 4) ? 'ring-2 ring-blue-500 ring-offset-2' : 'hover:ring-2 hover:ring-gray-300 hover:ring-offset-1'
+                selectedIndex === i && !(i === 3 && allImages.length > 4) ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-gray-900' : 'hover:ring-2 hover:ring-gray-600 hover:ring-offset-1 hover:ring-offset-gray-900'
               }`}
             >
               <img

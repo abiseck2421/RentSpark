@@ -41,7 +41,7 @@ export default function BookingSidebar({ property }) {
   const StatusBadge = ({ available }) => {
     if (available) {
       return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-green-50 text-green-700 border border-green-200">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-green-900/40 text-green-300 border border-green-700">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
@@ -51,7 +51,7 @@ export default function BookingSidebar({ property }) {
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-red-50 text-red-700 border border-red-200">
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-red-900/40 text-red-300 border border-red-700">
         <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
         Booked
       </span>
@@ -59,11 +59,11 @@ export default function BookingSidebar({ property }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+    <div className="bg-gray-800 rounded-2xl border border-gray-700 shadow-lg p-6 h-full">
       <div className="flex items-baseline justify-between mb-4">
         <div>
-          <span className="text-2xl font-black text-gray-900">₹{price.toLocaleString('en-IN')}</span>
-          <span className="text-gray-500 text-sm font-medium"> /month</span>
+          <span className="text-2xl font-black text-white">₹{price.toLocaleString('en-IN')}</span>
+          <span className="text-gray-300 text-sm font-medium"> /month</span>
         </div>
         <StatusBadge available={property.available} />
       </div>
@@ -72,43 +72,43 @@ export default function BookingSidebar({ property }) {
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Check-in</label>
+              <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Check-in</label>
               <input
                 type="date"
                 value={checkIn}
                 onChange={(e) => setCheckIn(e.target.value)}
                 min={new Date().toISOString().split('T')[0]}
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow"
+                className="w-full px-3 py-2.5 bg-gray-700 border border-gray-600 text-white rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Check-out</label>
+              <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Check-out</label>
               <input
                 type="date"
                 value={checkOut}
                 onChange={(e) => setCheckOut(e.target.value)}
                 min={checkIn || new Date().toISOString().split('T')[0]}
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow"
+                className="w-full px-3 py-2.5 bg-gray-700 border border-gray-600 text-white rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Guests</label>
-            <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+            <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Guests</label>
+            <div className="flex items-center border border-gray-600 rounded-lg overflow-hidden">
               <button
                 onClick={() => setGuests((g) => Math.max(1, g - 1))}
                 disabled={guests <= 1}
-                className="px-3 py-2.5 text-gray-500 hover:text-gray-700 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="px-3 py-2.5 text-gray-400 hover:text-white hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 aria-label="Decrease guests"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 12H4" /></svg>
               </button>
-              <span className="flex-1 text-center text-sm font-semibold text-gray-900">{guests}</span>
+              <span className="flex-1 text-center text-sm font-semibold text-white">{guests}</span>
               <button
                 onClick={() => setGuests((g) => Math.min(maxGuests, g + 1))}
                 disabled={guests >= maxGuests}
-                className="px-3 py-2.5 text-gray-500 hover:text-gray-700 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="px-3 py-2.5 text-gray-400 hover:text-white hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 aria-label="Increase guests"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" /></svg>
@@ -117,16 +117,16 @@ export default function BookingSidebar({ property }) {
           </div>
 
           {nights > 0 && (
-            <div className="border-t border-gray-100 pt-4 space-y-2">
-              <div className="flex justify-between text-sm text-gray-600">
+            <div className="border-t border-gray-700 pt-4 space-y-2">
+              <div className="flex justify-between text-sm text-gray-300">
                 <span>₹{price.toLocaleString('en-IN')} x {nights} {nights === 1 ? 'month' : 'months'}</span>
                 <span>₹{totalPrice.toLocaleString('en-IN')}</span>
               </div>
-              <div className="flex justify-between text-sm text-gray-600">
+              <div className="flex justify-between text-sm text-gray-300">
                 <span>Service fee</span>
                 <span>₹{(totalPrice * 0.1).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
               </div>
-              <div className="flex justify-between text-base font-bold text-gray-900 pt-2 border-t border-gray-100">
+              <div className="flex justify-between text-base font-bold text-white pt-2 border-t border-gray-700">
                 <span>Total</span>
                 <span>₹{(totalPrice + totalPrice * 0.1).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
               </div>
@@ -154,15 +154,15 @@ export default function BookingSidebar({ property }) {
         </div>
       ) : (
         <div className="text-center py-6">
-          <div className="w-14 h-14 mx-auto mb-3 bg-red-50 rounded-full flex items-center justify-center">
+          <div className="w-14 h-14 mx-auto mb-3 bg-red-900/30 rounded-full flex items-center justify-center">
             <svg className="w-7 h-7 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M6 18L18 6M6 6l12 12" /></svg>
           </div>
-          <p className="text-gray-900 font-semibold">This property is currently booked</p>
-          <p className="text-sm text-gray-500 mt-1">Check back later or browse other available properties.</p>
+          <p className="text-white font-semibold">This property is currently booked</p>
+          <p className="text-sm text-gray-400 mt-1">Check back later or browse other available properties.</p>
         </div>
       )}
 
-      <p className="text-xs text-gray-400 text-center mt-4">
+      <p className="text-xs text-gray-500 text-center mt-4">
         You won't be charged yet
       </p>
     </div>

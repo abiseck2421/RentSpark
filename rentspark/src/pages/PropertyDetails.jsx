@@ -39,10 +39,10 @@ export default function PropertyDetails() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mx-auto" />
-          <p className="text-gray-500 mt-4 font-medium">Loading property details...</p>
+          <p className="text-gray-400 mt-4 font-medium">Loading property details...</p>
         </div>
       </div>
     );
@@ -50,13 +50,13 @@ export default function PropertyDetails() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <div className="text-center max-w-md px-6">
-          <div className="w-16 h-16 mx-auto mb-4 bg-red-50 rounded-full flex items-center justify-center">
+          <div className="w-16 h-16 mx-auto mb-4 bg-red-900/30 rounded-full flex items-center justify-center">
             <svg className="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg>
           </div>
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Property not found</h2>
-          <p className="text-gray-500 mb-6">{error}</p>
+          <h2 className="text-xl font-bold text-white mb-2">Property not found</h2>
+          <p className="text-gray-400 mb-6">{error}</p>
           <Link
             to="/rentals"
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
@@ -72,37 +72,37 @@ export default function PropertyDetails() {
   if (!property) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-900 text-white">
       <Navbar />
       <div className="max-w-[90rem] mx-auto px-4 md:px-10 pt-24 pb-10">
-        <nav className="flex items-center gap-2 text-sm text-gray-500 mb-6" aria-label="Breadcrumb">
-          <Link to="/" className="hover:text-blue-600 transition-colors">Home</Link>
+        <nav className="flex items-center gap-2 text-sm text-gray-300 mb-6" aria-label="Breadcrumb">
+          <Link to="/" className="hover:text-blue-400 transition-colors">Home</Link>
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
-          <Link to="/rentals" className="hover:text-blue-600 transition-colors">Rentals</Link>
+          <Link to="/rentals" className="hover:text-blue-400 transition-colors">Rentals</Link>
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
-          <span className="text-gray-900 font-medium truncate max-w-[200px]">{property.title}</span>
+          <span className="text-gray-100 font-medium truncate max-w-[200px]">{property.title}</span>
         </nav>
 
         <div className="mb-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-3 mb-2">
-                <span className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full border border-blue-200 capitalize">
+                <span className="px-3 py-1 bg-blue-900/40 text-blue-300 text-xs font-semibold rounded-full border border-blue-700 capitalize">
                   {property.type}
                 </span>
                 <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
                   property.available
-                    ? 'bg-green-50 text-green-700 border border-green-200'
-                    : 'bg-red-50 text-red-700 border border-red-200'
+                    ? 'bg-green-900/40 text-green-300 border border-green-700'
+                    : 'bg-red-900/40 text-red-300 border border-red-700'
                 }`}>
-                  <span className={`relative inline-flex rounded-full h-2 w-2 ${property.available ? 'bg-green-500' : 'bg-red-500'}`} />
+                  <span className={`relative inline-flex rounded-full h-2 w-2 ${property.available ? 'bg-green-400' : 'bg-red-400'}`} />
                   {property.available ? 'Available' : 'Booked'}
                 </span>
               </div>
-              <h1 className="text-2xl md:text-3xl lg:text-4xl font-black text-gray-900 leading-tight">
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-black text-white leading-tight">
                 {property.title}
               </h1>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-gray-500">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-gray-300">
                 <span className="flex items-center gap-1.5 text-sm">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                   {property.location}
@@ -110,35 +110,34 @@ export default function PropertyDetails() {
                 {property.rating && (
                   <span className="flex items-center gap-1 text-sm">
                     <svg className="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                    <span className="font-semibold text-gray-900">{property.rating}</span>
+                    <span className="font-semibold text-white">{property.rating}</span>
                     <span className="text-gray-400">({property.reviewCount || 0} {property.reviewCount === 1 ? 'review' : 'reviews'})</span>
                   </span>
                 )}
               </div>
             </div>
             <div className="text-right flex-shrink-0">
-              <p className="text-sm text-gray-500 font-medium">Monthly Rent</p>
-              <p className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight">
+              <p className="text-sm text-gray-300 font-medium">Monthly Rent</p>
+              <p className="text-3xl md:text-4xl font-black text-white tracking-tight">
                 ₹{Number(property.price).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-          <div className="xl:col-span-2 space-y-10">
-            <PropertyGallery images={property.images} title={property.title} image={property.image} />
-            <PropertyInfo property={property} />
-            <PropertyMap property={property} />
-            <HostProfileCard property={property} />
-            <PropertyReviews property={property} />
-          </div>
-
-          <div className="xl:col-span-1">
-            <div>
+        <div className="space-y-10">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+            <div className="xl:col-span-2">
+              <PropertyGallery images={property.images} title={property.title} image={property.image} />
+            </div>
+            <div className="xl:col-span-1 h-full">
               <BookingSidebar property={property} />
             </div>
           </div>
+          <PropertyInfo property={property} />
+          <HostProfileCard property={property} />
+          <PropertyMap property={property} />
+          <PropertyReviews property={property} />
         </div>
       </div>
     </div>
