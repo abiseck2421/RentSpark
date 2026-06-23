@@ -135,8 +135,8 @@ export default function PropertyDetails() {
             </div>
           </div>
           <PropertyInfo property={property} />
-          <HostProfileCard property={property} />
           <PropertyMap property={property} />
+          <HostProfileCard property={property} />
           <PropertyReviews property={property} />
         </div>
       </div>
