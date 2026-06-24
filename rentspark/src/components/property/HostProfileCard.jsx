@@ -9,10 +9,10 @@ export default function HostProfileCard({ property }) {
   const initial = host.name.charAt(0).toUpperCase();
 
   return (
-    <div>
-      <h2 className="text-2xl font-bold text-white mb-4">Hosted by</h2>
-      <div className="bg-gray-800 rounded-xl border border-gray-700 p-5">
-        <div className="flex items-center gap-4">
+    <div className="h-full flex flex-col">
+      <h2 className="text-lg font-bold text-white mb-3">Hosted by</h2>
+      <div className="bg-gray-800 rounded-xl border border-gray-700 p-5 flex-1 flex items-center">
+        <div className="flex items-center gap-4 w-full">
           <div className="flex-shrink-0 w-14 h-14 rounded-full bg-gray-700 flex items-center justify-center text-lg font-bold text-gray-300 ring-2 ring-gray-600">
             {initial}
           </div>

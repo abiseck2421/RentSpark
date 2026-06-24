@@ -130,13 +130,17 @@ export default function PropertyDetails() {
             <div className="xl:col-span-2">
               <PropertyGallery images={property.images} title={property.title} image={property.image} />
             </div>
-            <div className="xl:col-span-1 h-full">
-              <BookingSidebar property={property} />
+            <div className="xl:col-span-1 flex flex-col h-full gap-4">
+              <div className="flex-[3] min-h-0">
+                <BookingSidebar property={property} />
+              </div>
+              <div className="flex-[2] min-h-0">
+                <HostProfileCard property={property} />
+              </div>
             </div>
           </div>
           <PropertyInfo property={property} />
           <PropertyMap property={property} />
-          <HostProfileCard property={property} />
           <PropertyReviews property={property} />
         </div>
       </div>
