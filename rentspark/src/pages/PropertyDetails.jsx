@@ -37,6 +37,10 @@ export default function PropertyDetails() {
     return () => { cancelled = true; };
   }, [id]);
 
+  const handleBookingComplete = () => {
+    getPropertyById(id).then((data) => setProperty(data));
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
@@ -132,7 +136,7 @@ export default function PropertyDetails() {
             </div>
             <div className="xl:col-span-1 flex flex-col h-full gap-4">
               <div className="flex-[3] min-h-0">
-                <BookingSidebar property={property} />
+                <BookingSidebar property={property} onBookingComplete={handleBookingComplete} />
               </div>
               <div className="flex-[2] min-h-0">
                 <HostProfileCard property={property} />
