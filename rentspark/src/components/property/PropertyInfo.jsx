@@ -42,6 +42,8 @@ export default function PropertyInfo({ property }) {
       value:
         spec.key === "area"
           ? `${property.area} sq.ft`
+          : spec.key === "bathrooms"
+          ? `${property.bathrooms} ${property.bathroom_type || ''}`.trim()
           : property[spec.key],
     }));
 

@@ -5,7 +5,9 @@ import toast from 'react-hot-toast';
 export default function HostForm() {
   const [loading, setLoading] = useState(false);
   const [isTypeOpen, setIsTypeOpen] = useState(false);
+  const [isBathroomTypeOpen, setIsBathroomTypeOpen] = useState(false);
   const typeRef = useRef(null);
+  const bathroomTypeRef = useRef(null);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
   const [formData, setFormData] = useState({
@@ -15,6 +17,7 @@ export default function HostForm() {
     price: '',
     bedrooms: '',
     bathrooms: '',
+    bathroom_type: '',
     description: ''
   });
 
@@ -34,6 +37,16 @@ export default function HostForm() {
     function handleClickOutside(event) {
       if (typeRef.current && !typeRef.current.contains(event.target)) {
         setIsTypeOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (bathroomTypeRef.current && !bathroomTypeRef.current.contains(event.target)) {
+        setIsBathroomTypeOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -82,6 +95,7 @@ export default function HostForm() {
         price: '',
         bedrooms: '',
         bathrooms: '',
+        bathroom_type: '',
         description: ''
       });
       setImageFile(null);
@@ -229,6 +243,39 @@ export default function HostForm() {
                 className="w-full bg-gray-50 border border-gray-300 rounded-xl pl-10 pr-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all hover:bg-white focus:bg-white" 
               />
             </div>
+          </div>
+        </div>
+
+        {/* Bathroom Type */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5 transition-colors">Bathroom Type</label>
+          <div className="relative group" ref={bathroomTypeRef}>
+            <div 
+              onClick={() => setIsBathroomTypeOpen(!isBathroomTypeOpen)}
+              className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all cursor-pointer hover:bg-white flex justify-between items-center"
+            >
+              <span className={formData.bathroom_type ? "text-gray-900" : "text-gray-500"}>
+                {formData.bathroom_type || "Select Type"}
+              </span>
+              <ChevronDown size={18} className={`text-gray-400 transition-transform ${isBathroomTypeOpen ? 'rotate-180' : ''}`} />
+            </div>
+            
+            {isBathroomTypeOpen && (
+              <div className="absolute left-0 top-full mt-2 w-full bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden z-50">
+                {["Private", "Shared"].map((type) => (
+                  <div 
+                    key={type}
+                    className="px-4 py-3 hover:bg-blue-50 hover:text-blue-600 cursor-pointer text-gray-600 font-medium transition-colors"
+                    onClick={() => {
+                      setFormData(prev => ({ ...prev, bathroom_type: type }));
+                      setIsBathroomTypeOpen(false);
+                    }}
+                  >
+                    {type}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
