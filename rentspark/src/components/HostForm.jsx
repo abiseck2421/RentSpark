@@ -1,13 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Home, MapPin, DollarSign, Bed, Bath, Image as ImageIcon, Upload, Loader2, ChevronDown } from 'lucide-react';
+import { Home, MapPin, DollarSign, Bed, Bath, Image as ImageIcon, Upload, Loader2, ChevronDown, Ruler } from 'lucide-react';
 import toast from 'react-hot-toast';
+
+const AMENITIES_LIST = [
+  'WiFi', 'Parking', 'Air Conditioning', 'Kitchen', 'TV',
+  'Washing Machine', 'Security', 'Power Backup', 'Gym', 'Pool', 'Elevator'
+];
 
 export default function HostForm() {
   const [loading, setLoading] = useState(false);
   const [isTypeOpen, setIsTypeOpen] = useState(false);
   const [isBathroomTypeOpen, setIsBathroomTypeOpen] = useState(false);
+  const [isFurnishedOpen, setIsFurnishedOpen] = useState(false);
   const typeRef = useRef(null);
   const bathroomTypeRef = useRef(null);
+  const furnishedRef = useRef(null);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
   const [formData, setFormData] = useState({
@@ -18,6 +25,9 @@ export default function HostForm() {
     bedrooms: '',
     bathrooms: '',
     bathroom_type: '',
+    area: '',
+    furnished: '',
+    amenities: [],
     description: ''
   });
 
@@ -53,9 +63,28 @@ export default function HostForm() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (furnishedRef.current && !furnishedRef.current.contains(event.target)) {
+        setIsFurnishedOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const toggleAmenity = (amenity) => {
+    setFormData(prev => ({
+      ...prev,
+      amenities: prev.amenities.includes(amenity)
+        ? prev.amenities.filter(a => a !== amenity)
+        : [...prev.amenities, amenity]
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -96,6 +125,9 @@ export default function HostForm() {
         bedrooms: '',
         bathrooms: '',
         bathroom_type: '',
+        area: '',
+        furnished: '',
+        amenities: [],
         description: ''
       });
       setImageFile(null);
@@ -246,6 +278,59 @@ export default function HostForm() {
           </div>
         </div>
 
+        {/* Area & Furnished */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label htmlFor="area" className="block text-sm font-medium text-gray-700 mb-1.5 transition-colors">Area (sq.ft)</label>
+            <div className="relative group">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <Ruler size={18} className="text-gray-400 group-focus-within:text-blue-500 transition-colors" />
+              </div>
+              <input 
+                type="number" 
+                id="area"
+                name="area"
+                value={formData.area}
+                onChange={handleChange}
+                min="0"
+                placeholder="1200" 
+                className="w-full bg-gray-50 border border-gray-300 rounded-xl pl-10 pr-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all hover:bg-white focus:bg-white" 
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5 transition-colors">Furnished</label>
+            <div className="relative group" ref={furnishedRef}>
+              <div 
+                onClick={() => setIsFurnishedOpen(!isFurnishedOpen)}
+                className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all cursor-pointer hover:bg-white flex justify-between items-center"
+              >
+                <span className={formData.furnished ? "text-gray-900" : "text-gray-500"}>
+                  {formData.furnished || "Select"}
+                </span>
+                <ChevronDown size={18} className={`text-gray-400 transition-transform ${isFurnishedOpen ? 'rotate-180' : ''}`} />
+              </div>
+              
+              {isFurnishedOpen && (
+                <div className="absolute left-0 top-full mt-2 w-full bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden z-50">
+                  {["Fully Furnished", "Semi Furnished", "Unfurnished"].map((option) => (
+                    <div 
+                      key={option}
+                      className="px-4 py-3 hover:bg-blue-50 hover:text-blue-600 cursor-pointer text-gray-600 font-medium transition-colors"
+                      onClick={() => {
+                        setFormData(prev => ({ ...prev, furnished: option }));
+                        setIsFurnishedOpen(false);
+                      }}
+                    >
+                      {option}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
         {/* Bathroom Type */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1.5 transition-colors">Bathroom Type</label>
@@ -276,6 +361,48 @@ export default function HostForm() {
                 ))}
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Amenities */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-3 transition-colors">Amenities</label>
+          <div className="grid grid-cols-3 gap-3">
+            {AMENITIES_LIST.map((amenity) => {
+              const amenityKey = amenity.toLowerCase().replace(/\s+/g, ' ');
+              const isSelected = formData.amenities.includes(amenityKey);
+              return (
+                <label
+                  key={amenity}
+                  className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                    isSelected
+                      ? 'border-blue-500 bg-blue-50 shadow-sm'
+                      : 'border-gray-200 bg-gray-50 hover:bg-white hover:border-gray-300'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    onChange={() => toggleAmenity(amenityKey)}
+                    className="sr-only"
+                  />
+                  <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all shrink-0 ${
+                    isSelected ? 'bg-blue-500 border-blue-500' : 'border-gray-400 bg-white'
+                  }`}>
+                    {isSelected && (
+                      <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+                      </svg>
+                    )}
+                  </div>
+                  <span className={`text-sm font-medium transition-colors ${
+                    isSelected ? 'text-blue-700' : 'text-gray-600'
+                  }`}>
+                    {amenity}
+                  </span>
+                </label>
+              );
+            })}
           </div>
         </div>
 
