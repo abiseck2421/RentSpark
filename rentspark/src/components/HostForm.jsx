@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Home, MapPin, DollarSign, Bed, Bath, Image as ImageIcon, Upload, Loader2, ChevronDown, Ruler } from 'lucide-react';
+import { Home, MapPin, DollarSign, Bed, Bath, Upload, Loader2, ChevronDown, Ruler } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const AMENITIES_LIST = [
