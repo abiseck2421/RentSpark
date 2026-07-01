@@ -4,7 +4,6 @@ const AMENITY_ICONS = {
   'wifi': <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.07c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.858 15.355-5.858 21.213 0" /></svg>,
   'parking': <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M5 20h14M5 20V4a1 1 0 011-1h12a1 1 0 011 1v16M9 16h6" /></svg>,
   'air conditioning': <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 5v14M5 12h14M8 8l8 8M8 16l8-8" /></svg>,
-  'ac': <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 5v14M5 12h14M8 8l8 8M8 16l8-8" /></svg>,
   'kitchen': <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M7 21h10M9 3v12a3 3 0 106 0V3" /></svg>,
   'tv': <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 7h16M4 7v10a2 2 0 002 2h12a2 2 0 002-2V7M4 7V5a2 2 0 012-2h12a2 2 0 012 2v2" /></svg>,
   'washing machine': <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M3 6h18M3 6v12a2 2 0 002 2h14a2 2 0 002-2V6M3 6l2-2h14l2 2M12 12v4M12 12a2 2 0 100-4 2 2 0 000 4z" /></svg>,
@@ -30,9 +29,7 @@ const SPEC_CONFIG = [
   { label: 'Furnished', key: 'furnished', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg> },
 ];
 
-// Hardcoded amenities until backend provides property.amenities
-// Future: replace with property.amenities?.map(...) — same UI, just different data source
-const HARDCODED_AMENITIES = ['wifi', 'parking', 'air conditioning', 'kitchen', 'tv', 'washing machine', 'security', 'power backup'];
+const FALLBACK_AMENITIES = ['wifi', 'parking', 'air conditioning', 'kitchen', 'tv', 'washing machine', 'security', 'power backup', 'gym', 'pool', 'elevator'];
 
 export default function PropertyInfo({ property }) {
   const specs = SPEC_CONFIG
@@ -46,6 +43,10 @@ export default function PropertyInfo({ property }) {
           ? `${property.bathrooms} ${property.bathroom_type || ''}`.trim()
           : property[spec.key],
     }));
+
+  const amenities = Array.isArray(property?.amenities) && property.amenities.length > 0
+    ? property.amenities
+    : FALLBACK_AMENITIES;
 
   return (
     <div className="space-y-8">
@@ -75,7 +76,7 @@ export default function PropertyInfo({ property }) {
       <div>
         <h3 className="text-lg font-bold text-white mb-4">Amenities</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-          {HARDCODED_AMENITIES.map((amenity, i) => (
+          {amenities.map((amenity, i) => (
             <div key={i} className="flex items-center gap-3 p-3 rounded-lg border border-gray-700 bg-gray-800 hover:border-blue-600 hover:bg-blue-900/20 transition-colors">
               <div className="text-blue-400 flex-shrink-0">{getAmenityIcon(amenity)}</div>
               <span className="text-sm font-medium text-gray-300 capitalize">{amenity}</span>
