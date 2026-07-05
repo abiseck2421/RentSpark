@@ -1,5 +1,13 @@
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
+async function handleResponse(response) {
+  const body = await response.json();
+  if (!body.success) {
+    throw new Error(body.error || `Request failed with status ${response.status}`);
+  }
+  return body.data;
+}
+
 export const getProperties = async (filters = {}) => {
   const params = new URLSearchParams();
 
@@ -12,27 +20,17 @@ export const getProperties = async (filters = {}) => {
   const url = queryString ? `${BASE_URL}/properties?${queryString}` : `${BASE_URL}/properties`;
 
   const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Error: ${response.status} - Failed to fetch properties`);
-  }
-
-  return await response.json();
+  return handleResponse(response);
 };
 
 export const getPropertyById = async (id) => {
   const response = await fetch(`${BASE_URL}/properties/${id}`);
-  if (!response.ok) {
-    throw new Error(`Error: ${response.status} - Failed to fetch property`);
-  }
-  return await response.json();
+  return handleResponse(response);
 };
 
 export const getAmenities = async () => {
   const response = await fetch(`${BASE_URL}/amenities`);
-  if (!response.ok) {
-    throw new Error(`Error: ${response.status} - Failed to fetch amenities`);
-  }
-  return await response.json();
+  return handleResponse(response);
 };
 
 export const createProperty = async (propertyData) => {
@@ -41,9 +39,7 @@ export const createProperty = async (propertyData) => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(propertyData),
   });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Failed to create property");
-  return data;
+  return handleResponse(response);
 };
 
 export const bookProperty = async (id) => {
@@ -52,11 +48,7 @@ export const bookProperty = async (id) => {
       method: "POST",
     });
     
-    const data = await res.json();
-
-    if (!res.ok) throw new Error(data.error || "Booking failed");
-
-    return data;
+    return await handleResponse(res);
   } catch (err) {
     console.error("Booking error:", err);
     return null;

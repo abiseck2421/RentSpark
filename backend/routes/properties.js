@@ -38,7 +38,7 @@ router.get('/', async (req, res) => {
     if (limit !== undefined) {
       const parsedLimit = Number(limit);
       if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 50) {
-        return res.status(400).json({ error: 'Limit must be an integer between 1 and 50.' });
+        return res.status(400).json({ success: false, error: 'Limit must be an integer between 1 and 50.' });
       }
 
       query += ' LIMIT ?';
@@ -53,10 +53,10 @@ router.get('/', async (req, res) => {
       amenities: amenities_str ? amenities_str.split('||') : []
     }));
 
-    res.json(formattedRows);
+    res.json({ success: true, data: formattedRows });
   } catch (error) {
     console.error('Error fetching properties:', error);
-    res.status(500).json({ error: 'Internal server error while fetching properties.' });
+    res.status(500).json({ success: false, error: 'Internal server error while fetching properties.' });
   }
 });
 
@@ -75,7 +75,7 @@ router.get('/:id', async (req, res) => {
     );
 
     if (rows.length === 0) {
-      return res.status(404).json({ error: 'Property not found' });
+      return res.status(404).json({ success: false, error: 'Property not found' });
     }
 
     const { amenities_str, ...property } = rows[0];
@@ -86,26 +86,81 @@ router.get('/:id', async (req, res) => {
       try { property.images = JSON.parse(property.images); } catch { property.images = []; }
     }
 
-    res.json(property);
+    res.json({ success: true, data: property });
   } catch (error) {
     console.error('Error fetching property:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    res.status(500).json({ success: false, error: 'Internal server error' });
   }
 });
+
+const VALID_TYPES = ['Apartment', 'House', 'Room', 'PG / Co-living'];
+const VALID_BATHROOM_TYPES = ['Private', 'Shared'];
 
 // POST /api/properties
 router.post('/', async (req, res) => {
   try {
     const { title, location, type, price, bedrooms, bathrooms, bathroom_type, area, furnished, amenities, description } = req.body;
 
-    if (!title || !location || !type || !price) {
-      return res.status(400).json({ error: 'Missing required fields: title, location, type, price' });
+    const errors = [];
+
+    if (!title || typeof title !== 'string' || title.trim().length === 0) {
+      errors.push('title is required');
+    } else if (title.trim().length > 200) {
+      errors.push('title must be at most 200 characters');
+    }
+
+    if (!location || typeof location !== 'string' || location.trim().length === 0) {
+      errors.push('location is required');
+    }
+
+    if (!type || !VALID_TYPES.includes(type)) {
+      errors.push(`type must be one of: ${VALID_TYPES.join(', ')}`);
+    }
+
+    const parsedPrice = Number(price);
+    if (price === undefined || price === null || !Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      errors.push('price must be a positive number');
+    }
+
+    if (bedrooms !== undefined && bedrooms !== null) {
+      const parsed = Number(bedrooms);
+      if (!Number.isInteger(parsed) || parsed < 0) {
+        errors.push('bedrooms must be a non-negative integer');
+      }
+    }
+
+    if (bathrooms !== undefined && bathrooms !== null) {
+      const parsed = Number(bathrooms);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        errors.push('bathrooms must be a non-negative number');
+      }
+    }
+
+    if (bathroom_type !== undefined && bathroom_type !== null && !VALID_BATHROOM_TYPES.includes(bathroom_type)) {
+      errors.push(`bathroom_type must be one of: ${VALID_BATHROOM_TYPES.join(', ')}`);
+    }
+
+    if (area !== undefined && area !== null) {
+      const parsed = Number(area);
+      if (!Number.isFinite(parsed) || parsed <= 0) {
+        errors.push('area must be a positive number');
+      }
+    }
+
+    if (amenities !== undefined) {
+      if (!Array.isArray(amenities) || !amenities.every(a => Number.isInteger(a))) {
+        errors.push('amenities must be an array of amenity IDs');
+      }
+    }
+
+    if (errors.length > 0) {
+      return res.status(400).json({ success: false, error: errors.join('; ') });
     }
 
     const [result] = await pool.execute(
       `INSERT INTO properties (title, location, type, price, bedrooms, bathrooms, bathroom_type, area, furnished, description)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [title, location, type, price, bedrooms || null, bathrooms || null, bathroom_type || null, area || null, furnished || null, description || null]
+      [title.trim(), location.trim(), type, parsedPrice, bedrooms ?? null, bathrooms ?? null, bathroom_type ?? null, area ?? null, furnished ?? null, description ?? null]
     );
 
     const propertyId = result.insertId;
@@ -118,10 +173,10 @@ router.post('/', async (req, res) => {
       );
     }
 
-    res.status(201).json({ id: propertyId, message: 'Property created successfully' });
+    res.status(201).json({ success: true, data: { id: propertyId } });
   } catch (error) {
     console.error('Error creating property:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    res.status(500).json({ success: false, error: 'Internal server error' });
   }
 });
 
