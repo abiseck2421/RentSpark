@@ -6,35 +6,34 @@ const pool = require('../db');
 router.get('/', async (req, res) => {
   try {
     const { type, maxPrice, available, limit } = req.query;
-    
-    // Base query
-    let query = 'SELECT * FROM properties';
+
+    let query = `SELECT p.*, GROUP_CONCAT(a.name ORDER BY a.name SEPARATOR '||') as amenities_str
+                 FROM properties p
+                 LEFT JOIN property_amenities pa ON p.id = pa.property_id
+                 LEFT JOIN amenities a ON pa.amenity_id = a.id`;
     const conditions = [];
     const params = [];
 
-    // filters
     if (type) {
-      conditions.push('type = ?');
+      conditions.push('p.type = ?');
       params.push(type);
     }
 
     if (maxPrice) {
-      conditions.push('price <= ?');
+      conditions.push('p.price <= ?');
       params.push(Number(maxPrice));
     }
 
     if (available !== undefined) {
-      conditions.push('available = ?');
+      conditions.push('p.available = ?');
       params.push(available === 'true');
     }
 
-    // append conditions to query if any exist
     if (conditions.length > 0) {
       query += ` WHERE ${conditions.join(' AND ')}`;
     }
 
-    // sort
-    query += ' ORDER BY price ASC';
+    query += ' GROUP BY p.id ORDER BY p.price ASC';
 
     if (limit !== undefined) {
       const parsedLimit = Number(limit);
@@ -47,11 +46,11 @@ router.get('/', async (req, res) => {
     }
 
     const [rows] = await pool.execute(query, params);
-    
-    // MySQL returns TINYINT for booleans normally (1 or 0). Ensure boolean response if needed
-    const formattedRows = rows.map(row => ({
-      ...row,
-      available: Boolean(row.available)
+
+    const formattedRows = rows.map(({ amenities_str, ...rest }) => ({
+      ...rest,
+      available: Boolean(rest.available),
+      amenities: amenities_str ? amenities_str.split('||') : []
     }));
 
     res.json(formattedRows);
@@ -65,25 +64,63 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const [rows] = await pool.execute('SELECT * FROM properties WHERE id = ?', [id]);
+    const [rows] = await pool.execute(
+      `SELECT p.*, GROUP_CONCAT(a.name ORDER BY a.name SEPARATOR '||') as amenities_str
+       FROM properties p
+       LEFT JOIN property_amenities pa ON p.id = pa.property_id
+       LEFT JOIN amenities a ON pa.amenity_id = a.id
+       WHERE p.id = ?
+       GROUP BY p.id`,
+      [id]
+    );
 
     if (rows.length === 0) {
       return res.status(404).json({ error: 'Property not found' });
     }
 
-    const property = rows[0];
+    const { amenities_str, ...property } = rows[0];
     property.available = Boolean(property.available);
+    property.amenities = amenities_str ? amenities_str.split('||') : [];
 
     if (typeof property.images === 'string') {
       try { property.images = JSON.parse(property.images); } catch { property.images = []; }
-    }
-    if (typeof property.amenities === 'string') {
-      try { property.amenities = JSON.parse(property.amenities); } catch { property.amenities = []; }
     }
 
     res.json(property);
   } catch (error) {
     console.error('Error fetching property:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/properties
+router.post('/', async (req, res) => {
+  try {
+    const { title, location, type, price, bedrooms, bathrooms, bathroom_type, area, furnished, amenities, description } = req.body;
+
+    if (!title || !location || !type || !price) {
+      return res.status(400).json({ error: 'Missing required fields: title, location, type, price' });
+    }
+
+    const [result] = await pool.execute(
+      `INSERT INTO properties (title, location, type, price, bedrooms, bathrooms, bathroom_type, area, furnished, description)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [title, location, type, price, bedrooms || null, bathrooms || null, bathroom_type || null, area || null, furnished || null, description || null]
+    );
+
+    const propertyId = result.insertId;
+
+    if (amenities && Array.isArray(amenities) && amenities.length > 0) {
+      const values = amenities.map(amenityId => [propertyId, amenityId]);
+      await pool.query(
+        'INSERT INTO property_amenities (property_id, amenity_id) VALUES ?',
+        [values]
+      );
+    }
+
+    res.status(201).json({ id: propertyId, message: 'Property created successfully' });
+  } catch (error) {
+    console.error('Error creating property:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

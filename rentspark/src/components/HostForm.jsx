@@ -1,11 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Home, MapPin, DollarSign, Bed, Bath, Upload, Loader2, ChevronDown, Ruler } from 'lucide-react';
 import toast from 'react-hot-toast';
-
-const AMENITIES_LIST = [
-  'WiFi', 'Parking', 'Air Conditioning', 'Kitchen', 'TV',
-  'Washing Machine', 'Security', 'Power Backup', 'Gym', 'Pool', 'Elevator'
-];
+import { getAmenities, createProperty } from '../api';
 
 export default function HostForm() {
   const [loading, setLoading] = useState(false);
@@ -17,6 +13,7 @@ export default function HostForm() {
   const furnishedRef = useRef(null);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
+  const [amenitiesList, setAmenitiesList] = useState([]);
   const [formData, setFormData] = useState({
     title: '',
     location: '',
@@ -30,6 +27,18 @@ export default function HostForm() {
     amenities: [],
     description: ''
   });
+
+  useEffect(() => {
+    const fetchAmenities = async () => {
+      try {
+        const data = await getAmenities();
+        setAmenitiesList(data);
+      } catch {
+        toast.error('Failed to load amenities');
+      }
+    };
+    fetchAmenities();
+  }, []);
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -78,12 +87,12 @@ export default function HostForm() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const toggleAmenity = (amenity) => {
+  const toggleAmenity = (id) => {
     setFormData(prev => ({
       ...prev,
-      amenities: prev.amenities.includes(amenity)
-        ? prev.amenities.filter(a => a !== amenity)
-        : [...prev.amenities, amenity]
+      amenities: prev.amenities.includes(id)
+        ? prev.amenities.filter(a => a !== id)
+        : [...prev.amenities, id]
     }));
   };
 
@@ -96,24 +105,22 @@ export default function HostForm() {
     setLoading(true);
 
     try {
-      // In a real app, you would use FormData to upload the file
-      // const submitData = new FormData();
-      // Object.keys(formData).forEach(key => submitData.append(key, formData[key]));
-      // submitData.append('image', imageFile);
+      const propertyData = {
+        title: formData.title,
+        location: formData.location,
+        type: formData.type,
+        price: Number(formData.price),
+        bedrooms: Number(formData.bedrooms),
+        bathrooms: Number(formData.bathrooms),
+        bathroom_type: formData.bathroom_type,
+        area: Number(formData.area),
+        furnished: formData.furnished,
+        amenities: formData.amenities,
+        description: formData.description,
+      };
 
-      // Example POST to a potential backend
-      // const response = await fetch('http://localhost:5000/api/properties', {
-      //   method: 'POST',
-      //   headers: {
-      //     'Content-Type': 'application/json'
-      //   },
-      //   body: JSON.stringify(formData)
-      // });
-      // if (!response.ok) throw new Error('Failed to create listing');
-      
-      // Simulating network request for structural completeness
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
+      await createProperty(propertyData);
+
       toast.success('Property published successfully!');
       
       // Reset form
@@ -368,12 +375,11 @@ export default function HostForm() {
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-3 transition-colors">Amenities</label>
           <div className="grid grid-cols-3 gap-3">
-            {AMENITIES_LIST.map((amenity) => {
-              const amenityKey = amenity.toLowerCase().replace(/\s+/g, ' ');
-              const isSelected = formData.amenities.includes(amenityKey);
+            {amenitiesList.map((amenity) => {
+              const isSelected = formData.amenities.includes(amenity.id);
               return (
                 <label
-                  key={amenity}
+                  key={amenity.id}
                   className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
                     isSelected
                       ? 'border-blue-500 bg-blue-50 shadow-sm'
@@ -383,7 +389,7 @@ export default function HostForm() {
                   <input
                     type="checkbox"
                     checked={isSelected}
-                    onChange={() => toggleAmenity(amenityKey)}
+                    onChange={() => toggleAmenity(amenity.id)}
                     className="sr-only"
                   />
                   <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all shrink-0 ${
@@ -398,7 +404,7 @@ export default function HostForm() {
                   <span className={`text-sm font-medium transition-colors ${
                     isSelected ? 'text-blue-700' : 'text-gray-600'
                   }`}>
-                    {amenity}
+                    {amenity.name}
                   </span>
                 </label>
               );

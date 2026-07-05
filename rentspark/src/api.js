@@ -27,6 +27,25 @@ export const getPropertyById = async (id) => {
   return await response.json();
 };
 
+export const getAmenities = async () => {
+  const response = await fetch(`${BASE_URL}/amenities`);
+  if (!response.ok) {
+    throw new Error(`Error: ${response.status} - Failed to fetch amenities`);
+  }
+  return await response.json();
+};
+
+export const createProperty = async (propertyData) => {
+  const response = await fetch(`${BASE_URL}/properties`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(propertyData),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Failed to create property");
+  return data;
+};
+
 export const bookProperty = async (id) => {
   try {
     const res = await fetch(`${BASE_URL}/bookings/${id}`, {
