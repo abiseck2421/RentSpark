@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import Navbar from '../components/Navbar';
 import FilterSidebar from '../components/FilterSidebar';
 import PropertyCard from '../components/PropertyCard';
 import MapView from '../components/MapView';
@@ -86,102 +87,105 @@ const Rentals = () => {
   };
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-gray-50 font-sans overflow-hidden">
-      {/* 1. Left Sidebar (Filters) */}
-      <FilterSidebar 
-        onlyAvailable={onlyAvailable}
-        setOnlyAvailable={setOnlyAvailable}
-        locationFilter={locationFilter}
-        setLocationFilter={setLocationFilter}
-        typeFilter={typeFilter}
-        setTypeFilter={setTypeFilter}
-        maxPriceFilter={maxPriceFilter}
-        setMaxPriceFilter={setMaxPriceFilter}
-      />
+    <div className="bg-gray-50 font-sans">
+      <Navbar />
+      <div className="flex flex-col md:flex-row h-screen overflow-hidden pt-20">
+        {/* 1. Left Sidebar (Filters) */}
+        <FilterSidebar 
+          onlyAvailable={onlyAvailable}
+          setOnlyAvailable={setOnlyAvailable}
+          locationFilter={locationFilter}
+          setLocationFilter={setLocationFilter}
+          typeFilter={typeFilter}
+          setTypeFilter={setTypeFilter}
+          maxPriceFilter={maxPriceFilter}
+          setMaxPriceFilter={setMaxPriceFilter}
+        />
 
-      {/* 2. Center (Property Listings) */}
-      <main className="flex-1 bg-gray-50 p-6 md:p-8 overflow-y-auto">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex justify-between items-end mb-6">
-            <div>
-              <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Rentals in RentSpark</h1>
-              {!loading && (
-                <p className="text-gray-500 mt-1 font-medium">Find your perfect home from {filteredProperties.length} matches</p>
+        {/* 2. Center (Property Listings) */}
+        <main className="flex-1 bg-gray-50 p-6 md:p-8 overflow-y-auto">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex justify-between items-end mb-6">
+              <div>
+                <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Rentals in RentSpark</h1>
+                {!loading && (
+                  <p className="text-gray-500 mt-1 font-medium">Find your perfect home from {filteredProperties.length} matches</p>
+                )}
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 pb-20">
+              {loading ? (
+                <div className="col-span-full flex justify-center py-20">
+                  <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+                </div>
+              ) : filteredProperties.length > 0 ? (
+                filteredProperties.map(property => (
+                  <PropertyCard 
+                    key={property.id} 
+                    id={`property-${property.id}`}
+                    property={property} 
+                    isHovered={hoveredPropertyId === property.id}
+                    onMouseEnter={() => setHoveredPropertyId(property.id)}
+                    onMouseLeave={() => setHoveredPropertyId(null)}
+                  />
+                ))
+              ) : (
+                <div className="col-span-full py-20 px-6 flex flex-col items-center justify-center text-center bg-white rounded-2xl border-2 border-dashed border-gray-300">
+                  <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+                    <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                  </div>
+                  {hasError ? (
+                    <>
+                      <h3 className="text-lg font-bold text-gray-900 mb-1">Couldn't load properties</h3>
+                      <p className="text-gray-500 max-w-sm mb-6">Properties could not be loaded right now. Please check your connection and try again.</p>
+                    </>
+                  ) : onlyAvailable && !locationFilter && !typeFilter && !maxPriceFilter ? (
+                    <>
+                      <h3 className="text-lg font-bold text-gray-900 mb-1">All properties are booked</h3>
+                      <p className="text-gray-500 max-w-sm mb-6">There are no available rentals right now. Turn off the filter to browse all listings.</p>
+                      <button 
+                        onClick={() => {
+                          setLoading(true);
+                          setOnlyAvailable(false);
+                        }}
+                        className="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm cursor-pointer"
+                      >
+                        Show All Properties
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <h3 className="text-lg font-bold text-gray-900 mb-1">No matching properties</h3>
+                      <p className="text-gray-500 max-w-sm mb-6">We couldn't find any rentals that match your current filters. Try adjusting your search criteria.</p>
+                      <button 
+                        onClick={() => {
+                          setLoading(true);
+                          setOnlyAvailable(false);
+                          setLocationFilter('');
+                          setTypeFilter('');
+                          setMaxPriceFilter('');
+                        }}
+                        className="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm cursor-pointer"
+                      >
+                        Clear All Filters
+                      </button>
+                    </>
+                  )}
+                </div>
               )}
             </div>
           </div>
-          
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 pb-20">
-            {loading ? (
-              <div className="col-span-full flex justify-center py-20">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-              </div>
-            ) : filteredProperties.length > 0 ? (
-              filteredProperties.map(property => (
-                <PropertyCard 
-                  key={property.id} 
-                  id={`property-${property.id}`}
-                  property={property} 
-                  isHovered={hoveredPropertyId === property.id}
-                  onMouseEnter={() => setHoveredPropertyId(property.id)}
-                  onMouseLeave={() => setHoveredPropertyId(null)}
-                />
-              ))
-            ) : (
-              <div className="col-span-full py-20 px-6 flex flex-col items-center justify-center text-center bg-white rounded-2xl border-2 border-dashed border-gray-300">
-                <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-                  <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </div>
-                {hasError ? (
-                  <>
-                    <h3 className="text-lg font-bold text-gray-900 mb-1">Couldn't load properties</h3>
-                    <p className="text-gray-500 max-w-sm mb-6">Properties could not be loaded right now. Please check your connection and try again.</p>
-                  </>
-                ) : onlyAvailable && !locationFilter && !typeFilter && !maxPriceFilter ? (
-                  <>
-                    <h3 className="text-lg font-bold text-gray-900 mb-1">All properties are booked</h3>
-                    <p className="text-gray-500 max-w-sm mb-6">There are no available rentals right now. Turn off the filter to browse all listings.</p>
-                    <button 
-                      onClick={() => {
-                        setLoading(true);
-                        setOnlyAvailable(false);
-                      }}
-                      className="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm cursor-pointer"
-                    >
-                      Show All Properties
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <h3 className="text-lg font-bold text-gray-900 mb-1">No matching properties</h3>
-                    <p className="text-gray-500 max-w-sm mb-6">We couldn't find any rentals that match your current filters. Try adjusting your search criteria.</p>
-                    <button 
-                      onClick={() => {
-                        setLoading(true);
-                        setOnlyAvailable(false);
-                        setLocationFilter('');
-                        setTypeFilter('');
-                        setMaxPriceFilter('');
-                      }}
-                      className="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm cursor-pointer"
-                    >
-                      Clear All Filters
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </main>
+        </main>
 
-      {/* 3. Right (Map View) */}
-      <MapView 
-        properties={filteredProperties} 
-        hoveredPropertyId={hoveredPropertyId}
-        onMarkerClick={handleMarkerClick}
-        onMarkerHover={(id) => setHoveredPropertyId(id)}
-      />
+        {/* 3. Right (Map View) */}
+        <MapView 
+          properties={filteredProperties} 
+          hoveredPropertyId={hoveredPropertyId}
+          onMarkerClick={handleMarkerClick}
+          onMarkerHover={(id) => setHoveredPropertyId(id)}
+        />
+      </div>
     </div>
   );
 };

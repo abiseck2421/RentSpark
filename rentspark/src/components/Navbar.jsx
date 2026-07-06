@@ -165,9 +165,9 @@ export default function Navbar() {
               <NavLink 
                 to="/host" 
                 onClick={() => setIsOpen(false)}
-                className="text-center px-4 py-2 border border-transparent bg-transparent text-gray-300 hover:text-white rounded-lg font-medium transition-colors"
+                className={navLinkClasses}
               >
-                Become a Host
+                <span className="block w-full text-center">Become a Host</span>
               </NavLink>
               {user ? (
                 <div className="flex flex-col items-center justify-center gap-2 py-2">
