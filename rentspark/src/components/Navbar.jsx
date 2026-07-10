@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Menu, X, Globe } from "lucide-react";
+import { Menu, X, Globe, Search } from "lucide-react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import AuthModal from "./AuthModal";
+import SearchBar from "./SearchBar";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [user, setUser] = useState(null); // Simple auth state mock
@@ -139,9 +141,15 @@ export default function Navbar() {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden flex items-center">
+          <div className="md:hidden flex items-center gap-1">
             <button 
-              onClick={() => setIsOpen(!isOpen)} 
+              onClick={() => { setIsSearchOpen(!isSearchOpen); setIsOpen(false); }}
+              className="text-gray-300 hover:text-white p-2 transition-colors duration-300"
+            >
+              <Search size={22} />
+            </button>
+            <button 
+              onClick={() => { setIsOpen(!isOpen); setIsSearchOpen(false); }} 
               className="text-gray-300 hover:text-white p-2 transition-colors duration-300"
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -149,6 +157,13 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+
+      {/* Mobile search dropdown */}
+      {isSearchOpen && (
+        <div className="md:hidden bg-[#111827]/95 backdrop-blur-xl absolute w-full px-5 pb-5 pt-4 shadow-xl z-40 border-b border-gray-800">
+          <SearchBar />
+        </div>
+      )}
 
       {/* Mobile drawer */}
       {isOpen && (
