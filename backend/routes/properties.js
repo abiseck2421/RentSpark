@@ -47,7 +47,7 @@ router.get('/', async (req, res) => {
 
     console.log("Query:", query);
     console.log("Params:", params);
-    const [rows] = await pool.execute(query, params);
+    const [rows] = await pool.query(query, params);
 
     const formattedRows = rows.map(({ amenities_str, ...rest }) => ({
       ...rest,
