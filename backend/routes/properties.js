@@ -26,7 +26,7 @@ router.get('/', async (req, res) => {
 
     if (available !== undefined) {
       conditions.push('p.available = ?');
-      params.push(available === 'true');
+      params.push(available === 'true' ? 1 : 0);
     }
 
     if (conditions.length > 0) {
