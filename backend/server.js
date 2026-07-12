@@ -9,8 +9,8 @@ const amenitiesRoutes = require('./routes/amenities');
 const app = express();
 
 // Middleware
-const allowedOrigins = ['http://localhost:5173', process.env.VITE_API_BASE_URL].filter(Boolean);
-app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : '*' }));
+const allowedOrigins = ['http://localhost:5173', process.env.FRONTEND_URL].filter(Boolean);
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 // Routes
