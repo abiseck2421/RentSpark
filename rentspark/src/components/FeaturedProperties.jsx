@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import PropertyCard from './PropertyCard';
 import { getProperties } from '../api';
 import { Link } from 'react-router-dom';
@@ -7,6 +7,31 @@ export default function FeaturedProperties() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const scrollRef = useRef(null);
+  const [cardWidth, setCardWidth] = useState(0);
+  const [gap, setGap] = useState(20);
+
+  const getCardsPerView = () => window.innerWidth < 768 ? 2 : 5;
+
+  const updateCardWidth = useCallback(() => {
+    if (scrollRef.current) {
+      const cardsPerView = getCardsPerView();
+      const newGap = cardsPerView === 2 ? 12 : 20;
+      setGap(newGap);
+      setCardWidth((scrollRef.current.offsetWidth - newGap * (cardsPerView - 1)) / cardsPerView);
+    }
+  }, []);
+
+  useEffect(() => {
+    updateCardWidth();
+    window.addEventListener('resize', updateCardWidth);
+    return () => window.removeEventListener('resize', updateCardWidth);
+  }, [updateCardWidth, loading]);
+
+  const scroll = (direction) => {
+    if (!scrollRef.current || !cardWidth) return;
+    scrollRef.current.scrollBy({ left: direction === 'left' ? -(cardWidth + gap) : (cardWidth + gap), behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const fetchProperties = async () => {
@@ -35,13 +60,14 @@ export default function FeaturedProperties() {
               Explore our handpicked selection of top-rated rentals offering the best amenities, locations, and value.
             </p>
           </div>
-          <Link 
-            to="/rentals" 
-            className="hidden md:flex items-center text-blue-400 font-semibold hover:text-blue-300 transition-colors"
-          >
-            Explore All 
-            <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-          </Link>
+          <div className="flex items-center gap-2">
+            <button onClick={() => scroll('left')} className="p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+            <button onClick={() => scroll('right')} className="p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
+            </button>
+          </div>
         </div>
 
         {loading ? (
@@ -49,14 +75,27 @@ export default function FeaturedProperties() {
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
           </div>
         ) : properties.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {properties.map(property => (
-              <PropertyCard 
-                key={property.id} 
-                property={property} 
-                id={`featured-${property.id}`}
-              />
-            ))}
+          <div ref={scrollRef} className="overflow-x-auto pb-4 scrollbar-hide">
+            <div className="flex" style={{ gap }}>
+              {properties.map(property => (
+                <div key={property.id} className="flex-none" style={{ width: cardWidth }}>
+                  <PropertyCard 
+                    property={property} 
+                    id={`featured-${property.id}`}
+                  />
+                </div>
+              ))}
+              <Link
+                to="/rentals"
+                className="flex-none bg-gray-800 rounded-2xl border border-gray-700 flex flex-col items-center justify-center gap-3 hover:border-blue-500 hover:bg-gray-750 transition-all duration-300 group"
+                style={{ width: cardWidth, minHeight: 300 }}
+              >
+                <div className="w-12 h-12 rounded-full bg-blue-600/20 flex items-center justify-center group-hover:bg-blue-600/30 transition-colors">
+                  <svg className="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                </div>
+                <span className="text-white font-bold text-sm group-hover:text-blue-400 transition-colors">View All</span>
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="border border-gray-700 bg-gray-950/60 rounded-xl px-6 py-12 text-center">
@@ -75,16 +114,6 @@ export default function FeaturedProperties() {
             )}
           </div>
         )}
-        
-        <div className="mt-12 text-center md:hidden">
-          <Link 
-            to="/rentals" 
-            className="inline-flex items-center text-blue-400 font-semibold hover:text-blue-300 transition-colors"
-          >
-            Explore All Properties
-            <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-          </Link>
-        </div>
       </div>
     </section>
   );
