@@ -14,10 +14,10 @@ export default function BecomeHost() {
           {/* Left Form Column */}
           <div className="space-y-8 relative z-10">
             <div>
-              <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-gray-900">
+              <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-3 text-gray-900">
                 Become a Host
               </h1>
-              <p className="text-lg text-gray-600 max-w-lg">
+              <p className="text-base text-gray-600 max-w-lg">
                 List your property and start earning with RentSpark. Reach thousands of verified renters.
               </p>
             </div>

@@ -12,10 +12,10 @@ export default function Hero() {
           
           {/* Left Content */}
           <div className="w-full xl:w-5/12 flex flex-col items-start text-left animate-in fade-in slide-in-from-bottom-8 duration-1000 drop-shadow-xl pt-4">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4 drop-shadow-xl">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-3 drop-shadow-xl">
               Find your <span className="text-blue-500 relative whitespace-nowrap drop-shadow-none">perfect place<svg className="absolute w-full h-3 -bottom-1 left-0 text-blue-500/30" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 Q 50 10 100 5" stroke="currentColor" strokeWidth="2" fill="none"/></svg></span>
             </h1>
-            <p className="text-base md:text-lg text-gray-200 mb-8 max-w-lg font-light leading-relaxed drop-shadow-md">
+            <p className="text-sm md:text-lg text-gray-200 mb-6 max-w-lg font-light leading-relaxed drop-shadow-md">
               Seamless rentals designed for your lifestyle.
             </p>
 

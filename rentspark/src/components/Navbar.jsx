@@ -41,7 +41,7 @@ export default function Navbar() {
   return (
     <nav className="fixed top-0 w-full z-50 bg-[#111827]/80 backdrop-blur-lg border-b border-white/10 shadow-sm transition-all duration-300">
       <div className="w-full max-w-[90rem] mx-auto px-4 md:px-10">
-        <div className="flex justify-between items-center h-20">
+        <div className="flex justify-between items-center h-16 md:h-20">
           {/* Logo on the left */}
           <div className="flex-shrink-0 flex items-center">
             <Link to="/" className="text-2xl font-bold cursor-pointer">

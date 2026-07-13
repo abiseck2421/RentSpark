@@ -89,7 +89,7 @@ const Rentals = () => {
   return (
     <div className="bg-gray-50 font-sans">
       <Navbar />
-      <div className="flex flex-col md:flex-row h-screen overflow-hidden pt-20">
+      <div className="flex flex-col md:flex-row md:h-screen md:overflow-hidden pt-16 md:pt-20">
         {/* 1. Left Sidebar (Filters) */}
         <FilterSidebar 
           onlyAvailable={onlyAvailable}
@@ -103,18 +103,18 @@ const Rentals = () => {
         />
 
         {/* 2. Center (Property Listings) */}
-        <main className="flex-1 bg-gray-50 p-6 md:p-8 overflow-y-auto">
+        <main className="flex-1 bg-gray-50 px-3 py-4 md:p-8 overflow-y-auto">
           <div className="max-w-4xl mx-auto">
-            <div className="flex justify-between items-end mb-6">
+            <div className="flex justify-between items-end mb-4 md:mb-6">
               <div>
-                <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Rentals in RentSpark</h1>
+                <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Rentals in RentSpark</h1>
                 {!loading && (
                   <p className="text-gray-500 mt-1 font-medium">Find your perfect home from {filteredProperties.length} matches</p>
                 )}
               </div>
             </div>
             
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 pb-20">
+            <div className="grid grid-cols-2 xl:grid-cols-2 gap-3 sm:gap-6 pb-20">
               {loading ? (
                 <div className="col-span-full flex justify-center py-20">
                   <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>

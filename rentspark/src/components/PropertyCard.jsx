@@ -16,7 +16,7 @@ const PropertyCard = ({ property, id, isHovered, onMouseEnter, onMouseLeave }) =
             alt={property.title} 
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
           />
-          <div className="absolute top-3 right-3 bg-gray-900/80 backdrop-blur text-white text-base font-medium px-3 py-0.5 rounded-full border border-gray-700">
+          <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-gray-900/80 backdrop-blur text-white text-xs sm:text-base font-medium px-2 py-0.5 sm:px-3 rounded-full border border-gray-700">
             {property.type}
           </div>
           <div className="absolute bottom-3 left-3 bg-gray-900/80 backdrop-blur text-white text-xs font-semibold px-2 py-1 rounded-lg flex items-center">
@@ -25,45 +25,44 @@ const PropertyCard = ({ property, id, isHovered, onMouseEnter, onMouseLeave }) =
           </div>
         </div>
         
-        <div className="p-4 flex-1 flex flex-col justify-between">
+        <div className="p-2 sm:p-4 flex-1 flex flex-col justify-between">
           <div>
-            <h3 className="text-base font-bold text-white line-clamp-1 leading-tight mb-2 group-hover:text-blue-400 transition-colors">{property.title}</h3>
+            <h3 className="text-sm sm:text-base font-bold text-white line-clamp-1 leading-tight mb-1.5 sm:mb-2 group-hover:text-blue-400 transition-colors">{property.title}</h3>
             
-            <p className="text-gray-400 mb-3 flex items-center text-sm font-medium">
+            <p className="text-gray-400 mb-2 sm:mb-3 flex items-center text-xs sm:text-sm font-medium">
               <svg className="w-4 h-4 mr-1.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
               {property.location}
             </p>
           </div>
           
-          <div className="flex items-end justify-between pt-3 border-t border-gray-700">
+          <div className="flex items-end justify-between pt-2 sm:pt-3 border-t border-gray-700">
             <div>
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-0.5 whitespace-nowrap">Monthly Rent</p>
-              <p className="text-base font-black text-white tracking-tight">₹{Number(property.price).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+              <p className="text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-widest mb-0.5 whitespace-nowrap">Monthly Rent</p>
+              <p className="text-sm sm:text-base font-black text-white tracking-tight">₹{Number(property.price).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
             </div>
-            <div className="text-right flex items-center gap-2">
-              {property.available ? (
-                <>
-                  <span className="flex h-2.5 w-2.5 relative">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="flex h-2 w-2 relative">
+                {property.available ? (
+                  <>
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-                  </span>
-                  <span className="text-green-400 font-bold text-xs">Available</span>
-                </>
-              ) : (
-                <>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-gray-500"></span>
-                  <span className="text-gray-500 font-bold text-xs">Booked</span>
-                </>
-              )}
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                  </>
+                ) : (
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-gray-500"></span>
+                )}
+              </span>
+              <span className={`${property.available ? 'text-green-400' : 'text-gray-500'} font-bold text-[10px] sm:text-xs whitespace-nowrap`}>
+                {property.available ? 'Available' : 'Booked'}
+              </span>
             </div>
           </div>
         </div>
       </Link>
       
-      <div className="px-4 py-3 bg-gray-800 group-hover:bg-gray-750 transition-colors border-t border-gray-700">
+      <div className="px-2.5 py-2.5 sm:px-4 sm:py-3 bg-gray-800 group-hover:bg-gray-750 transition-colors border-t border-gray-700">
         <Link
           to={`/property/${property.id}`}
-          className={`block w-full py-2.5 rounded-xl font-bold transition-all duration-200 text-center text-sm ${
+          className={`block w-full py-2 sm:py-2.5 rounded-xl font-bold transition-all duration-200 text-center text-sm ${
             property.available 
               ? 'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800' 
               : 'bg-gray-700 text-gray-500'

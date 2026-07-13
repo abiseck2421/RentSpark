@@ -39,11 +39,11 @@ export default function PropertyReviews({ property }) {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-white mb-4">Reviews</h2>
+      <h2 className="text-xl md:text-2xl font-bold text-white mb-4">Reviews</h2>
       <div className="bg-gray-800 rounded-xl border border-gray-700 p-6">
         <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-700">
           <div className="text-center">
-            <div className="text-4xl font-black text-white">{rating}</div>
+            <div className="text-3xl md:text-4xl font-black text-white">{rating}</div>
             <div className="flex mt-1">{renderStars(Math.round(rating))}</div>
             <p className="text-sm text-gray-300 mt-1">{reviewCount} reviews</p>
           </div>

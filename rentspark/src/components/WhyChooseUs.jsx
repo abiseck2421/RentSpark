@@ -36,11 +36,11 @@ const features = [
 
 export default function WhyChooseUs() {
   return (
-    <section className="py-20 bg-gray-800">
+    <section className="py-12 md:py-20 bg-gray-800">
       <div className="max-w-[90rem] mx-auto px-4 md:px-10">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Why Choose RentSpark?</h2>
-          <p className="text-gray-400 max-w-2xl mx-auto text-lg">
+        <div className="text-center mb-10 md:mb-16">
+          <h2 className="text-2xl md:text-4xl font-bold text-white mb-3">Why Choose RentSpark?</h2>
+          <p className="text-gray-400 max-w-2xl mx-auto text-sm md:text-lg">
             We've revolutionized the renting experience. Say goodbye to endless brokerage fees and fake listings.
           </p>
         </div>
@@ -49,13 +49,13 @@ export default function WhyChooseUs() {
           {features.map((feature, index) => (
             <div 
               key={index} 
-              className="bg-gray-900 border border-gray-700 rounded-2xl p-8 hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-900/20 transition-all duration-300 group"
+              className="bg-gray-900 border border-gray-700 rounded-2xl p-5 md:p-8 hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-900/20 transition-all duration-300 group"
             >
-              <div className="w-16 h-16 bg-blue-900/30 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+              <div className="w-12 h-12 md:w-16 md:h-16 bg-blue-900/30 rounded-2xl flex items-center justify-center mb-4 md:mb-6 group-hover:scale-110 transition-transform duration-300">
                 {feature.icon}
               </div>
-              <h3 className="text-xl font-bold text-white mb-3">{feature.title}</h3>
-              <p className="text-gray-400 leading-relaxed">
+              <h3 className="text-base md:text-xl font-bold text-white mb-2">{feature.title}</h3>
+              <p className="text-sm text-gray-400 leading-relaxed">
                 {feature.description}
               </p>
             </div>

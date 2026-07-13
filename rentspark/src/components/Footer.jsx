@@ -4,9 +4,9 @@ import { Mail, Phone, MapPin } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-950 pt-20 pb-10 border-t border-gray-800">
+    <footer className="bg-gray-950 pt-12 md:pt-20 pb-8 md:pb-10 border-t border-gray-800">
       <div className="max-w-[90rem] mx-auto px-4 md:px-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 mb-10 md:mb-16">
           
           <div className="col-span-1 lg:col-span-1">
             <Link to="/" className="text-2xl font-bold inline-block mb-6">
@@ -32,7 +32,7 @@ export default function Footer() {
           </div>
           
           <div>
-            <h4 className="text-white font-bold mb-6 text-lg">Quick Links</h4>
+            <h4 className="text-white font-bold mb-4 md:mb-6 text-base md:text-lg">Quick Links</h4>
             <ul className="space-y-4">
               <li><Link to="/rentals" className="text-gray-400 hover:text-blue-400 transition-colors">Find a Property</Link></li>
               <li><Link to="/host" className="text-gray-400 hover:text-blue-400 transition-colors">Become a Host</Link></li>
@@ -42,7 +42,7 @@ export default function Footer() {
           </div>
           
           <div>
-            <h4 className="text-white font-bold mb-6 text-lg">Legal</h4>
+            <h4 className="text-white font-bold mb-4 md:mb-6 text-base md:text-lg">Legal</h4>
             <ul className="space-y-4">
               <li><a href="#" className="text-gray-400 hover:text-blue-400 transition-colors">Privacy Policy</a></li>
               <li><a href="#" className="text-gray-400 hover:text-blue-400 transition-colors">Terms & Conditions</a></li>
@@ -52,7 +52,7 @@ export default function Footer() {
           </div>
           
           <div>
-            <h4 className="text-white font-bold mb-6 text-lg">Contact Us</h4>
+            <h4 className="text-white font-bold mb-4 md:mb-6 text-base md:text-lg">Contact Us</h4>
             <ul className="space-y-4">
               <li className="flex items-start">
                 <MapPin className="w-5 h-5 text-blue-500 mr-3 mt-1 shrink-0" />
