@@ -37,7 +37,7 @@ const PropertyCard = ({ property, id, isHovered, onMouseEnter, onMouseLeave }) =
           
           <div className="flex items-end justify-between pt-3 border-t border-gray-700">
             <div>
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-0.5">Monthly Rent</p>
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-0.5 whitespace-nowrap">Monthly Rent</p>
               <p className="text-base font-black text-white tracking-tight">₹{Number(property.price).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
             </div>
             <div className="text-right flex items-center gap-2">

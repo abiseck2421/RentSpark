@@ -11,26 +11,31 @@ export default function FeaturedProperties() {
   const [cardWidth, setCardWidth] = useState(0);
   const [gap, setGap] = useState(20);
 
-  const getCardsPerView = () => window.innerWidth < 768 ? 2 : 5;
+  const getCardsPerView = (width) => width < 768 ? 2 : 5;
 
   const updateCardWidth = useCallback(() => {
-    if (scrollRef.current) {
-      const cardsPerView = getCardsPerView();
-      const newGap = cardsPerView === 2 ? 12 : 20;
-      setGap(newGap);
-      setCardWidth((scrollRef.current.offsetWidth - newGap * (cardsPerView - 1)) / cardsPerView);
-    }
+    if (!scrollRef.current) return;
+    const containerWidth = scrollRef.current.offsetWidth;
+    const cardsPerView = getCardsPerView(containerWidth);
+    const newGap = cardsPerView === 2 ? 12 : 20;
+    setGap(newGap);
+    setCardWidth((containerWidth - newGap * (cardsPerView - 1)) / cardsPerView);
+    scrollRef.current.scrollLeft = 0;
   }, []);
 
   useEffect(() => {
+    if (!scrollRef.current) return;
     updateCardWidth();
-    window.addEventListener('resize', updateCardWidth);
-    return () => window.removeEventListener('resize', updateCardWidth);
+    const observer = new ResizeObserver(updateCardWidth);
+    observer.observe(scrollRef.current);
+    return () => observer.disconnect();
   }, [updateCardWidth, loading]);
 
   const scroll = (direction) => {
     if (!scrollRef.current || !cardWidth) return;
-    scrollRef.current.scrollBy({ left: direction === 'left' ? -(cardWidth + gap) : (cardWidth + gap), behavior: 'smooth' });
+    const cardsPerView = getCardsPerView(scrollRef.current.offsetWidth);
+    const currentGap = cardsPerView === 2 ? 12 : 20;
+    scrollRef.current.scrollBy({ left: direction === 'left' ? -(cardWidth + currentGap) : (cardWidth + currentGap), behavior: 'smooth' });
   };
 
   useEffect(() => {
