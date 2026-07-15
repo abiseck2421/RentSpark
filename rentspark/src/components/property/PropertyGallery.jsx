@@ -82,7 +82,7 @@ export default function PropertyGallery({ images, image, title }) {
         </div>
       </div>
 
-      <div className="flex md:hidden gap-3 overflow-x-auto py-3 px-1 scrollbar-hide">
+      <div className="flex md:hidden gap-3 overflow-x-auto pt-5 pb-3 px-1 scrollbar-hide">
         {allImages.slice(0, 4).map((src, i) => (
           <button
             key={i}

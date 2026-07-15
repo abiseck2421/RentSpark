@@ -66,10 +66,10 @@ export default function FeaturedProperties() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => scroll('left')} className="p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors">
+            <button onClick={() => scroll('left')} className="p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors cursor-pointer">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
             </button>
-            <button onClick={() => scroll('right')} className="p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors">
+            <button onClick={() => scroll('right')} className="p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors cursor-pointer">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
             </button>
           </div>
@@ -81,7 +81,7 @@ export default function FeaturedProperties() {
           </div>
         ) : properties.length > 0 ? (
           <div ref={scrollRef} className="overflow-x-auto pb-4 scrollbar-hide">
-            <div className="flex" style={{ gap }}>
+            <div className="flex items-stretch" style={{ gap }}>
               {properties.map(property => (
                 <div key={property.id} className="flex-none" style={{ width: cardWidth }}>
                   <PropertyCard 
@@ -93,7 +93,7 @@ export default function FeaturedProperties() {
               <Link
                 to="/rentals"
                 className="flex-none bg-gray-800 rounded-2xl border border-gray-700 flex flex-col items-center justify-center gap-3 hover:border-blue-500 hover:bg-gray-750 transition-all duration-300 group"
-                style={{ width: cardWidth, minHeight: 300 }}
+                style={{ width: cardWidth }}
               >
                 <div className="w-12 h-12 rounded-full bg-blue-600/20 flex items-center justify-center group-hover:bg-blue-600/30 transition-colors">
                   <svg className="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>

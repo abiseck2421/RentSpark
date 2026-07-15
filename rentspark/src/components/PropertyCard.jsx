@@ -7,7 +7,7 @@ const PropertyCard = ({ property, id, isHovered, onMouseEnter, onMouseLeave }) =
       id={id}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className={`bg-gray-800 rounded-2xl shadow-lg transition-all duration-300 border overflow-hidden flex flex-col group transform ${isHovered ? '-translate-y-2 border-blue-500 shadow-blue-500/20' : 'hover:-translate-y-1 border-gray-700'}`}
+      className={`h-full bg-gray-800 rounded-2xl shadow-lg transition-all duration-300 border overflow-hidden flex flex-col group transform ${isHovered ? '-translate-y-2 border-blue-500 shadow-blue-500/20' : 'hover:-translate-y-1 border-gray-700'}`}
     >
       <Link to={`/property/${property.id}`} className="block">
         <div className="relative aspect-[4/3] flex-shrink-0 overflow-hidden">
