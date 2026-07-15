@@ -129,19 +129,27 @@ export default function PropertyDetails() {
           </div>
         </div>
 
-        <div className="space-y-10">
+        <div className="space-y-8">
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
             <div className="xl:col-span-2">
               <PropertyGallery images={property.images} title={property.title} image={property.image} />
             </div>
-            <div className="xl:col-span-1 flex flex-col h-full gap-4">
-              <div className="flex-[3] min-h-0">
-                <BookingSidebar property={property} onBookingComplete={handleBookingComplete} />
-              </div>
-              <div className="flex-[2] min-h-0">
-                <HostProfileCard property={property} />
+            <div className="xl:col-span-1 hidden xl:block">
+              <div className="flex flex-col h-full gap-4">
+                <div className="flex-[3] min-h-0">
+                  <BookingSidebar property={property} onBookingComplete={handleBookingComplete} />
+                </div>
+                <div className="flex-[2] min-h-0">
+                  <HostProfileCard property={property} />
+                </div>
               </div>
             </div>
+          </div>
+          <div className="xl:hidden flex flex-col gap-6">
+            <div className="h-[200px]">
+              <BookingSidebar property={property} onBookingComplete={handleBookingComplete} />
+            </div>
+            <HostProfileCard property={property} />
           </div>
           <PropertyInfo property={property} />
           <PropertyMap property={property} />

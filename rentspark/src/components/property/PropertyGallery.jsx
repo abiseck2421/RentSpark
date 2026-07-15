@@ -82,6 +82,29 @@ export default function PropertyGallery({ images, image, title }) {
         </div>
       </div>
 
+      <div className="flex md:hidden gap-3 overflow-x-auto py-3 px-1 scrollbar-hide">
+        {allImages.slice(0, 4).map((src, i) => (
+          <button
+            key={i}
+            onClick={i === 3 && allImages.length > 4 ? () => setLightboxOpen(true) : () => setSelectedIndex(i)}
+            className={`relative overflow-hidden rounded-xl transition-all duration-200 w-[calc(25%-9px)] aspect-[4/3] flex-shrink-0 ${
+              selectedIndex === i && !(i === 3 && allImages.length > 4) ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-gray-900' : 'hover:ring-2 hover:ring-gray-600 hover:ring-offset-1 hover:ring-offset-gray-900'
+            }`}
+          >
+            <img
+              src={src}
+              alt={`${title} thumbnail ${i + 1}`}
+              className="w-full h-full object-cover absolute inset-0"
+              loading="lazy"
+            />
+            {i === 3 && allImages.length > 4 && (
+              <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-xl">
+                <span className="text-white text-base font-bold">+{allImages.length - 4}</span>
+              </div>
+            )}
+          </button>
+        ))}
+      </div>
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
