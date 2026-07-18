@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import Navbar from "../components/Navbar";
+import BottomNav from "../components/BottomNav";
 import Hero from "../components/Hero";
 import FeaturedProperties from "../components/FeaturedProperties";
 import WhyChooseUs from "../components/WhyChooseUs";
@@ -20,7 +21,10 @@ function Home() {
       <WhyChooseUs />
       <PropertyCategories />
       <HostBanner />
-      <Footer />
+      <div className="pb-20 md:pb-0">
+        <Footer />
+      </div>
+      <BottomNav />
     </div>
   );
 }

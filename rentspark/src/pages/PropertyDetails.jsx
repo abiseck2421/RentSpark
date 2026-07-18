@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getPropertyById } from '../api';
 import Navbar from '../components/Navbar';
+import BottomNav from '../components/BottomNav';
 import PropertyGallery from '../components/property/PropertyGallery';
 import PropertyInfo from '../components/property/PropertyInfo';
 import PropertyMap from '../components/property/PropertyMap';
@@ -78,7 +79,7 @@ export default function PropertyDetails() {
   return (
     <div className="min-h-screen bg-gray-900 text-white">
       <Navbar />
-      <div className="max-w-[90rem] mx-auto px-4 md:px-10 pt-24 pb-10">
+      <div className="max-w-[90rem] mx-auto px-4 md:px-10 pt-24 pb-24 md:pb-10">
         <nav className="flex items-center gap-2 text-sm text-gray-300 mb-6" aria-label="Breadcrumb">
           <Link to="/" className="hover:text-blue-400 transition-colors">Home</Link>
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
@@ -156,6 +157,7 @@ export default function PropertyDetails() {
           <PropertyReviews property={property} />
         </div>
       </div>
+      <BottomNav />
     </div>
   );
 }

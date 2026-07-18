@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import BottomNav from '../components/BottomNav';
 import FilterSidebar from '../components/FilterSidebar';
 import PropertyCard from '../components/PropertyCard';
 import MapView from '../components/MapView';
@@ -89,7 +90,7 @@ const Rentals = () => {
   return (
     <div className="bg-gray-50 font-sans">
       <Navbar />
-      <div className="flex flex-col md:flex-row md:h-screen md:overflow-hidden pt-16 md:pt-20">
+      <div className="flex flex-col md:flex-row md:h-screen md:overflow-hidden pt-16 md:pt-20 pb-16 md:pb-0">
         {/* 1. Left Sidebar (Filters) */}
         <FilterSidebar 
           onlyAvailable={onlyAvailable}
@@ -186,6 +187,7 @@ const Rentals = () => {
           onMarkerHover={(id) => setHoveredPropertyId(id)}
         />
       </div>
+      <BottomNav />
     </div>
   );
 };

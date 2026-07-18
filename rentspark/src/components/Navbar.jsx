@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Menu, X, Globe, Search } from "lucide-react";
+import { Menu, Globe, Search } from "lucide-react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import AuthModal from "./AuthModal";
 import SearchBar from "./SearchBar";
@@ -140,19 +140,13 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center gap-1">
+          {/* Mobile search button */}
+          <div className="md:hidden flex items-center">
             <button 
-              onClick={() => { setIsSearchOpen(!isSearchOpen); setIsOpen(false); }}
+              onClick={() => { setIsSearchOpen(!isSearchOpen); }}
               className="text-gray-300 hover:text-white p-2 transition-colors duration-300"
             >
               <Search size={22} />
-            </button>
-            <button 
-              onClick={() => { setIsOpen(!isOpen); setIsSearchOpen(false); }} 
-              className="text-gray-300 hover:text-white p-2 transition-colors duration-300"
-            >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
         </div>
@@ -162,55 +156,6 @@ export default function Navbar() {
       {isSearchOpen && (
         <div className="md:hidden bg-[#111827]/95 backdrop-blur-xl absolute w-full px-5 pb-5 pt-4 shadow-xl z-40 border-b border-gray-800">
           <SearchBar />
-        </div>
-      )}
-
-      {/* Mobile drawer */}
-      {isOpen && (
-        <div className="md:hidden bg-[#111827]/95 backdrop-blur-xl absolute w-full pb-6 px-4 shadow-xl z-40 border-b border-gray-800">
-          <div className="flex flex-col space-y-6 pt-6">
-            <NavLink 
-              to="/rentals" 
-              onClick={() => setIsOpen(false)}
-              className={navLinkClasses}
-            >
-              <span className="block w-full text-center">Rentals</span>
-            </NavLink>
-            <div className="flex flex-col space-y-4">
-              <NavLink 
-                to="/host" 
-                onClick={() => setIsOpen(false)}
-                className={navLinkClasses}
-              >
-                <span className="block w-full text-center">Become a Host</span>
-              </NavLink>
-              {user ? (
-                <div className="flex flex-col items-center justify-center gap-2 py-2">
-                  <div className="flex items-center gap-2 text-gray-300 mb-2">
-                    <span className="font-medium">{user.name}</span>
-                  </div>
-                  <button 
-                    onClick={() => {
-                      setUser(null);
-                      setIsOpen(false);
-                    }}
-                    className="text-sm text-gray-400 hover:text-white"
-                  >
-                    Log out
-                  </button>
-                </div>
-              ) : (
-                <button 
-                  onClick={() => {
-                    openAuthModal();
-                  }}
-                  className="text-center px-4 py-2 bg-white text-gray-900 rounded-lg font-semibold hover:bg-gray-100 transition-all duration-300 cursor-pointer"
-                >
-                  Log in or Sign Up
-                </button>
-              )}
-            </div>
-          </div>
         </div>
       )}
 

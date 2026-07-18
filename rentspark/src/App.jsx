@@ -5,6 +5,8 @@ import Home from "./pages/Home";
 import Rentals from "./pages/Rentals";
 import BecomeHost from "./pages/BecomeHost";
 import PropertyDetails from "./pages/PropertyDetails";
+import Wishlist from "./pages/Wishlist";
+import Profile from "./pages/Profile";
 
 function App() {
   return (
@@ -26,6 +28,8 @@ function App() {
           <Route path="/rentals" element={<Rentals />} />
           <Route path="/host" element={<BecomeHost />} />
           <Route path="/property/:id" element={<PropertyDetails />} />
+          <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/profile" element={<Profile />} />
         </Routes>
       </Router>
     </>
@@ -33,4 +37,3 @@ function App() {
 }
 
 export default App;
-

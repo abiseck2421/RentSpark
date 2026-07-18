@@ -1,5 +1,6 @@
 import React from 'react';
 import Navbar from '../components/Navbar';
+import BottomNav from '../components/BottomNav';
 import HostForm from '../components/HostForm';
 import { CheckCircle, Shield, TrendingUp } from 'lucide-react';
 
@@ -8,7 +9,7 @@ export default function BecomeHost() {
     <div className="min-h-screen bg-gray-50 font-sans selection:bg-blue-500/30 text-gray-900">
       <Navbar />
       
-      <main className="pt-28 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <main className="pt-28 pb-24 md:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           
           {/* Left Form Column */}
@@ -77,6 +78,7 @@ export default function BecomeHost() {
           </div>
         </div>
       </main>
+      <BottomNav />
     </div>
   );
 }
