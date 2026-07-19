@@ -4,7 +4,7 @@ import { ShieldCheck, CheckCircle, Clock } from "lucide-react";
 
 export default function Hero() {
   return (
-    <div className="relative h-[50vh] min-h-[300px] flex items-center pt-10 max-md:h-auto max-md:min-h-0 max-md:pt-24 max-md:pb-8 max-md:flex-none">
+    <div className="relative h-[50vh] min-h-[300px] flex items-center pt-10 max-md:h-auto max-md:min-h-0 max-md:pt-14 max-md:pb-8 max-md:flex-none">
       <div className="absolute inset-0 z-0 bg-gray-900"></div>
       
       <div className="relative z-10 max-w-[90rem] mx-auto px-4 md:px-10 w-full">
