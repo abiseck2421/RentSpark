@@ -1,10 +1,10 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Home, Search, Heart, Plus, User } from "lucide-react";
+import { Home, Building2, Heart, Plus, User } from "lucide-react";
 
 const navItems = [
   { to: "/", icon: Home, label: "Home" },
-  { to: "/rentals", icon: Search, label: "Rentals" },
+  { to: "/rentals", icon: Building2, label: "Rentals" },
   { to: "/wishlist", icon: Heart, label: "Wishlist" },
   { to: "/host", icon: Plus, label: "Host" },
   { to: "/profile", icon: User, label: "Profile" },
@@ -13,7 +13,7 @@ const navItems = [
 export default function BottomNav() {
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-lg border-t border-gray-200 shadow-[0_-4px_20px_rgb(0,0,0,0.08)]">
-      <div className="flex justify-around items-center h-16 px-2 safe-area-inset">
+      <div className="flex justify-around items-center h-14 px-2 safe-area-inset">
         {navItems.map(({ to, icon: Icon, label }) => (
           <NavLink
             key={to}
@@ -34,9 +34,6 @@ export default function BottomNav() {
                     isActive ? "scale-110" : "scale-100"
                   }`}
                 >
-                  {isActive && (
-                    <div className="absolute -top-1 w-5 h-0.5 bg-blue-500 rounded-full" />
-                  )}
                   <Icon
                     size={22}
                     strokeWidth={isActive ? 2.5 : 1.8}

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Menu, Globe, Search } from "lucide-react";
-import { NavLink, Link, useNavigate } from "react-router-dom";
+import { Menu, Globe, Search, X } from "lucide-react";
+import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import AuthModal from "./AuthModal";
 import SearchBar from "./SearchBar";
 
@@ -12,6 +12,8 @@ export default function Navbar() {
   const [user, setUser] = useState(null); // Simple auth state mock
   const profileMenuRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const isRentalsPage = location.pathname === "/rentals";
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -141,14 +143,16 @@ export default function Navbar() {
           </div>
 
           {/* Mobile search button */}
-          <div className="md:hidden flex items-center">
-            <button 
-              onClick={() => { setIsSearchOpen(!isSearchOpen); }}
-              className="text-gray-300 hover:text-white p-2 transition-colors duration-300"
-            >
-              <Search size={22} />
-            </button>
-          </div>
+          {!isRentalsPage && (
+            <div className="md:hidden flex items-center">
+              <button 
+                onClick={() => { setIsSearchOpen(!isSearchOpen); }}
+                className="text-gray-300 hover:text-white p-2 transition-colors duration-300 cursor-pointer"
+              >
+                {isSearchOpen ? <X size={22} /> : <Search size={22} />}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

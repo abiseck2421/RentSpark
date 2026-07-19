@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { SlidersHorizontal } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import BottomNav from '../components/BottomNav';
 import FilterSidebar from '../components/FilterSidebar';
@@ -13,6 +14,7 @@ const Rentals = () => {
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   const [locationFilter, setLocationFilter] = useState(state?.locationFilter || '');
   const [typeFilter, setTypeFilter] = useState(state?.typeFilter || '');
@@ -101,6 +103,8 @@ const Rentals = () => {
           setTypeFilter={setTypeFilter}
           maxPriceFilter={maxPriceFilter}
           setMaxPriceFilter={setMaxPriceFilter}
+          mobileOpen={mobileFilterOpen}
+          onMobileClose={() => setMobileFilterOpen(false)}
         />
 
         {/* 2. Center (Property Listings) */}
@@ -114,7 +118,7 @@ const Rentals = () => {
                 )}
               </div>
             </div>
-            
+
             <div className="grid grid-cols-2 xl:grid-cols-2 gap-3 sm:gap-6 pb-20">
               {loading ? (
                 <div className="col-span-full flex justify-center py-20">
@@ -187,6 +191,15 @@ const Rentals = () => {
           onMarkerHover={(id) => setHoveredPropertyId(id)}
         />
       </div>
+
+      {/* Floating filter button - mobile only */}
+      <button
+        onClick={() => setMobileFilterOpen(true)}
+        className="md:hidden fixed bottom-20 right-4 z-50 bg-blue-600 hover:bg-blue-700 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all cursor-pointer active:scale-95"
+      >
+        <SlidersHorizontal size={22} />
+      </button>
+
       <BottomNav />
     </div>
   );
