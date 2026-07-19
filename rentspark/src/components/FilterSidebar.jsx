@@ -142,25 +142,26 @@ const FilterSidebar = ({
       </aside>
 
       {/* Mobile slide-over */}
-      {mobileOpen && (
-        <div className="md:hidden fixed inset-0 z-[60]">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onMobileClose} />
-          <div className="absolute left-0 top-0 bottom-0 w-[85%] max-w-sm bg-white shadow-2xl overflow-y-auto animate-in slide-in-from-left duration-300">
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
-              <h2 className="text-lg font-bold text-gray-900">Filters</h2>
-              <button
-                onClick={onMobileClose}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
-              >
-                <X size={20} className="text-gray-600" />
-              </button>
-            </div>
-            <div className="p-4">
-              {filterContent}
-            </div>
+      <div className={`md:hidden fixed inset-0 z-[60] transition-opacity duration-300 ${mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+        <div
+          className={`absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${mobileOpen ? 'opacity-100' : 'opacity-0'}`}
+          onClick={onMobileClose}
+        />
+        <div className={`absolute left-0 top-0 bottom-0 w-[85%] max-w-sm bg-white shadow-2xl overflow-y-auto transition-transform duration-300 ease-out ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+          <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <h2 className="text-lg font-bold text-gray-900">Filters</h2>
+            <button
+              onClick={onMobileClose}
+              className="p-2 hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
+            >
+              <X size={20} className="text-gray-600" />
+            </button>
+          </div>
+          <div className="p-4">
+            {filterContent}
           </div>
         </div>
-      )}
+      </div>
     </>
   );
 };
