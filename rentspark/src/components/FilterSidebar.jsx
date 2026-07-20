@@ -119,17 +119,25 @@ const FilterSidebar = ({
           />
         </div>
         
-        <button 
-          onClick={() => {
-            setOnlyAvailable(false);
-            setLocationFilter('');
-            setTypeFilter('');
-            setMaxPriceFilter('');
-          }}
-          className="w-full mt-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-all bg-blue-600 shadow-sm hover:shadow-md rounded-lg active:scale-[0.98] cursor-pointer"
-        >
-          Reset Filters
-        </button>
+        <div className="flex gap-3 mt-4">
+          <button 
+            onClick={() => {
+              setOnlyAvailable(false);
+              setLocationFilter('');
+              setTypeFilter('');
+              setMaxPriceFilter('');
+            }}
+            className="flex-1 py-2.5 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-all bg-white border border-gray-300 shadow-sm hover:shadow-md hover:bg-gray-50 rounded-lg active:scale-[0.98] md:bg-blue-600 md:text-white md:hover:bg-blue-700 md:border-transparent cursor-pointer"
+          >
+            Reset
+          </button>
+          <button 
+            onClick={onMobileClose}
+            className="md:hidden flex-1 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-all bg-blue-600 shadow-sm hover:shadow-md rounded-lg active:scale-[0.98] cursor-pointer"
+          >
+            Apply Filters
+          </button>
+        </div>
       </div>
     </div>
   );

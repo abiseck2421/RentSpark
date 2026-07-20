@@ -75,7 +75,7 @@ export default function PropertyInfo({ property }) {
           {amenities.map((amenity, i) => (
             <div key={i} className="flex items-center gap-3 p-3 rounded-lg border border-gray-700 bg-gray-800 hover:border-blue-600 hover:bg-blue-900/20 transition-colors">
               <div className="text-blue-400 flex-shrink-0">{getAmenityIcon(amenity)}</div>
-              <span className="text-sm font-medium text-gray-300 capitalize">{amenity}</span>
+              <span className="text-[11px] sm:text-sm font-medium text-gray-300 capitalize whitespace-nowrap">{amenity}</span>
             </div>
           ))}
         </div>
