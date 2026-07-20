@@ -62,7 +62,7 @@ export default function PropertyGallery({ images, image, title }) {
             <button
               key={i}
               onClick={i === 3 && allImages.length > 4 ? () => setLightboxOpen(true) : () => setSelectedIndex(i)}
-              className={`relative overflow-hidden rounded-lg transition-all duration-200 h-24 ${
+              className={`relative overflow-hidden rounded-lg transition-all duration-200 h-24 cursor-pointer ${
                 selectedIndex === i && !(i === 3 && allImages.length > 4) ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-gray-900' : 'hover:ring-2 hover:ring-gray-600 hover:ring-offset-1 hover:ring-offset-gray-900'
               }`}
             >
@@ -87,9 +87,9 @@ export default function PropertyGallery({ images, image, title }) {
           <button
             key={i}
             onClick={i === 3 && allImages.length > 4 ? () => setLightboxOpen(true) : () => setSelectedIndex(i)}
-            className={`relative overflow-hidden rounded-xl transition-all duration-200 w-[calc(25%-9px)] aspect-[4/3] flex-shrink-0 ${
-              selectedIndex === i && !(i === 3 && allImages.length > 4) ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-gray-900' : 'hover:ring-2 hover:ring-gray-600 hover:ring-offset-1 hover:ring-offset-gray-900'
-            }`}
+              className={`relative overflow-hidden rounded-xl transition-all duration-200 w-[calc(25%-9px)] aspect-[4/3] flex-shrink-0 cursor-pointer ${
+                selectedIndex === i && !(i === 3 && allImages.length > 4) ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-gray-900' : 'hover:ring-2 hover:ring-gray-600 hover:ring-offset-1 hover:ring-offset-gray-900'
+              }`}
           >
             <img
               src={src}
@@ -107,14 +107,14 @@ export default function PropertyGallery({ images, image, title }) {
       </div>
       {lightboxOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
+          className="fixed inset-0 z-[60] bg-black/95 flex items-center justify-center"
           role="dialog"
           aria-label="Image gallery lightbox"
           aria-modal="true"
         >
           <button
             onClick={() => setLightboxOpen(false)}
-            className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors z-10"
+            className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors z-10 cursor-pointer"
             aria-label="Close lightbox"
           >
             <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -122,7 +122,7 @@ export default function PropertyGallery({ images, image, title }) {
 
           <button
             onClick={handlePrev}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors p-2"
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors p-2 cursor-pointer"
             aria-label="Previous image"
           >
             <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
@@ -138,7 +138,7 @@ export default function PropertyGallery({ images, image, title }) {
 
           <button
             onClick={handleNext}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors p-2"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors p-2 cursor-pointer"
             aria-label="Next image"
           >
             <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>

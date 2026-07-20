@@ -45,7 +45,7 @@ const FilterSidebar = ({
 
   const filterContent = (
     <div className="space-y-6">
-      <h2 className="text-xl font-bold mb-3 md:mb-6 text-gray-900">Filters</h2>
+      <h2 className="hidden md:block text-xl font-bold mb-3 md:mb-6 text-gray-900">Filters</h2>
 
       <label className="flex items-center space-x-3 cursor-pointer group">
         <div className="relative flex items-center justify-center w-5 h-5">
@@ -126,7 +126,7 @@ const FilterSidebar = ({
             setTypeFilter('');
             setMaxPriceFilter('');
           }}
-          className="w-full mt-4 py-2.5 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-all bg-white border border-gray-300 shadow-sm hover:shadow-md hover:bg-gray-50 rounded-lg active:scale-[0.98] cursor-pointer"
+          className="w-full mt-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-all bg-blue-600 shadow-sm hover:shadow-md rounded-lg active:scale-[0.98] cursor-pointer"
         >
           Reset Filters
         </button>

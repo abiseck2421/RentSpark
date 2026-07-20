@@ -61,8 +61,8 @@ export default function PropertyInfo({ property }) {
             <div key={spec.label} className="flex items-center gap-3 p-4 bg-gray-800 rounded-xl border border-gray-700">
               <div className="text-blue-400 flex-shrink-0">{spec.icon}</div>
               <div>
-                <p className="text-xs text-gray-300 font-medium uppercase tracking-wider">{spec.label}</p>
-                <p className={`text-sm font-semibold text-white ${spec.key !== 'area' ? 'capitalize' : ''}`}>{spec.value}</p>
+                <p className="text-[10px] sm:text-xs text-gray-300 font-medium uppercase tracking-normal sm:tracking-wider whitespace-nowrap">{spec.label}</p>
+                <p className={`text-xs sm:text-sm font-semibold text-white whitespace-nowrap ${spec.key !== 'area' ? 'capitalize' : ''}`}>{spec.value}</p>
               </div>
             </div>
           ))}
