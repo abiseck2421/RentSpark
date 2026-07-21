@@ -1,28 +1,23 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 
-const FilterSidebar = ({
-  onlyAvailable,
-  setOnlyAvailable,
-  locationFilter,
-  setLocationFilter,
-  typeFilter,
-  setTypeFilter,
-  maxPriceFilter,
-  setMaxPriceFilter,
-  mobileOpen,
+const propertyTypes = [
+  { label: "All Types", value: "" },
+  { label: "Apartment", value: "Apartment" },
+  { label: "House", value: "House" },
+  { label: "Room", value: "Room" },
+  { label: "PG / Co-living", value: "PG" }
+];
+
+const FilterContent = ({
+  onlyAvailable, setOnlyAvailable,
+  locationFilter, setLocationFilter,
+  typeFilter, setTypeFilter,
+  maxPriceFilter, setMaxPriceFilter,
   onMobileClose
 }) => {
   const [isTypeOpen, setIsTypeOpen] = useState(false);
   const typeRef = useRef(null);
-
-  const propertyTypes = [
-    { label: "All Types", value: "" },
-    { label: "Apartment", value: "Apartment" },
-    { label: "House", value: "House" },
-    { label: "Room", value: "Room" },
-    { label: "PG / Co-living", value: "PG" }
-  ];
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -34,16 +29,7 @@ const FilterSidebar = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => { document.body.style.overflow = ''; };
-  }, [mobileOpen]);
-
-  const filterContent = (
+  return (
     <div className="space-y-6">
       <h2 className="hidden md:block text-xl font-bold mb-3 md:mb-6 text-gray-900">Filters</h2>
 
@@ -141,12 +127,42 @@ const FilterSidebar = ({
       </div>
     </div>
   );
+};
+
+const FilterSidebar = ({
+  onlyAvailable,
+  setOnlyAvailable,
+  locationFilter,
+  setLocationFilter,
+  typeFilter,
+  setTypeFilter,
+  maxPriceFilter,
+  setMaxPriceFilter,
+  mobileOpen,
+  onMobileClose
+}) => {
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [mobileOpen]);
+
+  const filterProps = {
+    onlyAvailable, setOnlyAvailable,
+    locationFilter, setLocationFilter,
+    typeFilter, setTypeFilter,
+    maxPriceFilter, setMaxPriceFilter,
+    onMobileClose
+  };
 
   return (
     <>
       {/* Desktop sidebar */}
       <aside className="hidden md:block w-72 bg-white border-r border-gray-300 p-6 flex-shrink-0 md:overflow-y-auto z-10 shadow-[2px_0_8px_rgba(0,0,0,0.05)] md:sticky md:top-0 md:h-screen">
-        {filterContent}
+        <FilterContent {...filterProps} />
       </aside>
 
       {/* Mobile slide-over */}
@@ -166,7 +182,7 @@ const FilterSidebar = ({
             </button>
           </div>
           <div className="p-4">
-            {filterContent}
+            <FilterContent {...filterProps} />
           </div>
         </div>
       </div>
