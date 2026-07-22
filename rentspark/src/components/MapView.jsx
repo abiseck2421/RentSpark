@@ -177,7 +177,7 @@ const MapView = ({ properties = [], hoveredPropertyId = null, onMarkerClick = nu
   const defaultCenter = [11.465, 78.169];
 
   return (
-    <aside className="w-full md:w-[400px] lg:w-[500px] flex-shrink-0 relative hidden md:block border-l border-gray-300 h-screen z-0 bg-gray-50">
+    <aside className="w-full md:w-[400px] lg:w-[500px] flex-shrink-0 relative hidden md:block border-l border-gray-300 h-full z-0 bg-gray-50">
       
       {/* First-time prompt */}
       {!userLocation && !hasRequestedLocation && !isLocating && !showDeniedMessage && (permissionState === "prompt" || permissionState === null) && (
