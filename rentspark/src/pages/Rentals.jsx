@@ -76,12 +76,14 @@ const Rentals = () => {
   });
 
   const handleMarkerClick = (id) => {
-    // Also highlight the marker maybe
     setHoveredPropertyId(id);
     const element = document.getElementById(`property-${id}`);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      // Add a brief highlight class
+    const mainEl = element?.closest('main');
+    if (element && mainEl) {
+      const elRect = element.getBoundingClientRect();
+      const mainRect = mainEl.getBoundingClientRect();
+      const targetScroll = mainEl.scrollTop + (elRect.top - mainRect.top) - (mainRect.height / 2) + (elRect.height / 2);
+      mainEl.scrollTo({ top: targetScroll, behavior: 'smooth' });
       element.classList.add('ring-4', 'ring-yellow-400');
       setTimeout(() => {
         element.classList.remove('ring-4', 'ring-yellow-400');
