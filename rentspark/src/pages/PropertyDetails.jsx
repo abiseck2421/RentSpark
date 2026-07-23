@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { getPropertyById } from '../api';
 import Navbar from '../components/Navbar';
 import BottomNav from '../components/BottomNav';
-import PropertyGallery from '../components/property/PropertyGallery';
+import PropertyGallery, { PLACEHOLDER_IMAGES } from '../components/property/PropertyGallery';
 import PropertyInfo from '../components/property/PropertyInfo';
 import PropertyMap from '../components/property/PropertyMap';
 import HostProfileCard from '../components/property/HostProfileCard';
@@ -15,6 +15,8 @@ export default function PropertyDetails() {
   const [property, setProperty] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,9 +40,18 @@ export default function PropertyDetails() {
     return () => { cancelled = true; };
   }, [id]);
 
+  useEffect(() => {
+    setSelectedImageIndex(0);
+    setLightboxOpen(false);
+  }, [id]);
+
   const handleBookingComplete = () => {
     getPropertyById(id).then((data) => setProperty(data));
   };
+
+  const allPropertyImages = property?.images?.length > 0
+    ? property.images
+    : (property?.image ? [property.image] : PLACEHOLDER_IMAGES);
 
   if (loading) {
     return (
@@ -131,11 +142,45 @@ export default function PropertyDetails() {
         </div>
 
         <div className="space-y-8">
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-            <div className="xl:col-span-2">
-              <PropertyGallery images={property.images} title={property.title} image={property.image} />
+          <div className="hidden xl:grid gap-8" style={{ gridTemplateColumns: '3fr 1fr 2fr' }}>
+            <div>
+              <PropertyGallery
+                images={property.images}
+                title={property.title}
+                image={property.image}
+                hideDesktopThumbnails
+                selectedIndex={selectedImageIndex}
+                onSelectIndex={setSelectedImageIndex}
+                lightboxOpen={lightboxOpen}
+                onLightboxChange={setLightboxOpen}
+              />
             </div>
-            <div className="xl:col-span-1 hidden xl:block">
+            <div className="flex flex-col justify-between h-[450px]">
+              {allPropertyImages.slice(0, 4).map((src, i) => (
+                <button
+                  key={i}
+                  onClick={i === 3 && allPropertyImages.length > 4 ? () => setLightboxOpen(true) : () => setSelectedImageIndex(i)}
+                  className={`relative overflow-hidden rounded-lg transition-all duration-200 cursor-pointer w-full h-24 ${
+                    selectedImageIndex === i && !(i === 3 && allPropertyImages.length > 4)
+                      ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-gray-900'
+                      : 'hover:ring-2 hover:ring-gray-600 hover:ring-offset-1 hover:ring-offset-gray-900'
+                  }`}
+                >
+                  <img
+                    src={src}
+                    alt={`${property.title} thumbnail ${i + 1}`}
+                    className="w-full h-full object-cover absolute inset-0"
+                    loading="lazy"
+                  />
+                  {i === 3 && allPropertyImages.length > 4 && (
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
+                      <span className="text-white text-2xl font-bold">+{allPropertyImages.length - 4}</span>
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
+            <div>
               <div className="flex flex-col h-full gap-4">
                 <div className="flex-[3] min-h-0">
                   <BookingSidebar property={property} onBookingComplete={handleBookingComplete} />
@@ -145,6 +190,17 @@ export default function PropertyDetails() {
                 </div>
               </div>
             </div>
+          </div>
+          <div className="xl:hidden">
+            <PropertyGallery
+              images={property.images}
+              title={property.title}
+              image={property.image}
+              selectedIndex={selectedImageIndex}
+              onSelectIndex={setSelectedImageIndex}
+              lightboxOpen={lightboxOpen}
+              onLightboxChange={setLightboxOpen}
+            />
           </div>
           <div className="xl:hidden flex flex-col gap-6">
             <div className="h-[200px]">

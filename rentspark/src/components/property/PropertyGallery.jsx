@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 
-const PLACEHOLDER_IMAGES = [
+export const PLACEHOLDER_IMAGES = [
   'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800',
   'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&q=80&w=800',
   'https://images.unsplash.com/photo-1560185893-a55cbc8c57e8?auto=format&fit=crop&q=80&w=800',
@@ -8,10 +8,15 @@ const PLACEHOLDER_IMAGES = [
   'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&q=80&w=800',
 ];
 
-export default function PropertyGallery({ images, image, title }) {
+export default function PropertyGallery({ images, image, title, hideDesktopThumbnails, selectedIndex: externalSelectedIndex, onSelectIndex, lightboxOpen: externalLightboxOpen, onLightboxChange }) {
   const allImages = images?.length > 0 ? images : (image ? [image] : PLACEHOLDER_IMAGES);
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [internalSelectedIndex, setInternalSelectedIndex] = useState(0);
+  const [internalLightboxOpen, setInternalLightboxOpen] = useState(false);
+
+  const selectedIndex = externalSelectedIndex !== undefined ? externalSelectedIndex : internalSelectedIndex;
+  const setSelectedIndex = onSelectIndex || setInternalSelectedIndex;
+  const lightboxOpen = externalLightboxOpen !== undefined ? externalLightboxOpen : internalLightboxOpen;
+  const setLightboxOpen = onLightboxChange || setInternalLightboxOpen;
 
   const handlePrev = useCallback(() => {
     setSelectedIndex((i) => (i === 0 ? allImages.length - 1 : i - 1));
@@ -38,9 +43,9 @@ export default function PropertyGallery({ images, image, title }) {
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className={`grid grid-cols-1 ${hideDesktopThumbnails ? '' : 'md:grid-cols-4'} gap-3`}>
         <div
-          className="md:col-span-3 aspect-[4/3] md:h-[450px] relative group cursor-pointer overflow-hidden bg-gray-800 rounded-xl"
+          className={`${hideDesktopThumbnails ? 'w-full' : 'md:col-span-3'} aspect-[4/3] md:h-[450px] relative group cursor-pointer overflow-hidden bg-gray-800 rounded-xl`}
           onClick={() => setLightboxOpen(true)}
         >
           <img
@@ -57,29 +62,31 @@ export default function PropertyGallery({ images, image, title }) {
             Show all photos
           </button>
         </div>
-        <div className="hidden md:flex md:flex-col justify-between h-full">
-          {allImages.slice(0, 4).map((src, i) => (
-            <button
-              key={i}
-              onClick={i === 3 && allImages.length > 4 ? () => setLightboxOpen(true) : () => setSelectedIndex(i)}
-              className={`relative overflow-hidden rounded-lg transition-all duration-200 h-24 cursor-pointer ${
-                selectedIndex === i && !(i === 3 && allImages.length > 4) ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-gray-900' : 'hover:ring-2 hover:ring-gray-600 hover:ring-offset-1 hover:ring-offset-gray-900'
-              }`}
-            >
-              <img
-                src={src}
-                alt={`${title} thumbnail ${i + 1}`}
-                className="w-full h-full object-cover absolute inset-0"
-                loading="lazy"
-              />
-              {i === 3 && allImages.length > 4 && (
-                <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
-                  <span className="text-white text-2xl font-bold">+{allImages.length - 4}</span>
-                </div>
-              )}
-            </button>
-          ))}
-        </div>
+        {!hideDesktopThumbnails && (
+          <div className="hidden md:flex md:flex-col justify-between h-full">
+            {allImages.slice(0, 4).map((src, i) => (
+              <button
+                key={i}
+                onClick={i === 3 && allImages.length > 4 ? () => setLightboxOpen(true) : () => setSelectedIndex(i)}
+                className={`relative overflow-hidden rounded-lg transition-all duration-200 h-24 cursor-pointer ${
+                  selectedIndex === i && !(i === 3 && allImages.length > 4) ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-gray-900' : 'hover:ring-2 hover:ring-gray-600 hover:ring-offset-1 hover:ring-offset-gray-900'
+                }`}
+              >
+                <img
+                  src={src}
+                  alt={`${title} thumbnail ${i + 1}`}
+                  className="w-full h-full object-cover absolute inset-0"
+                  loading="lazy"
+                />
+                {i === 3 && allImages.length > 4 && (
+                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
+                    <span className="text-white text-2xl font-bold">+{allImages.length - 4}</span>
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="flex md:hidden gap-3 overflow-x-auto pt-5 pb-3 px-1 scrollbar-hide">
