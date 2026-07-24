@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import ThumbnailRail from './ThumbnailRail';
 
 export const PLACEHOLDER_IMAGES = [
   'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800',
@@ -63,29 +64,14 @@ export default function PropertyGallery({ images, image, title, hideDesktopThumb
           </button>
         </div>
         {!hideDesktopThumbnails && (
-          <div className="hidden md:flex md:flex-col justify-between h-full">
-            {allImages.slice(0, 4).map((src, i) => (
-              <button
-                key={i}
-                onClick={i === 3 && allImages.length > 4 ? () => setLightboxOpen(true) : () => setSelectedIndex(i)}
-                className={`relative overflow-hidden rounded-lg transition-all duration-200 h-24 cursor-pointer ${
-                  selectedIndex === i && !(i === 3 && allImages.length > 4) ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-gray-900' : 'hover:ring-2 hover:ring-gray-600 hover:ring-offset-1 hover:ring-offset-gray-900'
-                }`}
-              >
-                <img
-                  src={src}
-                  alt={`${title} thumbnail ${i + 1}`}
-                  className="w-full h-full object-cover absolute inset-0"
-                  loading="lazy"
-                />
-                {i === 3 && allImages.length > 4 && (
-                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
-                    <span className="text-white text-2xl font-bold">+{allImages.length - 4}</span>
-                  </div>
-                )}
-              </button>
-            ))}
-          </div>
+          <ThumbnailRail
+            images={allImages}
+            title={title}
+            selectedIndex={selectedIndex}
+            onSelectIndex={setSelectedIndex}
+            onShowAll={() => setLightboxOpen(true)}
+            className="hidden md:flex md:flex-col justify-between h-full"
+          />
         )}
       </div>
 

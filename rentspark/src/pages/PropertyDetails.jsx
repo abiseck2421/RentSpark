@@ -9,6 +9,7 @@ import PropertyMap from '../components/property/PropertyMap';
 import HostProfileCard from '../components/property/HostProfileCard';
 import PropertyReviews from '../components/property/PropertyReviews';
 import BookingSidebar from '../components/property/BookingSidebar';
+import ThumbnailRail from '../components/property/ThumbnailRail';
 
 export default function PropertyDetails() {
   const { id } = useParams();
@@ -155,31 +156,14 @@ export default function PropertyDetails() {
                 onLightboxChange={setLightboxOpen}
               />
             </div>
-            <div className="flex flex-col justify-between h-[450px]">
-              {allPropertyImages.slice(0, 4).map((src, i) => (
-                <button
-                  key={i}
-                  onClick={i === 3 && allPropertyImages.length > 4 ? () => setLightboxOpen(true) : () => setSelectedImageIndex(i)}
-                  className={`relative overflow-hidden rounded-lg transition-all duration-200 cursor-pointer w-full h-24 ${
-                    selectedImageIndex === i && !(i === 3 && allPropertyImages.length > 4)
-                      ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-gray-900'
-                      : 'hover:ring-2 hover:ring-gray-600 hover:ring-offset-1 hover:ring-offset-gray-900'
-                  }`}
-                >
-                  <img
-                    src={src}
-                    alt={`${property.title} thumbnail ${i + 1}`}
-                    className="w-full h-full object-cover absolute inset-0"
-                    loading="lazy"
-                  />
-                  {i === 3 && allPropertyImages.length > 4 && (
-                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
-                      <span className="text-white text-2xl font-bold">+{allPropertyImages.length - 4}</span>
-                    </div>
-                  )}
-                </button>
-              ))}
-            </div>
+            <ThumbnailRail
+              images={allPropertyImages}
+              title={property.title}
+              selectedIndex={selectedImageIndex}
+              onSelectIndex={setSelectedImageIndex}
+              onShowAll={() => setLightboxOpen(true)}
+              className="flex flex-col justify-between h-[450px]"
+            />
             <div>
               <div className="flex flex-col h-full gap-4">
                 <div className="flex-[3] min-h-0">
