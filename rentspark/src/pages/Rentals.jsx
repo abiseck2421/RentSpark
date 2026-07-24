@@ -121,7 +121,7 @@ const Rentals = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 xl:grid-cols-2 gap-3 sm:gap-6 pb-20">
+            <div className="grid grid-cols-2 xl:grid-cols-2 gap-3 sm:gap-6 pb-20 w-fit mx-auto">
               {loading ? (
                 <div className="col-span-full flex justify-center py-20">
                   <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
