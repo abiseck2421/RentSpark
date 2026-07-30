@@ -4,7 +4,7 @@ import { ShieldCheck, CheckCircle, Clock } from "lucide-react";
 
 export default function Hero() {
   return (
-    <div className="relative min-h-[50vh] pt-16 md:min-h-[35vh] lg:pt-20 xl:pt-20 max-md:min-h-0 max-md:pb-8">
+    <div className="relative pt-16 max-md:min-h-0 max-md:pb-8 lg:min-h-[35vh] lg:pt-20 xl:pt-20">
       <div className="absolute inset-0 z-0 bg-gray-900"></div>
       
       <div className="relative z-10 max-w-[90rem] mx-auto px-4 md:px-10 w-full">
@@ -36,7 +36,7 @@ export default function Hero() {
           </div>
 
           {/* Right Content - Search Bar */}
-          <div className="hidden md:flex w-full xl:w-7/12 flex-col justify-center md:items-center xl:items-end animate-in fade-in slide-in-from-right-8 duration-1000 delay-100 pt-8 xl:pt-4">
+          <div className="hidden md:flex w-full xl:w-7/12 flex-col justify-center md:items-center xl:items-end animate-in fade-in slide-in-from-right-8 duration-1000 delay-100 pt-2 lg:pt-4">
             <div className="w-full md:max-w-xl lg:max-w-3xl transition-all transform md:scale-y-[0.85] lg:scale-y-100 origin-top">
               <SearchBar />
             </div>

@@ -19,7 +19,7 @@ export default function FeaturedProperties() {
     const cardsPerView = getCardsPerView(containerWidth);
     const newGap = cardsPerView === 2 ? 12 : 20;
     setGap(newGap);
-    setCardWidth((containerWidth - newGap * (cardsPerView - 1)) / cardsPerView);
+    setCardWidth(Math.floor((containerWidth - newGap * (cardsPerView - 1) - 1) / cardsPerView));
     scrollRef.current.scrollLeft = 0;
   }, []);
 
@@ -56,7 +56,7 @@ export default function FeaturedProperties() {
   }, []);
 
   return (
-    <section className="pb-20 pt-6 md:pt-10 bg-gray-900">
+    <section className="pb-20 pt-2 md:pt-10 bg-gray-900">
       <div className="max-w-[90rem] mx-auto px-4 md:px-10">
         <div className="flex justify-between items-end mb-6 md:mb-8">
           <div>
