@@ -11,15 +11,22 @@ export default function FeaturedProperties() {
   const [cardWidth, setCardWidth] = useState(0);
   const [gap, setGap] = useState(20);
 
-  const getCardsPerView = (width) => width < 768 ? 2 : 5;
+  const getCardsPerView = (width) => {
+    if (width < 500) return 2;
+    if (width < 800) return 3;
+    if (width < 1100) return 4;
+    return 5;
+  };
+
+  const getGap = (cpv) => cpv === 2 ? 12 : cpv === 5 ? 20 : 16;
 
   const updateCardWidth = useCallback(() => {
     if (!scrollRef.current) return;
     const containerWidth = scrollRef.current.offsetWidth;
-    const cardsPerView = getCardsPerView(containerWidth);
-    const newGap = cardsPerView === 2 ? 12 : 20;
+    const cpv = getCardsPerView(containerWidth);
+    const newGap = getGap(cpv);
     setGap(newGap);
-    setCardWidth(Math.floor((containerWidth - newGap * (cardsPerView - 1) - 1) / cardsPerView));
+    setCardWidth(Math.floor((containerWidth - newGap * (cpv - 1) - 1) / cpv));
     scrollRef.current.scrollLeft = 0;
   }, []);
 
@@ -33,8 +40,8 @@ export default function FeaturedProperties() {
 
   const scroll = (direction) => {
     if (!scrollRef.current || !cardWidth) return;
-    const cardsPerView = getCardsPerView(scrollRef.current.offsetWidth);
-    const currentGap = cardsPerView === 2 ? 12 : 20;
+    const cpv = getCardsPerView(scrollRef.current.offsetWidth);
+    const currentGap = getGap(cpv);
     scrollRef.current.scrollBy({ left: direction === 'left' ? -(cardWidth + currentGap) : (cardWidth + currentGap), behavior: 'smooth' });
   };
 
