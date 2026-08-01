@@ -31,7 +31,7 @@ const FilterContent = ({
 
   return (
     <div className="space-y-6">
-      <h2 className="hidden md:block text-xl font-bold mb-3 md:mb-6 text-gray-900">Filters</h2>
+      <h2 className="hidden xl:block text-xl font-bold mb-3 md:mb-6 text-gray-900">Filters</h2>
 
       <label className="flex items-center space-x-3 cursor-pointer group">
         <div className="relative flex items-center justify-center w-5 h-5">
@@ -113,13 +113,13 @@ const FilterContent = ({
               setTypeFilter('');
               setMaxPriceFilter('');
             }}
-            className="flex-1 py-2.5 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-all bg-white border border-gray-300 shadow-sm hover:shadow-md hover:bg-gray-50 rounded-lg active:scale-[0.98] md:bg-blue-600 md:text-white md:hover:bg-blue-700 md:border-transparent cursor-pointer"
+            className="flex-1 py-2.5 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-all bg-white border border-gray-300 shadow-sm hover:shadow-md hover:bg-gray-50 rounded-lg active:scale-[0.98] xl:bg-blue-600 xl:text-white xl:hover:bg-blue-700 xl:border-transparent cursor-pointer"
           >
             Reset
           </button>
           <button 
             onClick={onMobileClose}
-            className="md:hidden flex-1 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-all bg-blue-600 shadow-sm hover:shadow-md rounded-lg active:scale-[0.98] cursor-pointer"
+            className="xl:hidden flex-1 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-all bg-blue-600 shadow-sm hover:shadow-md rounded-lg active:scale-[0.98] cursor-pointer"
           >
             Apply Filters
           </button>
@@ -161,17 +161,17 @@ const FilterSidebar = ({
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden md:block w-72 bg-white border-r border-gray-300 p-6 flex-shrink-0 md:overflow-y-auto z-10 shadow-[2px_0_8px_rgba(0,0,0,0.05)] md:sticky md:top-0 md:h-screen">
+      <aside className="hidden xl:block w-72 bg-white border-r border-gray-300 p-6 flex-shrink-0 md:overflow-y-auto z-10 shadow-[2px_0_8px_rgba(0,0,0,0.05)] md:sticky md:top-0 md:h-screen">
         <FilterContent {...filterProps} />
       </aside>
 
-      {/* Mobile slide-over */}
-      <div className={`md:hidden fixed inset-0 z-[60] transition-opacity duration-300 ${mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+      {/* Mobile / tablet slide-over */}
+      <div className={`xl:hidden fixed inset-0 z-[60] transition-opacity duration-300 ${mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
         <div
           className={`absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${mobileOpen ? 'opacity-100' : 'opacity-0'}`}
           onClick={onMobileClose}
         />
-        <div className={`absolute left-0 top-0 bottom-0 w-[85%] max-w-sm bg-white shadow-2xl overflow-y-auto transition-transform duration-300 ease-out ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className={`absolute left-0 top-0 bottom-0 w-[85%] max-w-sm md:max-w-lg bg-white shadow-2xl overflow-y-auto transition-transform duration-300 ease-out ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <h2 className="text-lg font-bold text-gray-900">Filters</h2>
             <button

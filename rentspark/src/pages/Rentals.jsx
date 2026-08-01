@@ -1,12 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, MapPin, ArrowUpDown, ChevronDown, X } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import BottomNav from '../components/BottomNav';
 import FilterSidebar from '../components/FilterSidebar';
 import PropertyCard from '../components/PropertyCard';
 import MapView from '../components/MapView';
 import { getProperties } from '../api';
+
+const sortOptions = [
+  { value: 'recommended', label: 'Recommended' },
+  { value: 'price-asc', label: 'Price: Low to High' },
+  { value: 'price-desc', label: 'Price: High to Low' },
+  { value: 'rating', label: 'Top Rated' },
+];
 
 const Rentals = () => {
   const { state } = useLocation();
@@ -15,11 +22,33 @@ const Rentals = () => {
   const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [sortBy, setSortBy] = useState('recommended');
+  const [sortOpen, setSortOpen] = useState(false);
 
   const [locationFilter, setLocationFilter] = useState(state?.locationFilter || '');
   const [typeFilter, setTypeFilter] = useState(state?.typeFilter || '');
   const [maxPriceFilter, setMaxPriceFilter] = useState(state?.maxPriceFilter || '');
   const [hasError, setHasError] = useState(false);
+
+  const [isDesktop, setIsDesktop] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1280);
+  const sortRef = useRef(null);
+
+  useEffect(() => {
+    const handleResize = () => setIsDesktop(window.innerWidth >= 1280);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (sortRef.current && !sortRef.current.contains(event.target)) {
+        setSortOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const fetchProperties = async () => {
     try {
@@ -75,6 +104,16 @@ const Rentals = () => {
     return true;
   });
 
+  const sortedProperties = [...filteredProperties].sort((a, b) => {
+    if (sortBy === 'price-asc') return Number(a.price) - Number(b.price);
+    if (sortBy === 'price-desc') return Number(b.price) - Number(a.price);
+    if (sortBy === 'rating') return (Number(b.rating) || 0) - (Number(a.rating) || 0);
+    return 0;
+  });
+
+  const hasActiveFilters = onlyAvailable || Boolean(locationFilter) || Boolean(typeFilter) || Boolean(maxPriceFilter);
+  const activeSortLabel = sortOptions.find(o => o.value === sortBy)?.label || 'Sort';
+
   const handleMarkerClick = (id) => {
     setHoveredPropertyId(id);
     const element = document.getElementById(`property-${id}`);
@@ -95,7 +134,7 @@ const Rentals = () => {
     <div className="bg-gray-50 font-sans">
       <Navbar />
       <div className="flex flex-col md:flex-row md:h-screen md:overflow-hidden pt-16 md:pt-20 pb-16 md:pb-0">
-        {/* 1. Left Sidebar (Filters) */}
+        {/* 1. Left Sidebar (Filters) - desktop (xl+) only, slide-over below */}
         <FilterSidebar 
           onlyAvailable={onlyAvailable}
           setOnlyAvailable={setOnlyAvailable}
@@ -112,6 +151,54 @@ const Rentals = () => {
         {/* 2. Center (Property Listings) */}
         <main className="flex-1 bg-gray-50 px-3 py-4 md:p-8 overflow-y-auto">
           <div className="max-w-4xl mx-auto">
+            {/* Tablet toolbar - Filter / Sort / Map */}
+            <div className="hidden md:flex xl:hidden items-center justify-between gap-3 mb-4 md:mb-6">
+              <button
+                onClick={() => setMobileFilterOpen(true)}
+                className="relative flex items-center gap-2 px-4 py-2.5 bg-gray-800 text-white border border-gray-700 rounded-xl font-semibold text-sm shadow-sm hover:bg-gray-700 transition-colors cursor-pointer"
+              >
+                <SlidersHorizontal size={16} />
+                Filters
+                {hasActiveFilters && <span className="absolute top-2 right-2 w-2 h-2 bg-blue-500 rounded-full" />}
+              </button>
+
+              <div className="flex items-center gap-2">
+                <div className="relative" ref={sortRef}>
+                  <button
+                    onClick={() => setSortOpen(!sortOpen)}
+                    className="flex items-center gap-2 px-4 py-2.5 bg-gray-800 text-white border border-gray-700 rounded-xl font-semibold text-sm shadow-sm hover:bg-gray-700 transition-colors cursor-pointer"
+                  >
+                    <ArrowUpDown size={16} />
+                    <span className="hidden sm:inline">{activeSortLabel}</span>
+                    <ChevronDown size={14} className={`text-gray-400 transition-transform ${sortOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {sortOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-200 py-1.5 z-30">
+                      {sortOptions.map((opt) => (
+                        <button
+                          key={opt.value}
+                          onClick={() => { setSortBy(opt.value); setSortOpen(false); }}
+                          className={`w-full text-left px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer ${sortBy === opt.value ? 'text-blue-600 bg-blue-50' : 'text-gray-700 hover:bg-gray-50'}`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  onClick={() => setMapOpen(!mapOpen)}
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition-colors cursor-pointer border ${
+                    mapOpen ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-800 text-white border-gray-700 hover:bg-gray-700'
+                  }`}
+                >
+                  <MapPin size={16} />
+                  Map
+                </button>
+              </div>
+            </div>
+
             <div className="flex justify-between items-end mb-4 md:mb-6">
               <div>
                 <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Rentals in RentSpark</h1>
@@ -121,13 +208,13 @@ const Rentals = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-6 pb-20 w-fit mx-auto">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-6 pb-20 w-fit mx-auto">
               {loading ? (
                 <div className="col-span-full flex justify-center py-20">
                   <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
                 </div>
               ) : filteredProperties.length > 0 ? (
-                filteredProperties.map(property => (
+                sortedProperties.map(property => (
                   <PropertyCard 
                     key={property.id} 
                     id={`property-${property.id}`}
@@ -185,14 +272,36 @@ const Rentals = () => {
           </div>
         </main>
 
-        {/* 3. Right (Map View) */}
-        <MapView 
-          properties={filteredProperties} 
-          hoveredPropertyId={hoveredPropertyId}
-          onMarkerClick={handleMarkerClick}
-          onMarkerHover={(id) => setHoveredPropertyId(id)}
-        />
+        {/* 3. Right (Map View) - desktop (xl+) only */}
+        {isDesktop && (
+          <MapView 
+            properties={sortedProperties} 
+            hoveredPropertyId={hoveredPropertyId}
+            onMarkerClick={handleMarkerClick}
+            onMarkerHover={(id) => setHoveredPropertyId(id)}
+          />
+        )}
       </div>
+
+      {/* Tablet slide-in map panel */}
+      {!isDesktop && (
+        <div className={`fixed top-16 lg:top-20 right-0 bottom-0 z-40 w-[85%] max-w-md hidden md:block shadow-2xl border-l border-gray-300 transition-transform duration-300 ease-out ${mapOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+          <MapView
+            className="w-full h-full"
+            properties={sortedProperties}
+            hoveredPropertyId={hoveredPropertyId}
+            onMarkerClick={handleMarkerClick}
+            onMarkerHover={(id) => setHoveredPropertyId(id)}
+          />
+          <button
+            onClick={() => setMapOpen(false)}
+            className="absolute top-3 right-3 z-[2500] w-9 h-9 bg-white shadow-lg border border-gray-300 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+            aria-label="Close map"
+          >
+            <X size={18} />
+          </button>
+        </div>
+      )}
 
       {/* Floating filter button - mobile only */}
       <button

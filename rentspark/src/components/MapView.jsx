@@ -86,7 +86,7 @@ const createCustomIcon = (isAvailable, isHovered) => {
   });
 };
 
-const MapView = ({ properties = [], hoveredPropertyId = null, onMarkerClick = null, onMarkerHover = null }) => {
+const MapView = ({ properties = [], hoveredPropertyId = null, onMarkerClick = null, onMarkerHover = null, className = "w-full md:w-[400px] lg:w-[500px] flex-shrink-0 hidden md:block border-l border-gray-300" }) => {
   const [userLocation, setUserLocation] = useState(null);
   const [locatingTrigger, setLocatingTrigger] = useState(0);
   const [isLocating, setIsLocating] = useState(false);
@@ -177,7 +177,7 @@ const MapView = ({ properties = [], hoveredPropertyId = null, onMarkerClick = nu
   const defaultCenter = [11.465, 78.169];
 
   return (
-    <aside className="w-full md:w-[400px] lg:w-[500px] flex-shrink-0 relative hidden md:block border-l border-gray-300 h-full z-0 bg-gray-50">
+    <aside className={`relative h-full z-0 bg-gray-50 ${className}`}>
       
       {/* First-time prompt */}
       {!userLocation && !hasRequestedLocation && !isLocating && !showDeniedMessage && (permissionState === "prompt" || permissionState === null) && (
