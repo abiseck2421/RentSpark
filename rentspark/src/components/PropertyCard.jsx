@@ -1,7 +1,35 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-const PropertyCard = ({ property, id, isHovered, onMouseEnter, onMouseLeave }) => {
+const SIZES = {
+  standard: {
+    bodyPadding: 'p-2 sm:p-4',
+    rentRow: 'items-end justify-between pt-2 sm:pt-3',
+    rentBlock: '',
+    rentLabel: '',
+    rentValue: '',
+    statusGroup: 'shrink-0',
+    ping: '',
+    statusText: '',
+    footer: 'px-2.5 py-2.5 sm:px-4 sm:py-3',
+    cta: 'py-2 sm:py-2.5 text-sm',
+  },
+  compact: {
+    bodyPadding: 'p-2',
+    rentRow: 'items-center justify-between gap-1.5 pt-2',
+    rentBlock: 'min-w-0',
+    rentLabel: 'truncate',
+    rentValue: 'truncate',
+    statusGroup: 'shrink min-w-0',
+    ping: 'hidden',
+    statusText: 'truncate',
+    footer: 'px-2.5 py-2',
+    cta: 'py-2 text-xs',
+  },
+};
+
+const PropertyCard = ({ property, id, isHovered, onMouseEnter, onMouseLeave, size = 'standard' }) => {
+  const s = SIZES[size] || SIZES.standard;
   return (
     <div 
       id={id}
@@ -25,7 +53,7 @@ const PropertyCard = ({ property, id, isHovered, onMouseEnter, onMouseLeave }) =
           </div>
         </div>
         
-        <div className="p-2 sm:p-4 flex-1 flex flex-col justify-between">
+        <div className={`${s.bodyPadding} flex-1 flex flex-col justify-between`}>
           <div>
             <h3 className="text-sm sm:text-base font-bold text-white line-clamp-1 leading-tight mb-1.5 sm:mb-2 group-hover:text-blue-400 transition-colors">{property.title}</h3>
             
@@ -35,23 +63,23 @@ const PropertyCard = ({ property, id, isHovered, onMouseEnter, onMouseLeave }) =
             </p>
           </div>
           
-          <div className="flex items-end justify-between pt-2 sm:pt-3 border-t border-gray-700">
-            <div>
-              <p className="text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-widest mb-0.5 whitespace-nowrap">Monthly Rent</p>
-              <p className="text-sm sm:text-base font-black text-white tracking-tight">₹{Number(property.price).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
+          <div className={`flex border-t border-gray-700 ${s.rentRow}`}>
+            <div className={s.rentBlock}>
+              <p className={`text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-widest mb-0.5 whitespace-nowrap ${s.rentLabel}`}>Monthly Rent</p>
+              <p className={`text-sm sm:text-base font-black text-white tracking-tight ${s.rentValue}`}>₹{Number(property.price).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</p>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="flex h-2 w-2 relative">
+            <div className={`flex items-center gap-1.5 ${s.statusGroup}`}>
+              <span className="flex h-2 w-2 relative shrink-0">
                 {property.available ? (
                   <>
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span className={`animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 ${s.ping}`}></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
                   </>
                 ) : (
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-gray-500"></span>
                 )}
               </span>
-              <span className={`${property.available ? 'text-green-400' : 'text-gray-500'} font-bold text-[10px] sm:text-xs whitespace-nowrap`}>
+              <span className={`${property.available ? 'text-green-400' : 'text-gray-500'} font-bold text-[10px] sm:text-xs whitespace-nowrap ${s.statusText}`}>
                 {property.available ? 'Available' : 'Booked'}
               </span>
             </div>
@@ -59,10 +87,10 @@ const PropertyCard = ({ property, id, isHovered, onMouseEnter, onMouseLeave }) =
         </div>
       </Link>
       
-      <div className="px-2.5 py-2.5 sm:px-4 sm:py-3 bg-gray-800 group-hover:bg-gray-750 transition-colors border-t border-gray-700">
+      <div className={`bg-gray-800 group-hover:bg-gray-750 transition-colors border-t border-gray-700 ${s.footer}`}>
         <Link
           to={`/property/${property.id}`}
-          className={`block w-full py-2 sm:py-2.5 rounded-xl font-bold transition-all duration-200 text-center text-sm ${
+          className={`block w-full rounded-xl font-bold transition-all duration-200 text-center ${s.cta} ${
             property.available 
               ? 'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800' 
               : 'bg-gray-700 text-gray-500'
