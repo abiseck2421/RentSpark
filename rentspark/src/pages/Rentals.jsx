@@ -88,7 +88,7 @@ const Rentals = () => {
 
   // Tablet: 3 cards per row by default, 2 when map is open beside the list. Desktop uses its own xl/2xl columns.
   const gridColsClass = !isDesktop
-    ? (mapOpen ? 'md:grid-cols-2 w-full' : 'md:grid-cols-3 w-fit mx-auto')
+    ? (mapOpen ? 'md:grid-cols-2 w-full max-w-xl mx-auto' : 'md:grid-cols-3 w-fit mx-auto')
     : 'xl:grid-cols-2 2xl:grid-cols-3 w-fit mx-auto';
 
   const handleMarkerClick = (id) => {
@@ -110,7 +110,7 @@ const Rentals = () => {
   return (
     <div className="bg-gray-50 font-sans">
       <Navbar />
-      <div className="flex flex-col md:flex-row md:h-screen md:overflow-hidden pt-16 md:pt-20 pb-16 md:pb-0">
+      <div className="flex flex-col md:flex-row md:h-screen md:overflow-hidden pt-16 lg:pt-20 pb-16 md:pb-0">
         {/* 1. Left Sidebar (Filters) - desktop (xl+) only, slide-over below */}
         <FilterSidebar 
           onlyAvailable={onlyAvailable}
