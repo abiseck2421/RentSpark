@@ -175,7 +175,41 @@ export default function PropertyDetails() {
               </div>
             </div>
           </div>
-          <div className="xl:hidden">
+          <div className="hidden md:block xl:hidden space-y-8">
+            <div className="grid grid-cols-4 gap-6">
+              <div className="col-span-3 min-w-0">
+                <PropertyGallery
+                  images={property.images}
+                  title={property.title}
+                  image={property.image}
+                  hideDesktopThumbnails
+                  selectedIndex={selectedImageIndex}
+                  onSelectIndex={setSelectedImageIndex}
+                  lightboxOpen={lightboxOpen}
+                  onLightboxChange={setLightboxOpen}
+                />
+              </div>
+              <div className="col-span-1">
+                <ThumbnailRail
+                  images={allPropertyImages}
+                  title={property.title}
+                  selectedIndex={selectedImageIndex}
+                  onSelectIndex={setSelectedImageIndex}
+                  onShowAll={() => setLightboxOpen(true)}
+                  className="flex flex-col justify-between h-[450px]"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-6">
+              <div className="min-h-[200px]">
+                <BookingSidebar property={property} onBookingComplete={handleBookingComplete} />
+              </div>
+              <div>
+                <HostProfileCard property={property} />
+              </div>
+            </div>
+          </div>
+          <div className="md:hidden">
             <PropertyGallery
               images={property.images}
               title={property.title}
@@ -186,7 +220,7 @@ export default function PropertyDetails() {
               onLightboxChange={setLightboxOpen}
             />
           </div>
-          <div className="xl:hidden flex flex-col gap-6">
+          <div className="md:hidden flex flex-col gap-6">
             <div className="h-[200px]">
               <BookingSidebar property={property} onBookingComplete={handleBookingComplete} />
             </div>
