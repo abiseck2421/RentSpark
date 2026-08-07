@@ -56,10 +56,7 @@ export default function Navbar() {
             <NavLink to="/rentals" className={({ isActive }) => `px-4 py-2 rounded-full transition-colors font-medium ${isActive ? "text-blue-500 font-semibold bg-gray-800/50" : "text-gray-300 hover:text-white hover:bg-blue-500"}`}>
               Rentals
             </NavLink>
-            <NavLink 
-              to="/host" 
-              className={({ isActive }) => `px-4 py-2 rounded-full transition-colors font-medium ${isActive ? "text-blue-500 font-semibold bg-gray-800/50" : "text-gray-300 hover:text-white hover:bg-blue-500"}`}
-            >
+            <NavLink to="/host" className={({ isActive }) => `px-4 py-2 rounded-full transition-colors font-medium ${isActive ? "text-blue-500 font-semibold bg-gray-800/50" : "text-gray-300 hover:text-white hover:bg-blue-500"}`}>
               Become a Host
             </NavLink>
             
