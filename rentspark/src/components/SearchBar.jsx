@@ -11,7 +11,7 @@ export default function SearchBar() {
   const typeRef = useRef(null);
   const navigate = useNavigate();
 
-  const propertyTypes = ["All Types", "Apartment", "House", "Room", "PG / Co-living"];
+  const propertyTypes = ["All Types", "Apartment", "House", "Room", "PG"];
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -104,7 +104,7 @@ export default function SearchBar() {
           navigate("/rentals", { 
             state: { 
               locationFilter: location, 
-              typeFilter: selectedType === "All Types" ? "" : (selectedType === "PG / Co-living" ? "PG" : selectedType), 
+              typeFilter: selectedType === "All Types" ? "" : selectedType, 
               maxPriceFilter: maxPrice 
             } 
           });

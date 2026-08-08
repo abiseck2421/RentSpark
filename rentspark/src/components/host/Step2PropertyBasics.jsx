@@ -4,7 +4,7 @@ import InputField from './InputField';
 import SelectField from './SelectField';
 import StepHeader from './StepHeader';
 
-const PROPERTY_TYPES = ['Apartment', 'House', 'Room', 'PG / Co-living'];
+const PROPERTY_TYPES = ['Apartment', 'House', 'Room', 'PG'];
 
 export default function Step2PropertyBasics({ formData, handleChange, handleSelect }) {
   return (

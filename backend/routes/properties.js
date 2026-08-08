@@ -93,7 +93,7 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-const VALID_TYPES = ['Apartment', 'House', 'Room', 'PG / Co-living'];
+const VALID_TYPES = ['Apartment', 'House', 'Room', 'PG'];
 const VALID_BATHROOM_TYPES = ['Private', 'Shared'];
 
 // POST /api/properties

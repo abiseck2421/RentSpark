@@ -205,7 +205,7 @@ export default function HostForm() {
               
               {isTypeOpen && (
                 <div className="absolute left-0 top-full mt-2 w-full bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden z-50">
-                  {["Apartment", "House", "Room", "PG / Co-living"].map((type) => (
+                  {["Apartment", "House", "Room", "PG"].map((type) => (
                     <div 
                       key={type}
                       className="px-4 py-3 hover:bg-blue-50 hover:text-blue-600 cursor-pointer text-gray-600 font-medium transition-colors"

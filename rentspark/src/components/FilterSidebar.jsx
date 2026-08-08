@@ -6,7 +6,7 @@ const propertyTypes = [
   { label: "Apartment", value: "Apartment" },
   { label: "House", value: "House" },
   { label: "Room", value: "Room" },
-  { label: "PG / Co-living", value: "PG" }
+  { label: "PG", value: "PG" }
 ];
 
 const FilterContent = ({
