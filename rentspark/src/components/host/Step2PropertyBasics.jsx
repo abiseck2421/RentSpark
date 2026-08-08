@@ -10,7 +10,6 @@ export default function Step2PropertyBasics({ formData, handleChange, handleSele
   return (
     <div>
       <StepHeader
-        eyebrow="Step 2 of 8"
         title="Let's start with the basics"
         subtitle="Tell us what kind of place you're listing so we can match you with the right renters."
       />

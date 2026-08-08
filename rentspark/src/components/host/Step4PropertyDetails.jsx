@@ -11,7 +11,6 @@ export default function Step4PropertyDetails({ formData, handleChange, handleSel
   return (
     <div>
       <StepHeader
-        eyebrow="Step 4 of 8"
         title="Add the property details"
         subtitle="Help renters understand the size, price, and setup of your place."
       />

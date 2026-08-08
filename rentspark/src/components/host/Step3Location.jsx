@@ -7,7 +7,6 @@ export default function Step3Location({ formData, handleChange }) {
   return (
     <div>
       <StepHeader
-        eyebrow="Step 3 of 8"
         title="Where is your property located?"
         subtitle="Add the city or area so renters can easily find you."
       />

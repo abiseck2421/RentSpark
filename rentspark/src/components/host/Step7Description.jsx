@@ -5,7 +5,6 @@ export default function Step7Description({ formData, handleChange }) {
   return (
     <div>
       <StepHeader
-        eyebrow="Step 7 of 8"
         title="Describe your property"
         subtitle="Tell renters what makes your place special."
       />

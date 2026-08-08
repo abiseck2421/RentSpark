@@ -18,7 +18,6 @@ export default function Step8Review({ formData, imagePreview }) {
   return (
     <div>
       <StepHeader
-        eyebrow="Step 8 of 8"
         title="Review your listing"
         subtitle="Take a final look at your property before publishing."
       />

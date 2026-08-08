@@ -6,7 +6,6 @@ export default function Step6Photos({ imagePreview, handleImageChange }) {
   return (
     <div>
       <StepHeader
-        eyebrow="Step 6 of 8"
         title="Add a cover photo"
         subtitle="A great photo helps your listing stand out to renters."
       />

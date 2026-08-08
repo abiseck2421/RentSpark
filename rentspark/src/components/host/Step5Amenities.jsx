@@ -2,25 +2,23 @@ import React from 'react';
 import StepHeader from './StepHeader';
 
 const AMENITIES = [
-  'Wi-Fi',
-  'Air Conditioning',
+  'WiFi',
   'Parking',
+  'Air Conditioning',
+  'Kitchen',
+  'TV',
+  'Washing Machine',
   'Security',
   'Power Backup',
-  'Water Heater',
-  'Balcony',
   'Gym',
-  'Swimming Pool',
-  'Housekeeping',
-  'Furnished',
-  'Pets Allowed',
+  'Pool',
+  'Elevator',
 ];
 
 export default function Step5Amenities({ amenities, toggleAmenity }) {
   return (
     <div>
       <StepHeader
-        eyebrow="Step 5 of 8"
         title="What amenities do you offer?"
         subtitle="Select all the features your place includes."
       />
