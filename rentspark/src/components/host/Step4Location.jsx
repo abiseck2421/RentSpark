@@ -3,13 +3,10 @@ import { MapPin } from 'lucide-react';
 import InputField from './InputField';
 import StepHeader from './StepHeader';
 
-export default function Step3Location({ formData, handleChange }) {
+export default function Step4Location({ formData, handleChange }) {
   return (
     <div>
-      <StepHeader
-        title="Where is your property located?"
-        subtitle="Add the city or area so renters can easily find you."
-      />
+      <StepHeader title="Where is your property located?" />
       <InputField
         label="Location"
         name="location"

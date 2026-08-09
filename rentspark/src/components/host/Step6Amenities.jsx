@@ -15,13 +15,10 @@ const AMENITIES = [
   'Elevator',
 ];
 
-export default function Step5Amenities({ amenities, toggleAmenity }) {
+export default function Step6Amenities({ amenities, toggleAmenity }) {
   return (
     <div>
-      <StepHeader
-        title="What amenities do you offer?"
-        subtitle="Select all the features your place includes."
-      />
+      <StepHeader title="What amenities do you offer?" />
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {AMENITIES.map(amenity => {
           const isSelected = amenities.includes(amenity);

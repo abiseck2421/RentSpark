@@ -2,7 +2,7 @@ import React from 'react';
 import { Upload } from 'lucide-react';
 import StepHeader from './StepHeader';
 
-export default function Step6Photos({ imagePreview, handleImageChange }) {
+export default function Step7Photos({ imagePreview, handleImageChange }) {
   return (
     <div>
       <StepHeader

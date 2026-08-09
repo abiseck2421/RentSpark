@@ -1,13 +1,10 @@
 import React from 'react';
 import StepHeader from './StepHeader';
 
-export default function Step7Description({ formData, handleChange }) {
+export default function Step8Description({ formData, handleChange }) {
   return (
     <div>
-      <StepHeader
-        title="Describe your property"
-        subtitle="Tell renters what makes your place special."
-      />
+      <StepHeader title="Describe your property" />
       <div className="relative group">
         <textarea
           id="description"

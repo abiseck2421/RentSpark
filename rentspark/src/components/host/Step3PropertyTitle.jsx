@@ -1,0 +1,22 @@
+import React from 'react';
+import { Home } from 'lucide-react';
+import InputField from './InputField';
+
+export default function Step3PropertyTitle({ formData, handleChange }) {
+  return (
+    <div>
+      <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mb-6">
+        Give your property a name
+      </h2>
+      <InputField
+        label="Property Title"
+        name="title"
+        value={formData.title}
+        onChange={handleChange}
+        icon={Home}
+        required
+        placeholder="e.g. Modern Glass Villa"
+      />
+    </div>
+  );
+}

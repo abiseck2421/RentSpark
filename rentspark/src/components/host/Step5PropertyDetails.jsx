@@ -7,13 +7,10 @@ import StepHeader from './StepHeader';
 const FURNISHED_OPTIONS = ['Fully Furnished', 'Semi Furnished', 'Unfurnished'];
 const BATHROOM_TYPE_OPTIONS = ['Private', 'Shared'];
 
-export default function Step4PropertyDetails({ formData, handleChange, handleSelect }) {
+export default function Step5PropertyDetails({ formData, handleChange, handleSelect }) {
   return (
     <div>
-      <StepHeader
-        title="Add the property details"
-        subtitle="Help renters understand the size, price, and setup of your place."
-      />
+      <StepHeader title="Add the property details" />
       <div className="space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <InputField

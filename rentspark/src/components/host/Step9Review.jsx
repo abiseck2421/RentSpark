@@ -1,7 +1,7 @@
 import React from 'react';
 import StepHeader from './StepHeader';
 
-export default function Step8Review({ formData, imagePreview }) {
+export default function Step9Review({ formData, imagePreview }) {
   const details = [
     { label: 'Title', value: formData.title },
     { label: 'Property Type', value: formData.type },
