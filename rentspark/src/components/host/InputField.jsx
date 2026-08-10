@@ -5,6 +5,7 @@ export default function InputField({
   name,
   value,
   onChange,
+  onKeyDown,
   icon: Icon,
   type = 'text',
   placeholder,
@@ -13,6 +14,8 @@ export default function InputField({
   step,
   disabled = false,
   id,
+  action,
+  inputClassName,
 }) {
   return (
     <div>
@@ -33,13 +36,19 @@ export default function InputField({
           name={name}
           value={value}
           onChange={onChange}
+          onKeyDown={onKeyDown}
           required={required}
           min={min}
           step={step}
           disabled={disabled}
           placeholder={placeholder}
-          className={`w-full bg-gray-50 border border-gray-300 rounded-xl ${Icon ? 'pl-10' : 'pl-4'} pr-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all hover:bg-white focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed`}
+          className={`w-full bg-gray-50 border border-gray-300 rounded-xl ${Icon ? 'pl-10' : 'pl-4'} ${action ? 'pr-14' : 'pr-4'} py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all hover:bg-white focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed ${inputClassName || ''}`}
         />
+        {action && (
+          <div className="absolute inset-y-0 right-0 pr-2 flex items-center">
+            {action}
+          </div>
+        )}
       </div>
     </div>
   );

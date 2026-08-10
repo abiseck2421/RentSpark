@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { createProperty, getAmenities } from '../../api';
 import StepIndicator from './StepIndicator';
 import Step1Welcome from './Step1Welcome';
 import Step2PropertyType from './Step2PropertyType';
+import Step3Location from './Step3Location';
 import Step3PropertyTitle from './Step3PropertyTitle';
-import Step4Location from './Step4Location';
 import Step5PropertyDetails from './Step5PropertyDetails';
 import Step6Amenities from './Step6Amenities';
 import Step7Photos from './Step7Photos';
@@ -17,6 +19,8 @@ const EMPTY_FORM = {
   title: '',
   type: '',
   location: '',
+  lat: '',
+  lng: '',
   price: '',
   bedrooms: '',
   bathrooms: '',
@@ -32,6 +36,20 @@ export default function HostWizard({ onStepChange }) {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
+  const [amenityMap, setAmenityMap] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    getAmenities()
+      .then(list => {
+        const map = {};
+        list.forEach(a => {
+          map[a.name.toLowerCase()] = a.id;
+        });
+        setAmenityMap(map);
+      })
+      .catch(() => {});
+  }, []);
 
   const goNext = () =>
     setCurrentStep(prev => {
@@ -77,9 +95,9 @@ export default function HostWizard({ onStepChange }) {
       case 2:
         return Boolean(formData.type);
       case 3:
-        return Boolean(formData.title.trim());
-      case 4:
         return Boolean(formData.location.trim());
+      case 4:
+        return Boolean(formData.title.trim());
       case 5:
         return formData.price !== '' && Boolean(formData.bedrooms) && Boolean(formData.bathrooms);
       case 7:
@@ -93,6 +111,43 @@ export default function HostWizard({ onStepChange }) {
 
   const commonStepProps = { formData, handleChange, handleSelect };
 
+  const handlePublish = async () => {
+    setSubmitting(true);
+    try {
+      const propertyData = {
+        title: formData.title,
+        location: formData.location,
+        lat: formData.lat ? Number(formData.lat) : null,
+        lng: formData.lng ? Number(formData.lng) : null,
+        type: formData.type,
+        price: Number(formData.price),
+        bedrooms: Number(formData.bedrooms),
+        bathrooms: Number(formData.bathrooms),
+        bathroom_type: formData.bathroom_type,
+        area: formData.area ? Number(formData.area) : null,
+        furnished: formData.furnished,
+        amenities: formData.amenities
+          .map(name => amenityMap[name.toLowerCase()])
+          .filter(Boolean),
+        description: formData.description,
+      };
+
+      await createProperty(propertyData);
+      toast.success('Property published successfully!');
+
+      setFormData(EMPTY_FORM);
+      setImageFile(null);
+      setImagePreview('');
+      setCurrentStep(1);
+      onStepChange?.(1);
+    } catch (error) {
+      console.error(error);
+      toast.error(error.message || 'Failed to publish property');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="max-w-3xl mx-auto">
       {currentStep > 1 && (
@@ -104,8 +159,8 @@ export default function HostWizard({ onStepChange }) {
       <div key={currentStep} className="mt-4 animate-step-in">
         {currentStep === 1 && <Step1Welcome onStart={goNext} />}
         {currentStep === 2 && <Step2PropertyType formData={formData} handleSelect={handleSelect} />}
-        {currentStep === 3 && <Step3PropertyTitle {...commonStepProps} />}
-        {currentStep === 4 && <Step4Location {...commonStepProps} />}
+        {currentStep === 3 && <Step3Location {...commonStepProps} />}
+        {currentStep === 4 && <Step3PropertyTitle {...commonStepProps} />}
         {currentStep === 5 && <Step5PropertyDetails {...commonStepProps} />}
         {currentStep === 6 && (
           <Step6Amenities amenities={formData.amenities} toggleAmenity={toggleAmenity} />
@@ -127,8 +182,13 @@ export default function HostWizard({ onStepChange }) {
             </button>
 
             {currentStep === TOTAL_STEPS ? (
-              <button className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors cursor-pointer">
-                Publish Property
+              <button
+                onClick={handlePublish}
+                disabled={submitting}
+                className="inline-flex items-center gap-2 px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {submitting && <Loader2 size={18} className="animate-spin" />}
+                {submitting ? 'Publishing...' : 'Publish Property'}
               </button>
             ) : (
               <button
