@@ -7,7 +7,7 @@ import Step1Welcome from './Step1Welcome';
 import Step2PropertyType from './Step2PropertyType';
 import Step3Location from './Step3Location';
 import Step3PropertyTitle from './Step3PropertyTitle';
-import Step5PropertyDetails from './Step5PropertyDetails';
+import Step4PropertyDetails from './Step4PropertyDetails';
 import Step6Amenities from './Step6Amenities';
 import Step7Photos from './Step7Photos';
 import Step8Description from './Step8Description';
@@ -97,9 +97,15 @@ export default function HostWizard({ onStepChange }) {
       case 3:
         return Boolean(formData.location.trim());
       case 4:
-        return Boolean(formData.title.trim());
+        return (
+          Boolean(formData.bedrooms) &&
+          Boolean(formData.bathrooms) &&
+          Boolean(formData.area) &&
+          Boolean(formData.furnished) &&
+          Boolean(formData.bathroom_type)
+        );
       case 5:
-        return formData.price !== '' && Boolean(formData.bedrooms) && Boolean(formData.bathrooms);
+        return Boolean(formData.title.trim());
       case 7:
         return Boolean(imageFile);
       case 8:
@@ -151,17 +157,17 @@ export default function HostWizard({ onStepChange }) {
   return (
     <div className="max-w-3xl mx-auto">
       {currentStep > 1 && (
-        <div className="fixed bottom-20 left-0 right-0 z-30 bg-white/95 backdrop-blur">
+        <div className="fixed bottom-20 left-0 right-0 z-30 bg-white">
           <StepIndicator currentStep={currentStep} />
         </div>
       )}
 
-      <div key={currentStep} className="mt-4 animate-step-in">
+      <div key={currentStep} className="mt-4 min-h-[calc(100svh-9rem)] animate-step-in" style={{ overflowAnchor: 'none' }}>
         {currentStep === 1 && <Step1Welcome onStart={goNext} />}
         {currentStep === 2 && <Step2PropertyType formData={formData} handleSelect={handleSelect} />}
         {currentStep === 3 && <Step3Location {...commonStepProps} />}
-        {currentStep === 4 && <Step3PropertyTitle {...commonStepProps} />}
-        {currentStep === 5 && <Step5PropertyDetails {...commonStepProps} />}
+        {currentStep === 4 && <Step4PropertyDetails {...commonStepProps} />}
+        {currentStep === 5 && <Step3PropertyTitle {...commonStepProps} />}
         {currentStep === 6 && (
           <Step6Amenities amenities={formData.amenities} toggleAmenity={toggleAmenity} />
         )}
@@ -171,7 +177,7 @@ export default function HostWizard({ onStepChange }) {
       </div>
 
       {currentStep > 1 && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-gray-200 shadow-[0_-4px_20px_rgb(0,0,0,0.08)]">
+        <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgb(0,0,0,0.08)]">
           <div className="h-20 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
             <button
               onClick={goBack}
