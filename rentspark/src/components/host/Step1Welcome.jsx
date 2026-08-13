@@ -27,7 +27,7 @@ export default function Step1Welcome({ onStart }) {
         <img
           src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=1200"
           alt="Property"
-          className="w-full h-72 object-cover rounded-2xl shadow-lg"
+          className="w-full h-60 object-cover rounded-2xl shadow-lg"
         />
       </div>
     </div>

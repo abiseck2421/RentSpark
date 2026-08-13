@@ -2,16 +2,16 @@ import React from 'react';
 import { Upload } from 'lucide-react';
 import StepHeader from './StepHeader';
 
-export default function Step7Photos({ imagePreview, handleImageChange }) {
+export default function Step6Photos({ imagePreview, handleImageChange }) {
   return (
     <div>
       <StepHeader
-        title="Add a cover photo"
-        subtitle="A great photo helps your listing stand out to renters."
+        title="Add some photos of your property"
+        subtitle="A great cover photo helps your listing stand out to renters."
       />
       <label
         htmlFor="file-upload"
-        className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-xl hover:bg-gray-50 hover:border-blue-400 transition-all group relative overflow-hidden bg-gray-50 cursor-pointer"
+        className="mt-1 flex justify-center px-6 py-24 border-2 border-gray-300 border-dashed rounded-xl hover:bg-gray-50 hover:border-blue-400 transition-all group relative overflow-hidden bg-gray-50 cursor-pointer"
       >
         <input
           id="file-upload"

@@ -6,10 +6,10 @@ export default function BecomeHost() {
   const [showHeader, setShowHeader] = useState(true);
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans selection:bg-blue-500/30 text-gray-900">
+    <div className="min-h-svh bg-gray-50 font-sans selection:bg-blue-500/30 text-gray-900">
       <Navbar />
 
-      <main className={`px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pt-28 ${showHeader ? 'pb-8' : 'pb-32 md:pb-32'}`}>
+      <main className={`px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pt-24 ${showHeader ? 'pb-8' : 'pb-32 md:pb-32'}`}>
         {showHeader && (
           <div className="mb-10 text-center">
             <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-3 text-gray-900">

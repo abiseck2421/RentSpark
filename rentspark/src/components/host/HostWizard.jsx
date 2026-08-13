@@ -8,8 +8,8 @@ import Step2PropertyType from './Step2PropertyType';
 import Step3Location from './Step3Location';
 import Step3PropertyTitle from './Step3PropertyTitle';
 import Step4PropertyDetails from './Step4PropertyDetails';
-import Step6Amenities from './Step6Amenities';
-import Step7Photos from './Step7Photos';
+import Step5Amenities from './Step5Amenities';
+import Step6Photos from './Step6Photos';
 import Step8Description from './Step8Description';
 import Step9Review from './Step9Review';
 
@@ -104,10 +104,10 @@ export default function HostWizard({ onStepChange }) {
           Boolean(formData.furnished) &&
           Boolean(formData.bathroom_type)
         );
-      case 5:
-        return Boolean(formData.title.trim());
-      case 7:
+      case 6:
         return Boolean(imageFile);
+      case 7:
+        return Boolean(formData.title.trim());
       case 8:
         return Boolean(formData.description.trim());
       default:
@@ -162,16 +162,16 @@ export default function HostWizard({ onStepChange }) {
         </div>
       )}
 
-      <div key={currentStep} className="mt-4 min-h-[calc(100svh-9rem)] animate-step-in" style={{ overflowAnchor: 'none' }}>
+      <div key={currentStep} className={`mt-4 animate-step-in ${currentStep > 1 ? 'min-h-[calc(100svh-9rem)]' : ''}`} style={{ overflowAnchor: 'none' }}>
         {currentStep === 1 && <Step1Welcome onStart={goNext} />}
         {currentStep === 2 && <Step2PropertyType formData={formData} handleSelect={handleSelect} />}
         {currentStep === 3 && <Step3Location {...commonStepProps} />}
         {currentStep === 4 && <Step4PropertyDetails {...commonStepProps} />}
-        {currentStep === 5 && <Step3PropertyTitle {...commonStepProps} />}
-        {currentStep === 6 && (
-          <Step6Amenities amenities={formData.amenities} toggleAmenity={toggleAmenity} />
+        {currentStep === 5 && (
+          <Step5Amenities amenities={formData.amenities} toggleAmenity={toggleAmenity} />
         )}
-        {currentStep === 7 && <Step7Photos imagePreview={imagePreview} handleImageChange={handleImageChange} />}
+        {currentStep === 6 && <Step6Photos imagePreview={imagePreview} handleImageChange={handleImageChange} />}
+        {currentStep === 7 && <Step3PropertyTitle {...commonStepProps} />}
         {currentStep === 8 && <Step8Description {...commonStepProps} />}
         {currentStep === 9 && <Step9Review formData={formData} imagePreview={imagePreview} />}
       </div>

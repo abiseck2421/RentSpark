@@ -134,6 +134,10 @@ export default function LocationSelector({ formData, handleChange, handleSelect 
         />
       </div>
 
+      <p className="mb-3 text-sm text-gray-500">
+        Type a place name and press Search, or click anywhere on the map to set the pin.
+      </p>
+
       <div className="h-96 sm:h-[26rem] rounded-xl overflow-hidden shadow-sm relative z-0">
         <MapContainer
           center={selected || defaultCenter}
@@ -166,9 +170,6 @@ export default function LocationSelector({ formData, handleChange, handleSelect 
           <span className="text-sm font-medium text-gray-800 break-words">{formData.location}</span>
         </div>
       )}
-      <p className="mt-2 text-sm text-gray-500">
-        Type a place name and press Search, or click anywhere on the map to set the pin.
-      </p>
     </div>
   );
 }
