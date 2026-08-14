@@ -1,7 +1,8 @@
 import React from 'react';
 import StepHeader from './StepHeader';
 
-export default function Step9Review({ formData, imagePreview }) {
+export default function Step9Review({ formData, images = [] }) {
+  const cover = images.find(Boolean);
   const details = [
     { label: 'Title', value: formData.title },
     { label: 'Property Type', value: formData.type },
@@ -22,9 +23,9 @@ export default function Step9Review({ formData, imagePreview }) {
         subtitle="Take a final look at your property before publishing."
       />
 
-      {imagePreview && (
+      {cover && (
         <img
-          src={imagePreview}
+          src={cover.preview}
           alt="Property preview"
           className="w-full h-48 sm:h-64 object-cover rounded-xl shadow-md mb-5"
         />

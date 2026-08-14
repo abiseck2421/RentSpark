@@ -14,6 +14,8 @@ import Step8Description from './Step8Description';
 import Step9Review from './Step9Review';
 
 const TOTAL_STEPS = 9;
+const MAX_PHOTOS = 15;
+const MIN_PHOTOS = 5;
 
 const EMPTY_FORM = {
   title: '',
@@ -34,8 +36,7 @@ const EMPTY_FORM = {
 export default function HostWizard({ onStepChange }) {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState(EMPTY_FORM);
-  const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState('');
+  const [images, setImages] = useState([]);
   const [amenityMap, setAmenityMap] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -82,12 +83,45 @@ export default function HostWizard({ onStepChange }) {
     }));
   };
 
-  const handleImageChange = e => {
-    const file = e.target.files[0];
-    if (file) {
-      setImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
-    }
+  const handleImageChange = (files, startIndex = 0) => {
+    const fileList = Array.from(files).slice(0, MAX_PHOTOS - startIndex);
+    setImages(prev => {
+      const next = [...prev];
+      fileList.forEach((file, i) => {
+        next[startIndex + i] = { file, preview: URL.createObjectURL(file) };
+      });
+      return next;
+    });
+  };
+
+  const handleRemoveImage = index => {
+    setImages(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const moveImage = (index, direction) => {
+    const filled = images.map((img, i) => (img ? i : -1)).filter(i => i !== -1);
+    const pos = filled.indexOf(index);
+    const targetPos = pos + direction;
+    if (pos === -1 || targetPos < 0 || targetPos >= filled.length) return;
+    const targetIndex = filled[targetPos];
+    setImages(prev => {
+      const next = [...prev];
+      const temp = next[index];
+      next[index] = next[targetIndex];
+      next[targetIndex] = temp;
+      return next;
+    });
+  };
+
+  const makeCover = index => {
+    if (index === 0) return;
+    setImages(prev => {
+      const next = [...prev];
+      const temp = next[0];
+      next[0] = next[index];
+      next[index] = temp;
+      return next;
+    });
   };
 
   const isStepValid = step => {
@@ -105,7 +139,7 @@ export default function HostWizard({ onStepChange }) {
           Boolean(formData.bathroom_type)
         );
       case 6:
-        return Boolean(imageFile);
+        return images.filter(Boolean).length >= MIN_PHOTOS;
       case 7:
         return Boolean(formData.title.trim());
       case 8:
@@ -142,8 +176,7 @@ export default function HostWizard({ onStepChange }) {
       toast.success('Property published successfully!');
 
       setFormData(EMPTY_FORM);
-      setImageFile(null);
-      setImagePreview('');
+      setImages([]);
       setCurrentStep(1);
       onStepChange?.(1);
     } catch (error) {
@@ -170,10 +203,18 @@ export default function HostWizard({ onStepChange }) {
         {currentStep === 5 && (
           <Step5Amenities amenities={formData.amenities} toggleAmenity={toggleAmenity} />
         )}
-        {currentStep === 6 && <Step6Photos imagePreview={imagePreview} handleImageChange={handleImageChange} />}
+        {currentStep === 6 && (
+          <Step6Photos
+            images={images}
+            handleImageChange={handleImageChange}
+            onRemoveImage={handleRemoveImage}
+            onMoveImage={moveImage}
+            onMakeCover={makeCover}
+          />
+        )}
         {currentStep === 7 && <Step3PropertyTitle {...commonStepProps} />}
         {currentStep === 8 && <Step8Description {...commonStepProps} />}
-        {currentStep === 9 && <Step9Review formData={formData} imagePreview={imagePreview} />}
+        {currentStep === 9 && <Step9Review formData={formData} images={images} />}
       </div>
 
       {currentStep > 1 && (
