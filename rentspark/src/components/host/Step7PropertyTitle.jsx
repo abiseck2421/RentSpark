@@ -2,7 +2,7 @@ import React from 'react';
 import { Home } from 'lucide-react';
 import InputField from './InputField';
 
-export default function Step3PropertyTitle({ formData, handleChange }) {
+export default function Step7PropertyTitle({ formData, handleChange }) {
   return (
     <div>
       <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mb-6">
@@ -16,6 +16,8 @@ export default function Step3PropertyTitle({ formData, handleChange }) {
         icon={Home}
         required
         placeholder="e.g. Modern Glass Villa"
+        multiline
+        inputClassName="h-48 text-xl resize-none pt-5"
       />
     </div>
   );

@@ -6,7 +6,7 @@ import StepIndicator from './StepIndicator';
 import Step1Welcome from './Step1Welcome';
 import Step2PropertyType from './Step2PropertyType';
 import Step3Location from './Step3Location';
-import Step3PropertyTitle from './Step3PropertyTitle';
+import Step7PropertyTitle from './Step7PropertyTitle';
 import Step4PropertyDetails from './Step4PropertyDetails';
 import Step5Amenities from './Step5Amenities';
 import Step6Photos from './Step6Photos';
@@ -212,7 +212,7 @@ export default function HostWizard({ onStepChange }) {
             onMakeCover={makeCover}
           />
         )}
-        {currentStep === 7 && <Step3PropertyTitle {...commonStepProps} />}
+        {currentStep === 7 && <Step7PropertyTitle {...commonStepProps} />}
         {currentStep === 8 && <Step8Description {...commonStepProps} />}
         {currentStep === 9 && <Step9Review formData={formData} images={images} />}
       </div>
