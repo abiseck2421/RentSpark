@@ -32,7 +32,12 @@ export default function Step6Photos({
     return () => document.removeEventListener('mousedown', closeMenu);
   }, []);
 
-  const triggerUpload = index => {
+  const triggerUpload = () => {
+    setTargetIndex(firstEmptyIndex());
+    fileInputRef.current?.click();
+  };
+
+  const triggerReplace = index => {
     setTargetIndex(index);
     fileInputRef.current?.click();
   };
@@ -70,7 +75,7 @@ export default function Step6Photos({
       return (
         <button
           key={index}
-          onClick={() => triggerUpload(index)}
+          onClick={() => triggerUpload()}
           className="aspect-[9/4] rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-gray-100 transition-all flex flex-col items-center justify-center gap-1 text-gray-500 cursor-pointer"
         >
           <ImagePlus size={20} />
@@ -154,7 +159,7 @@ export default function Step6Photos({
             onMouseDown={e => {
               e.stopPropagation();
               setOpenMenuIndex(null);
-              triggerUpload(index);
+              triggerReplace(index);
             }}
             onClick={e => e.stopPropagation()}
             className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
@@ -185,6 +190,7 @@ export default function Step6Photos({
         ref={fileInputRef}
         type="file"
         accept="image/*"
+        multiple
         className="sr-only"
         onChange={handleFileChange}
       />
@@ -193,7 +199,7 @@ export default function Step6Photos({
         <label
           htmlFor="file-upload"
           className="mt-1 flex items-center justify-center px-6 aspect-[9/4] border-2 border-gray-300 border-dashed rounded-xl hover:bg-gray-50 hover:border-blue-400 transition-all group relative overflow-hidden bg-gray-50 cursor-pointer"
-          onClick={() => triggerUpload(0)}
+          onClick={() => triggerUpload()}
         >
           <div className="space-y-1 text-center relative z-10 w-full pointer-events-none">
             <Upload className="mx-auto h-12 w-12 text-gray-400 group-hover:text-blue-500 transition-colors" />
