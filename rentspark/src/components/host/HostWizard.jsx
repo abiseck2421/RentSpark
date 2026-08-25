@@ -11,9 +11,10 @@ import Step4PropertyDetails from './Step4PropertyDetails';
 import Step5Amenities from './Step5Amenities';
 import Step6Photos from './Step6Photos';
 import Step8Description from './Step8Description';
-import Step9Review from './Step9Review';
+import Step9Price from './Step9Price';
+import Step10Review from './Step10Review';
 
-const TOTAL_STEPS = 9;
+const TOTAL_STEPS = 10;
 const MAX_PHOTOS = 15;
 const MIN_PHOTOS = 5;
 
@@ -144,6 +145,8 @@ export default function HostWizard({ onStepChange }) {
         return Boolean(formData.title.trim());
       case 8:
         return Boolean(formData.description.trim());
+      case 9:
+        return Number(formData.price) > 0;
       default:
         return true;
     }
@@ -214,7 +217,8 @@ export default function HostWizard({ onStepChange }) {
         )}
         {currentStep === 7 && <Step7PropertyTitle {...commonStepProps} />}
         {currentStep === 8 && <Step8Description {...commonStepProps} />}
-        {currentStep === 9 && <Step9Review formData={formData} images={images} />}
+        {currentStep === 9 && <Step9Price {...commonStepProps} />}
+        {currentStep === 10 && <Step10Review formData={formData} images={images} />}
       </div>
 
       {currentStep > 1 && (

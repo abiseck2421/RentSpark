@@ -1,7 +1,7 @@
 import React from 'react';
 import StepHeader from './StepHeader';
 
-export default function Step9Review({ formData, images = [] }) {
+export default function Step10Review({ formData, images = [] }) {
   const cover = images.find(Boolean);
   const details = [
     { label: 'Title', value: formData.title },

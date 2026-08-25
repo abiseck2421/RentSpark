@@ -4,7 +4,7 @@ import StepHeader from './StepHeader';
 export default function Step8Description({ formData, handleChange }) {
   return (
     <div>
-      <StepHeader title="Describe your property" />
+      <StepHeader title="Describe your property" subtitle="Highlight what makes your property special." />
       <div className="relative group">
         <textarea
           id="description"

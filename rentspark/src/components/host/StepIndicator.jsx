@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function StepIndicator({ currentStep, totalSteps = 8 }) {
+export default function StepIndicator({ currentStep, totalSteps = 10 }) {
   const progress = Math.round(((currentStep - 2) / (totalSteps - 2)) * 100);
 
   return (
