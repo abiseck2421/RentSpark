@@ -85,6 +85,7 @@ export default function HostWizard({ onStepChange }) {
   };
 
   const handleImageChange = (files, startIndex = 0) => {
+    if (!files?.length) return;
     const fileList = Array.from(files).slice(0, MAX_PHOTOS - startIndex);
     setImages(prev => {
       const next = [...prev];

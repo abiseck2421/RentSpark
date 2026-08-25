@@ -20,7 +20,7 @@ export default function Step6Photos({
   const photoCount = images.filter(Boolean).length;
 
   const firstEmptyIndex = () => {
-    for (let i = 1; i < MAX_PHOTOS; i++) {
+    for (let i = 0; i < MAX_PHOTOS; i++) {
       if (!imageAt(i)) return i;
     }
     return MAX_PHOTOS;
@@ -43,7 +43,9 @@ export default function Step6Photos({
   };
 
   const handleFileChange = e => {
-    handleImageChange(e.target.files, targetIndex);
+    if (e.target.files?.length) {
+      handleImageChange(e.target.files, targetIndex);
+    }
     e.target.value = '';
   };
 
@@ -68,6 +70,41 @@ export default function Step6Photos({
   };
 
   const cover = imageAt(0);
+
+  if (!cover) {
+    return (
+      <div>
+        <StepHeader
+          title="Add some photos of your property"
+          subtitle="You'll need 5 photos to create a complete listing. You change them later."
+        />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="sr-only"
+          onChange={handleFileChange}
+        />
+        <label
+          className="mt-1 flex items-center justify-center px-6 aspect-[9/4] border-2 border-gray-300 border-dashed rounded-xl hover:bg-gray-50 hover:border-blue-400 transition-all group relative overflow-hidden bg-gray-50 cursor-pointer"
+          onClick={() => triggerUpload()}
+        >
+          <div className="space-y-1 text-center relative z-10 w-full pointer-events-none">
+            <Upload className="mx-auto h-12 w-12 text-gray-400 group-hover:text-blue-500 transition-colors" />
+            <div className="flex text-sm text-gray-500 justify-center">
+              <span className="relative font-medium text-blue-600 group-hover:text-blue-500">
+                Upload a file
+              </span>
+              <p className="pl-1">or drag and drop</p>
+            </div>
+            <p className="text-xs text-gray-400">PNG, JPG, GIF up to 10MB</p>
+          </div>
+          <div className="absolute inset-0 bg-blue-50/50 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+        </label>
+      </div>
+    );
+  }
 
   const renderSlot = (index, emptyLabel) => {
     const img = imageAt(index);
@@ -195,55 +232,33 @@ export default function Step6Photos({
         onChange={handleFileChange}
       />
 
-      {photoCount === 0 ? (
-        <label
-          htmlFor="file-upload"
-          className="mt-1 flex items-center justify-center px-6 aspect-[9/4] border-2 border-gray-300 border-dashed rounded-xl hover:bg-gray-50 hover:border-blue-400 transition-all group relative overflow-hidden bg-gray-50 cursor-pointer"
-          onClick={() => triggerUpload()}
-        >
-          <div className="space-y-1 text-center relative z-10 w-full pointer-events-none">
-            <Upload className="mx-auto h-12 w-12 text-gray-400 group-hover:text-blue-500 transition-colors" />
-            <div className="flex text-sm text-gray-500 justify-center">
-              <span className="relative font-medium text-blue-600 group-hover:text-blue-500">
-                Upload a file
-              </span>
-              <p className="pl-1">or drag and drop</p>
-            </div>
-            <p className="text-xs text-gray-400">PNG, JPG, GIF up to 10MB</p>
-          </div>
-          <div className="absolute inset-0 bg-blue-50/50 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
-        </label>
-      ) : (
-        <>
-          <div className="relative rounded-xl group shadow-sm border border-gray-200">
-            <img
-              src={cover.preview}
-              alt="Cover photo"
-              className="w-full aspect-[9/4] object-cover rounded-xl"
-            />
-            <span className="absolute top-3 left-3 px-2.5 py-1 bg-black/60 text-white text-xs font-semibold rounded-lg backdrop-blur-sm">
-              Cover photo
-            </span>
-            {renderPhotoMenu(0)}
-          </div>
+      <div className="relative rounded-xl group shadow-sm border border-gray-200">
+        <img
+          src={cover.preview}
+          alt="Cover photo"
+          className="w-full aspect-[9/4] object-cover rounded-xl"
+        />
+        <span className="absolute top-3 left-3 px-2.5 py-1 bg-black/60 text-white text-xs font-semibold rounded-lg backdrop-blur-sm">
+          Cover photo
+        </span>
+        {renderPhotoMenu(0)}
+      </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            {[1, 2, 3, 4].map(index =>
-              renderSlot(index, index === 4 ? 'Add more' : 'Add Photo')
-            )}
-            {Array.from({ length: MAX_PHOTOS - 5 }, (_, i) => i + 5).map(index =>
-              imageAt(index) ? renderSlot(index, 'Add more') : null
-            )}
-            {photoCount >= MIN_PHOTOS &&
-              photoCount < MAX_PHOTOS &&
-              renderSlot(firstEmptyIndex(), 'Add more')}
-          </div>
-          <p className="mt-3 text-xs text-gray-400">
-            {photoCount} photos added
-            {photoCount < MIN_PHOTOS && ' — add at least 5 photos to continue'}
-          </p>
-        </>
-      )}
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        {[1, 2, 3, 4].map(index =>
+          renderSlot(index, index === 4 ? 'Add more' : 'Add Photo')
+        )}
+        {Array.from({ length: MAX_PHOTOS - 5 }, (_, i) => i + 5).map(index =>
+          imageAt(index) ? renderSlot(index, 'Add more') : null
+        )}
+        {photoCount >= MIN_PHOTOS &&
+          photoCount < MAX_PHOTOS &&
+          renderSlot(firstEmptyIndex(), 'Add more')}
+      </div>
+      <p className="mt-3 text-xs text-gray-400">
+        {photoCount} photos added
+        {photoCount < MIN_PHOTOS && ' — add at least 5 photos to continue'}
+      </p>
     </div>
   );
 }
