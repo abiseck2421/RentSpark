@@ -192,7 +192,7 @@ export default function HostWizard({ onStepChange }) {
   };
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className={`${currentStep === 10 ? 'max-w-full' : 'max-w-3xl'} mx-auto`}>
       {currentStep > 1 && (
         <div className="fixed bottom-20 left-0 right-0 z-30 bg-white">
           <StepIndicator currentStep={currentStep} />
