@@ -99,7 +99,7 @@ const VALID_BATHROOM_TYPES = ['Private', 'Shared'];
 // POST /api/properties
 router.post('/', async (req, res) => {
   try {
-    const { title, location, type, price, bedrooms, bathrooms, bathroom_type, area, furnished, amenities, description } = req.body;
+    const { title, location, type, price, bedrooms, bathrooms, bathroom_type, area, furnished, amenities, description, lat, lng } = req.body;
 
     const errors = [];
 
@@ -111,6 +111,21 @@ router.post('/', async (req, res) => {
 
     if (!location || typeof location !== 'string' || location.trim().length === 0) {
       errors.push('location is required');
+    }
+
+    let parsedLat = null;
+    let parsedLng = null;
+    if (lat !== undefined && lat !== null) {
+      parsedLat = Number(lat);
+      if (!Number.isFinite(parsedLat) || parsedLat < -90 || parsedLat > 90) {
+        errors.push('latitude must be a number between -90 and 90');
+      }
+    }
+    if (lng !== undefined && lng !== null) {
+      parsedLng = Number(lng);
+      if (!Number.isFinite(parsedLng) || parsedLng < -180 || parsedLng > 180) {
+        errors.push('longitude must be a number between -180 and 180');
+      }
     }
 
     if (!type || !VALID_TYPES.includes(type)) {
@@ -158,9 +173,9 @@ router.post('/', async (req, res) => {
     }
 
     const [result] = await pool.execute(
-      `INSERT INTO properties (title, location, type, price, bedrooms, bathrooms, bathroom_type, area, furnished, description)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [title.trim(), location.trim(), type, parsedPrice, bedrooms ?? null, bathrooms ?? null, bathroom_type ?? null, area ?? null, furnished ?? null, description ?? null]
+      `INSERT INTO properties (title, location, type, price, bedrooms, bathrooms, bathroom_type, area, furnished, description, lat, lng)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [title.trim(), location.trim(), type, parsedPrice, bedrooms ?? null, bathrooms ?? null, bathroom_type ?? null, area ?? null, furnished ?? null, description ?? null, parsedLat, parsedLng]
     );
 
     const propertyId = result.insertId;
