@@ -100,17 +100,17 @@ export default function Step10Review({ formData, images = [] }) {
               </span>
             </div>
             {images.length > 1 && (
-              <div className="hidden md:flex md:flex-col gap-3">
+              <div className="hidden md:grid md:grid-rows-4 md:gap-3">
                 {images.slice(1, 5).map((img, i) => (
                   <div
                     key={i}
-                    className="relative flex-1 rounded-xl overflow-hidden border-2 border-gray-400 cursor-pointer"
+                    className="relative h-full min-h-0 rounded-xl overflow-hidden border-2 border-gray-400 cursor-pointer"
                     onClick={() => { setSelectedIndex(i + 1); setLightboxOpen(true); }}
                   >
                     <img
                       src={img.preview}
                       alt={`Photo ${i + 2}`}
-                      className="w-full h-full object-cover"
+                      className="absolute inset-0 w-full h-full object-cover"
                     />
                     {i === 3 && images.length > 5 && (
                       <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-xl">
