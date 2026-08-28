@@ -56,11 +56,11 @@ export default function Footer() {
             <ul className="space-y-4">
               <li className="flex items-start">
                 <MapPin className="w-5 h-5 text-blue-500 mr-3 mt-1 shrink-0" />
-                <span className="text-gray-400">123 Tech Park, Phase 1, Silicon Valley, CA 94025</span>
+                <span className="text-gray-400">Rasipuram, Namakkal, Tamil Nadu 637407, India</span>
               </li>
               <li className="flex items-center">
                 <Phone className="w-5 h-5 text-blue-500 mr-3 shrink-0" />
-                <span className="text-gray-400">+1 (800) 123-4567</span>
+                <span className="text-gray-400">+91 98765 43210</span>
               </li>
               <li className="flex items-center">
                 <Mail className="w-5 h-5 text-blue-500 mr-3 shrink-0" />
@@ -73,12 +73,6 @@ export default function Footer() {
         
         <div className="pt-8 border-t border-gray-800 text-center flex flex-col md:flex-row justify-between items-center text-gray-500">
           <p>&copy; {new Date().getFullYear()} RentSpark. All rights reserved.</p>
-          <div className="flex space-x-6 mt-4 md:mt-0">
-            <span className="flex items-center">
-              <span className="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
-              System Status: All systems operational
-            </span>
-          </div>
         </div>
       </div>
     </footer>
