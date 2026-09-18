@@ -99,7 +99,7 @@ const VALID_BATHROOM_TYPES = ['Private', 'Shared'];
 // POST /api/properties
 router.post('/', async (req, res) => {
   try {
-    const { title, location, type, price, bedrooms, bathrooms, bathroom_type, area, furnished, amenities, description, lat, lng } = req.body;
+    const { title, location, type, price, bedrooms, bathrooms, bathroom_type, furnished, amenities, description, lat, lng } = req.body;
 
     const errors = [];
 
@@ -155,13 +155,6 @@ router.post('/', async (req, res) => {
       errors.push(`bathroom_type must be one of: ${VALID_BATHROOM_TYPES.join(', ')}`);
     }
 
-    if (area !== undefined && area !== null) {
-      const parsed = Number(area);
-      if (!Number.isFinite(parsed) || parsed <= 0) {
-        errors.push('area must be a positive number');
-      }
-    }
-
     if (amenities !== undefined) {
       if (!Array.isArray(amenities) || !amenities.every(a => Number.isInteger(a))) {
         errors.push('amenities must be an array of amenity IDs');
@@ -173,9 +166,9 @@ router.post('/', async (req, res) => {
     }
 
     const [result] = await pool.execute(
-      `INSERT INTO properties (title, location, type, price, bedrooms, bathrooms, bathroom_type, area, furnished, description, lat, lng)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [title.trim(), location.trim(), type, parsedPrice, bedrooms ?? null, bathrooms ?? null, bathroom_type ?? null, area ?? null, furnished ?? null, description ?? null, parsedLat, parsedLng]
+      `INSERT INTO properties (title, location, type, price, bedrooms, bathrooms, bathroom_type, furnished, description, lat, lng)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [title.trim(), location.trim(), type, parsedPrice, bedrooms ?? null, bathrooms ?? null, bathroom_type ?? null, furnished ?? null, description ?? null, parsedLat, parsedLng]
     );
 
     const propertyId = result.insertId;

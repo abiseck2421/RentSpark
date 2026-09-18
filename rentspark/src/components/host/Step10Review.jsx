@@ -6,7 +6,6 @@ const SPEC_CONFIG = [
   { label: 'Location', key: 'location', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg> },
   { label: 'Bedrooms', key: 'bedrooms', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M5 18V8a2 2 0 012-2h10a2 2 0 012 2v10M5 18h14M5 18v1m14-1v1M8 11h8v4H8z" /></svg> },
   { label: 'Bathrooms', key: 'bathrooms', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 14h16M4 14v3a2 2 0 002 2h12a2 2 0 002-2v-3M4 14V7a1 1 0 011-1h2a1 1 0 011 1v2" /></svg> },
-  { label: 'Area', key: 'area', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" /></svg> },
   { label: 'Furnished', key: 'furnished', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg> },
   { label: 'Bathroom Type', key: 'bathroom_type', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 14h16M4 14v3a2 2 0 002 2h12a2 2 0 002-2v-3M4 14V7a1 1 0 011-1h2a1 1 0 011 1v2" /></svg> },
 ];
@@ -65,9 +64,7 @@ export default function Step10Review({ formData, images = [] }) {
     .map((spec) => ({
       ...spec,
       value:
-        spec.key === 'area'
-          ? `${formData.area} sq.ft`
-          : spec.key === 'bathrooms'
+        spec.key === 'bathrooms'
           ? formData.bathrooms
           : spec.key === 'price'
           ? `₹${formData.price}/mo`
@@ -178,7 +175,7 @@ export default function Step10Review({ formData, images = [] }) {
                 <div className="text-blue-500 flex-shrink-0">{spec.icon}</div>
                 <div>
                   <p className="text-[10px] sm:text-xs text-gray-400 font-medium uppercase tracking-normal sm:tracking-wider whitespace-nowrap">{spec.label}</p>
-                  <p className={`text-xs sm:text-sm font-semibold text-gray-900 whitespace-nowrap ${spec.key !== 'area' ? 'capitalize' : ''}`}>{spec.value}</p>
+                  <p className="text-xs sm:text-sm font-semibold text-gray-900 whitespace-nowrap capitalize">{spec.value}</p>
                 </div>
               </div>
             ))}

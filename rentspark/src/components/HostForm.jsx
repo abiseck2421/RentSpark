@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Home, MapPin, DollarSign, Bed, Bath, Upload, Loader2, ChevronDown, Ruler } from 'lucide-react';
+import { Home, MapPin, DollarSign, Bed, Bath, Upload, Loader2, ChevronDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { getAmenities, createProperty } from '../api';
 
@@ -22,7 +22,6 @@ export default function HostForm() {
     bedrooms: '',
     bathrooms: '',
     bathroom_type: '',
-    area: '',
     furnished: '',
     amenities: [],
     description: ''
@@ -113,7 +112,6 @@ export default function HostForm() {
         bedrooms: Number(formData.bedrooms),
         bathrooms: Number(formData.bathrooms),
         bathroom_type: formData.bathroom_type,
-        area: Number(formData.area),
         furnished: formData.furnished,
         amenities: formData.amenities,
         description: formData.description,
@@ -132,7 +130,6 @@ export default function HostForm() {
         bedrooms: '',
         bathrooms: '',
         bathroom_type: '',
-        area: '',
         furnished: '',
         amenities: [],
         description: ''
@@ -285,29 +282,10 @@ export default function HostForm() {
           </div>
         </div>
 
-        {/* Area & Furnished */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div>
-            <label htmlFor="area" className="block text-sm font-medium text-gray-700 mb-1.5 transition-colors">Area (sq.ft)</label>
-            <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <Ruler size={18} className="text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-              </div>
-              <input 
-                type="number" 
-                id="area"
-                name="area"
-                value={formData.area}
-                onChange={handleChange}
-                min="0"
-                placeholder="1200" 
-                className="w-full bg-gray-50 border border-gray-300 rounded-xl pl-10 pr-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all hover:bg-white focus:bg-white" 
-              />
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5 transition-colors">Furnished</label>
-            <div className="relative group" ref={furnishedRef}>
+        {/* Furnished */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5 transition-colors">Furnished</label>
+          <div className="relative group" ref={furnishedRef}>
               <div 
                 onClick={() => setIsFurnishedOpen(!isFurnishedOpen)}
                 className="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all cursor-pointer hover:bg-white flex justify-between items-center"
@@ -333,7 +311,7 @@ export default function HostForm() {
                     </div>
                   ))}
                 </div>
-              )}
+)}
             </div>
           </div>
         </div>

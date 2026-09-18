@@ -27,7 +27,6 @@ const EMPTY_FORM = {
   price: '',
   bedrooms: '',
   bathrooms: '',
-  area: '',
   furnished: '',
   bathroom_type: '',
   amenities: [],
@@ -136,7 +135,6 @@ export default function HostWizard({ onStepChange }) {
         return (
           Boolean(formData.bedrooms) &&
           Boolean(formData.bathrooms) &&
-          Boolean(formData.area) &&
           Boolean(formData.furnished) &&
           Boolean(formData.bathroom_type)
         );
@@ -168,7 +166,6 @@ export default function HostWizard({ onStepChange }) {
         bedrooms: Number(formData.bedrooms),
         bathrooms: Number(formData.bathrooms),
         bathroom_type: formData.bathroom_type,
-        area: formData.area ? Number(formData.area) : null,
         furnished: formData.furnished,
         amenities: formData.amenities
           .map(name => amenityMap[name.toLowerCase()])

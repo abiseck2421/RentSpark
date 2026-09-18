@@ -2,7 +2,6 @@ import React from 'react';
 import {
   Bed,
   Bath,
-  Ruler,
   Sofa,
   Lamp,
   Package,
@@ -126,18 +125,6 @@ export default function Step4PropertyDetails({ formData, handleChange, handleSel
             icon={Bath}
           />
         </div>
-
-        <InputField
-          type="number"
-          label="Area (sq.ft)"
-          name="area"
-          value={formData.area}
-          onChange={handleChange}
-          icon={Ruler}
-          min="0"
-          placeholder="1200"
-          inputClassName="py-4"
-        />
 
         <div>
           <p className="text-base font-semibold text-gray-700 mb-3">Furnished</p>
