@@ -212,7 +212,7 @@ const Rentals = () => {
                           setTypeFilter('');
                           setMaxPriceFilter('');
                         }}
-                        className="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm cursor-pointer"
+                        className="px-6 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm cursor-pointer"
                       >
                         Clear All Filters
                       </button>
