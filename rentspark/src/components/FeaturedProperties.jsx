@@ -68,7 +68,7 @@ export default function FeaturedProperties() {
         <div className="flex justify-between items-end mb-6 md:mb-8">
           <div>
             <h2 className="text-2xl md:text-4xl font-bold text-white mb-3">Featured Properties</h2>
-            <p className="text-gray-400 max-w-2xl text-sm md:text-lg">
+            <p className="hidden md:block text-gray-400 max-w-2xl text-sm md:text-lg">
               Explore our handpicked selection of top-rated rentals offering the best amenities, locations, and value.
             </p>
           </div>
