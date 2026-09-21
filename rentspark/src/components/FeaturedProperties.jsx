@@ -63,21 +63,18 @@ export default function FeaturedProperties() {
   }, []);
 
   return (
-    <section className="pb-20 pt-2 md:pt-10 bg-gray-900">
+    <section className="pb-14 pt-2 md:pt-10 bg-gray-900">
       <div className="max-w-[90rem] mx-auto px-4 md:px-10">
-        <div className="flex justify-between items-end mb-6 md:mb-8">
+        <div className="flex justify-between items-center mb-6 md:mb-8">
           <div>
             <h2 className="text-2xl md:text-4xl font-bold text-white mb-3">Featured Properties</h2>
-            <p className="hidden md:block text-gray-400 max-w-2xl text-sm md:text-lg">
-              Explore our handpicked selection of top-rated rentals offering the best amenities, locations, and value.
-            </p>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => scroll('left')} className="p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors cursor-pointer">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
+            <button onClick={() => scroll('left')} className="p-1.5 md:p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors cursor-pointer">
+              <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
             </button>
-            <button onClick={() => scroll('right')} className="p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors cursor-pointer">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
+            <button onClick={() => scroll('right')} className="p-1.5 md:p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors cursor-pointer">
+              <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
             </button>
           </div>
         </div>
