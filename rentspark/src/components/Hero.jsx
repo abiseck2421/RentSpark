@@ -37,7 +37,7 @@ export default function Hero() {
 
           {/* Right Content - Search Bar */}
           <div className="hidden md:flex w-full xl:w-7/12 flex-col justify-center md:items-center xl:items-end animate-in fade-in slide-in-from-right-8 duration-1000 delay-100 pt-2 lg:pt-4">
-            <div className="w-full md:max-w-xl lg:max-w-3xl transition-all transform md:scale-y-[0.85] lg:scale-y-100 origin-top">
+            <div className="w-full md:max-w-xl lg:max-w-2xl transition-all transform md:scale-y-[0.85] lg:scale-y-100 origin-top">
               <SearchBar />
             </div>
           </div>
