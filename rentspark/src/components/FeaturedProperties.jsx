@@ -67,7 +67,7 @@ export default function FeaturedProperties() {
       <div className="max-w-[90rem] mx-auto px-4 md:px-10">
         <div className="flex justify-between items-center mb-6 md:mb-8">
           <div>
-            <h2 className="text-2xl md:text-4xl font-bold text-white mb-3">Featured Properties</h2>
+            <h2 className="text-2xl md:text-4xl font-bold text-white">Featured Properties</h2>
           </div>
           <div className="flex items-center gap-2">
             <button onClick={() => scroll('left')} className="p-1.5 md:p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors cursor-pointer">
