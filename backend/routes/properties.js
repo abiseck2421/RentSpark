@@ -95,6 +95,7 @@ router.get('/:id', async (req, res) => {
 
 const VALID_TYPES = ['Apartment', 'House', 'Room', 'PG'];
 const VALID_BATHROOM_TYPES = ['Private', 'Shared'];
+const VALID_FURNISHED = ['Fully Furnished', 'Semi Furnished', 'Unfurnished'];
 
 // POST /api/properties
 router.post('/', async (req, res) => {
@@ -155,6 +156,10 @@ router.post('/', async (req, res) => {
       errors.push(`bathroom_type must be one of: ${VALID_BATHROOM_TYPES.join(', ')}`);
     }
 
+    if (furnished !== undefined && furnished !== null && !VALID_FURNISHED.includes(furnished)) {
+      errors.push(`furnished must be one of: ${VALID_FURNISHED.join(', ')}`);
+    }
+
     if (amenities !== undefined) {
       if (!Array.isArray(amenities) || !amenities.every(a => Number.isInteger(a))) {
         errors.push('amenities must be an array of amenity IDs');
@@ -166,8 +171,8 @@ router.post('/', async (req, res) => {
     }
 
     const [result] = await pool.execute(
-      `INSERT INTO properties (title, location, type, price, bedrooms, bathrooms, bathroom_type, furnished, description, lat, lng)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO properties (title, location, type, price, bedrooms, bathrooms, bathroom_type, furnished, description, lat, lng, available)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
       [title.trim(), location.trim(), type, parsedPrice, bedrooms ?? null, bathrooms ?? null, bathroom_type ?? null, furnished ?? null, description ?? null, parsedLat, parsedLng]
     );
 
