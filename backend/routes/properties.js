@@ -100,7 +100,7 @@ const VALID_FURNISHED = ['Fully Furnished', 'Semi Furnished', 'Unfurnished'];
 // POST /api/properties
 router.post('/', async (req, res) => {
   try {
-    const { title, location, type, price, bedrooms, bathrooms, bathroom_type, furnished, amenities, description, lat, lng } = req.body;
+    const { title, location, full_address, type, price, bedrooms, bathrooms, bathroom_type, furnished, amenities, description, lat, lng } = req.body;
 
     const errors = [];
 
@@ -112,6 +112,12 @@ router.post('/', async (req, res) => {
 
     if (!location || typeof location !== 'string' || location.trim().length === 0) {
       errors.push('location is required');
+    }
+
+    if (full_address !== undefined && full_address !== null && typeof full_address !== 'string') {
+      errors.push('full_address must be a string');
+    } else if (full_address && full_address.trim().length > 500) {
+      errors.push('full_address must be at most 500 characters');
     }
 
     let parsedLat = null;
@@ -171,9 +177,9 @@ router.post('/', async (req, res) => {
     }
 
     const [result] = await pool.execute(
-      `INSERT INTO properties (title, location, type, price, bedrooms, bathrooms, bathroom_type, furnished, description, lat, lng, available)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-      [title.trim(), location.trim(), type, parsedPrice, bedrooms ?? null, bathrooms ?? null, bathroom_type ?? null, furnished ?? null, description ?? null, parsedLat, parsedLng]
+      `INSERT INTO properties (title, location, full_address, type, price, bedrooms, bathrooms, bathroom_type, furnished, description, lat, lng, available)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+      [title.trim(), location.trim(), (full_address ?? '').trim(), type, parsedPrice, bedrooms ?? null, bathrooms ?? null, bathroom_type ?? null, furnished ?? null, description ?? null, parsedLat, parsedLng]
     );
 
     const propertyId = result.insertId;

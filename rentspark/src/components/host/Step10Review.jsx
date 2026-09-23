@@ -159,6 +159,13 @@ export default function Step10Review({ formData, images = [] }) {
         </div>
       )}
 
+      {formData.full_address && (
+        <div>
+          <h3 className="text-lg font-bold text-gray-900 mb-4">Full Address</h3>
+          <p className="text-gray-500 leading-relaxed">{formData.full_address}</p>
+        </div>
+      )}
+
       <div>
         <h2 className="text-lg font-bold text-gray-900 mb-4">About this property</h2>
         <p className="text-gray-500 leading-relaxed whitespace-pre-line">

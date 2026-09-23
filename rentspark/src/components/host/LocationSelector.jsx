@@ -36,14 +36,30 @@ const FlyToController = ({ target }) => {
 const reverseGeocode = async (lat, lng) => {
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${lat}&lon=${lng}`
     );
     if (!res.ok) throw new Error('reverse geocode failed');
     const data = await res.json();
-    return data.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+    const full = data.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+    const short = buildShortLocation(data.address, data.display_name);
+    return { full, short };
   } catch {
-    return `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+    return { full: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, short: '' };
   }
+};
+
+const buildShortLocation = (address, displayName) => {
+  const city =
+    address?.city || address?.town || address?.village || address?.municipality || address?.county || '';
+  const state = address?.state || address?.state_district || '';
+  const parts = [city, state].filter(Boolean);
+  if (parts.length > 0) return parts.join(', ');
+  if (displayName) {
+    const segments = displayName.split(',').map(s => s.trim()).filter(Boolean);
+    if (segments.length >= 2) return segments.slice(-2).join(', ');
+    if (segments.length === 1) return segments[0];
+  }
+  return '';
 };
 
 export default function LocationSelector({ formData, handleChange, handleSelect }) {
@@ -60,11 +76,16 @@ export default function LocationSelector({ formData, handleChange, handleSelect 
   const handlePick = async (lat, lng) => {
     setSelected([lat, lng]);
     setResolving(true);
-    const address = await reverseGeocode(lat, lng);
+    const { full, short } = await reverseGeocode(lat, lng);
     setResolving(false);
-    handleSelect('location', address);
     handleSelect('lat', lat);
     handleSelect('lng', lng);
+    if (full) {
+      handleSelect('full_address', full);
+    }
+    if (short && !formData.location?.trim()) {
+      handleSelect('location', short);
+    }
   };
 
   const handleSearch = async () => {
@@ -73,7 +94,7 @@ export default function LocationSelector({ formData, handleChange, handleSelect 
     setSearching(true);
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(query)}&limit=1`
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&q=${encodeURIComponent(query)}&limit=1`
       );
       if (!res.ok) throw new Error('search failed');
       const data = await res.json();
@@ -89,6 +110,12 @@ export default function LocationSelector({ formData, handleChange, handleSelect 
       handleSelect('lat', lat);
       handleSelect('lng', lng);
       if (place.display_name) {
+        handleSelect('full_address', place.display_name);
+      }
+      const short = buildShortLocation(place.address, place.display_name);
+      if (short) {
+        handleSelect('location', short);
+      } else if (place.display_name) {
         handleSelect('location', place.display_name);
       }
     } catch {

@@ -22,6 +22,7 @@ const EMPTY_FORM = {
   title: '',
   type: '',
   location: '',
+  full_address: '',
   lat: '',
   lng: '',
   price: '',
@@ -159,6 +160,7 @@ export default function HostWizard({ onStepChange }) {
       const propertyData = {
         title: formData.title,
         location: formData.location,
+        full_address: formData.full_address,
         lat: formData.lat ? Number(formData.lat) : null,
         lng: formData.lng ? Number(formData.lng) : null,
         type: formData.type,
