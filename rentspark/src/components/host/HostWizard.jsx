@@ -6,6 +6,7 @@ import StepIndicator from './StepIndicator';
 import Step1Welcome from './Step1Welcome';
 import Step2PropertyType from './Step2PropertyType';
 import Step3Location from './Step3Location';
+import Step4Map from './Step4Map';
 import Step7PropertyTitle from './Step7PropertyTitle';
 import Step4PropertyDetails from './Step4PropertyDetails';
 import Step5Amenities from './Step5Amenities';
@@ -14,7 +15,7 @@ import Step8Description from './Step8Description';
 import Step9Price from './Step9Price';
 import Step10Review from './Step10Review';
 
-const TOTAL_STEPS = 10;
+const TOTAL_STEPS = 11;
 const MAX_PHOTOS = 15;
 const MIN_PHOTOS = 5;
 
@@ -131,21 +132,26 @@ export default function HostWizard({ onStepChange }) {
       case 2:
         return Boolean(formData.type);
       case 3:
-        return Boolean(formData.location.trim());
+        return (
+          Boolean(formData.location.trim()) &&
+          Boolean(formData.full_address.trim())
+        );
       case 4:
+        return Boolean(formData.lat) && Boolean(formData.lng);
+      case 5:
         return (
           Boolean(formData.bedrooms) &&
           Boolean(formData.bathrooms) &&
           Boolean(formData.furnished) &&
           Boolean(formData.bathroom_type)
         );
-      case 6:
-        return images.filter(Boolean).length >= MIN_PHOTOS;
       case 7:
-        return Boolean(formData.title.trim());
+        return images.filter(Boolean).length >= MIN_PHOTOS;
       case 8:
-        return Boolean(formData.description.trim());
+        return Boolean(formData.title.trim());
       case 9:
+        return Boolean(formData.description.trim());
+      case 10:
         return Number(formData.price) > 0;
       default:
         return true;
@@ -191,10 +197,10 @@ export default function HostWizard({ onStepChange }) {
   };
 
   return (
-    <div className={`${currentStep === 10 ? 'max-w-full' : 'max-w-3xl'} mx-auto`}>
+    <div className={`${currentStep === TOTAL_STEPS ? 'max-w-full' : 'max-w-3xl'} mx-auto`}>
       {currentStep > 1 && (
         <div className="fixed bottom-20 left-0 right-0 z-30 bg-white">
-          <StepIndicator currentStep={currentStep} />
+          <StepIndicator currentStep={currentStep} totalSteps={TOTAL_STEPS} />
         </div>
       )}
 
@@ -202,11 +208,12 @@ export default function HostWizard({ onStepChange }) {
         {currentStep === 1 && <Step1Welcome onStart={goNext} />}
         {currentStep === 2 && <Step2PropertyType formData={formData} handleSelect={handleSelect} />}
         {currentStep === 3 && <Step3Location {...commonStepProps} />}
-        {currentStep === 4 && <Step4PropertyDetails {...commonStepProps} />}
-        {currentStep === 5 && (
+        {currentStep === 4 && <Step4Map formData={formData} handleSelect={handleSelect} />}
+        {currentStep === 5 && <Step4PropertyDetails {...commonStepProps} />}
+        {currentStep === 6 && (
           <Step5Amenities amenities={formData.amenities} toggleAmenity={toggleAmenity} />
         )}
-        {currentStep === 6 && (
+        {currentStep === 7 && (
           <Step6Photos
             images={images}
             handleImageChange={handleImageChange}
@@ -215,10 +222,10 @@ export default function HostWizard({ onStepChange }) {
             onMakeCover={makeCover}
           />
         )}
-        {currentStep === 7 && <Step7PropertyTitle {...commonStepProps} />}
-        {currentStep === 8 && <Step8Description {...commonStepProps} />}
-        {currentStep === 9 && <Step9Price {...commonStepProps} />}
-        {currentStep === 10 && <Step10Review formData={formData} images={images} />}
+        {currentStep === 8 && <Step7PropertyTitle {...commonStepProps} />}
+        {currentStep === 9 && <Step8Description {...commonStepProps} />}
+        {currentStep === 10 && <Step9Price {...commonStepProps} />}
+        {currentStep === 11 && <Step10Review formData={formData} images={images} />}
       </div>
 
       {currentStep > 1 && (

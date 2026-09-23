@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MapPin, Loader2, Search } from 'lucide-react';
+import { MapPin, Loader2, Search, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import InputField from './InputField';
 
@@ -34,17 +34,17 @@ const FlyToController = ({ target }) => {
 };
 
 const reverseGeocode = async (lat, lng) => {
+  const fallback = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${lat}&lon=${lng}`
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${lat}&lon=${lng}`,
+      { headers: { 'Accept-Language': 'en' } }
     );
     if (!res.ok) throw new Error('reverse geocode failed');
     const data = await res.json();
-    const full = data.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-    const short = buildShortLocation(data.address, data.display_name);
-    return { full, short };
+    return { display: data.display_name || fallback, address: data.address || null };
   } catch {
-    return { full: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, short: '' };
+    return { display: fallback, address: null };
   }
 };
 
@@ -62,62 +62,59 @@ const buildShortLocation = (address, displayName) => {
   return '';
 };
 
-export default function LocationSelector({ formData, handleChange, handleSelect }) {
+export default function LocationSelector({ formData, handleSelect }) {
   const hasCoords = formData.lat && formData.lng;
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState([]);
   const [selected, setSelected] = useState(
     hasCoords ? [Number(formData.lat), Number(formData.lng)] : null
   );
-  const [resolving, setResolving] = useState(false);
+  const [pinnedAddress, setPinnedAddress] = useState('');
+  const [pinnedResolved, setPinnedResolved] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [resolving, setResolving] = useState(false);
   const [flyTarget, setFlyTarget] = useState(null);
 
   const defaultCenter = [11.465, 78.169];
 
-  const handlePick = async (lat, lng) => {
-    setSelected([lat, lng]);
-    setResolving(true);
-    const { full, short } = await reverseGeocode(lat, lng);
-    setResolving(false);
+  const applyPlace = (lat, lng, displayName, address) => {
     handleSelect('lat', lat);
     handleSelect('lng', lng);
-    if (full) {
-      handleSelect('full_address', full);
+    if (displayName && !formData.full_address?.trim()) {
+      handleSelect('full_address', displayName);
     }
+    const short = buildShortLocation(address, displayName);
     if (short && !formData.location?.trim()) {
       handleSelect('location', short);
     }
   };
 
+  const handlePick = async (lat, lng) => {
+    setSelected([lat, lng]);
+    setResolving(true);
+    const { display, address } = await reverseGeocode(lat, lng);
+    setResolving(false);
+    setPinnedAddress(display);
+    setPinnedResolved(display !== `${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+    applyPlace(lat, lng, display, address);
+  };
+
   const handleSearch = async () => {
-    const query = formData.location.trim();
-    if (!query) return;
+    const q = query.trim();
+    if (!q) return;
     setSearching(true);
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&q=${encodeURIComponent(query)}&limit=1`
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=${encodeURIComponent(q)}`
       );
       if (!res.ok) throw new Error('search failed');
       const data = await res.json();
       if (data.length === 0) {
         toast.error('Location not found. Try a different place name.');
+        setResults([]);
         return;
       }
-      const place = data[0];
-      const lat = Number(place.lat);
-      const lng = Number(place.lon);
-      setSelected([lat, lng]);
-      setFlyTarget([lat, lng]);
-      handleSelect('lat', lat);
-      handleSelect('lng', lng);
-      if (place.display_name) {
-        handleSelect('full_address', place.display_name);
-      }
-      const short = buildShortLocation(place.address, place.display_name);
-      if (short) {
-        handleSelect('location', short);
-      } else if (place.display_name) {
-        handleSelect('location', place.display_name);
-      }
+      setResults(data);
     } catch {
       toast.error('Could not find that location.');
     } finally {
@@ -125,23 +122,39 @@ export default function LocationSelector({ formData, handleChange, handleSelect 
     }
   };
 
+  const handleSelectResult = place => {
+    const lat = Number(place.lat);
+    const lng = Number(place.lon);
+    setSelected([lat, lng]);
+    setFlyTarget([lat, lng]);
+    setResults([]);
+    setQuery('');
+    setPinnedAddress(place.display_name || '');
+    setPinnedResolved(Boolean(place.display_name));
+    applyPlace(lat, lng, place.display_name, place.address);
+  };
+
+  const handleInputChange = e => {
+    setQuery(e.target.value);
+    if (results.length > 0) setResults([]);
+  };
+
   return (
     <div>
-      <div className="mb-6">
+      <div className="mb-4">
         <InputField
-          label="Location"
-          name="location"
-          value={formData.location}
-          onChange={handleChange}
+          label="Search the area"
+          name="mapQuery"
+          value={query}
+          onChange={handleInputChange}
           onKeyDown={e => {
             if (e.key === 'Enter') {
               e.preventDefault();
               handleSearch();
             }
           }}
-          icon={MapPin}
-          required
-          placeholder="Search a place name"
+          icon={Search}
+          placeholder="Type a place name and press Search"
           inputClassName="py-4 text-base"
           action={
             <button
@@ -161,8 +174,24 @@ export default function LocationSelector({ formData, handleChange, handleSelect 
         />
       </div>
 
+      {results.length > 0 && (
+        <div className="mb-4 rounded-xl border border-gray-200 overflow-hidden divide-y divide-gray-100 shadow-sm">
+          {results.map(place => (
+            <button
+              type="button"
+              key={place.place_id}
+              onClick={() => handleSelectResult(place)}
+              className="w-full flex items-start gap-3 px-4 py-3 bg-white hover:bg-blue-50 transition-colors text-left cursor-pointer"
+            >
+              <MapPin size={18} className="text-blue-600 mt-0.5 shrink-0" />
+              <span className="text-sm text-gray-800">{place.display_name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       <p className="mb-3 text-sm text-gray-500">
-        Type a place name and press Search, or click anywhere on the map to set the pin.
+        Pick your suggestion above, or click anywhere on the map to set the exact pin.
       </p>
 
       <div className="h-96 sm:h-[26rem] rounded-xl overflow-hidden shadow-sm relative z-0">
@@ -191,10 +220,31 @@ export default function LocationSelector({ formData, handleChange, handleSelect 
         )}
       </div>
 
-      {formData.location && (
-        <div className="mt-3 flex items-start gap-2 bg-blue-50 border border-blue-200 rounded-xl p-3">
-          <MapPin size={18} className="text-blue-600 mt-0.5 shrink-0" />
-          <span className="text-sm font-medium text-gray-800 break-words">{formData.location}</span>
+      {selected && (
+        <div className="mt-3 flex items-start gap-2 bg-green-50 border border-green-200 rounded-xl p-3">
+          <Check size={18} className="text-green-600 mt-0.5 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-gray-800">
+              Exact pin set
+            </p>
+            {pinnedResolved && pinnedAddress ? (
+              <p className="text-xs text-gray-600 mt-0.5 break-words">{pinnedAddress}</p>
+            ) : (
+              <div>
+                <p className="text-xs text-gray-600 mt-0.5 break-words">
+                  Coordinates: {selected[0].toFixed(5)}, {selected[1].toFixed(5)}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handlePick(selected[0], selected[1])}
+                  disabled={resolving}
+                  className="mt-1.5 text-xs font-semibold text-green-700 hover:text-green-800 hover:underline transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {resolving ? 'Getting the address...' : 'Try again to get the address'}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
