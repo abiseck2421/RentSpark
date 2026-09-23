@@ -31,7 +31,7 @@ function getAmenityIcon(name) {
   return AMENITY_ICONS[key] || DEFAULT_ICON;
 }
 
-export default function Step10Review({ formData, images = [] }) {
+export default function Step11Review({ formData, images = [] }) {
   const cover = images.find(Boolean);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);

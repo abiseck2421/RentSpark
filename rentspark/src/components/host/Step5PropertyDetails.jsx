@@ -104,7 +104,7 @@ function CountCard({ label, name, value, icon: Icon, min = 0, max = 20, onChange
   );
 }
 
-export default function Step4PropertyDetails({ formData, handleChange, handleSelect }) {
+export default function Step5PropertyDetails({ formData, handleChange, handleSelect }) {
   return (
     <div>
       <StepHeader title="Add the property details" />

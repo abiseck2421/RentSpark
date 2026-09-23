@@ -1,7 +1,7 @@
 import React from 'react';
 import StepHeader from './StepHeader';
 
-export default function Step8Description({ formData, handleChange }) {
+export default function Step9Description({ formData, handleChange }) {
   return (
     <div>
       <StepHeader title="Describe your property" subtitle="Highlight what makes your property special." />

@@ -16,7 +16,7 @@ const AMENITIES = [
   { label: 'Elevator', Icon: Building2 },
 ];
 
-export default function Step5Amenities({ amenities, toggleAmenity }) {
+export default function Step6Amenities({ amenities, toggleAmenity }) {
   return (
     <div>
       <StepHeader title="What amenities do you offer?" />

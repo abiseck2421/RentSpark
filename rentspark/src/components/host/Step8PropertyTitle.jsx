@@ -2,7 +2,7 @@ import React from 'react';
 import { Home } from 'lucide-react';
 import InputField from './InputField';
 
-export default function Step7PropertyTitle({ formData, handleChange }) {
+export default function Step8PropertyTitle({ formData, handleChange }) {
   return (
     <div>
       <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mb-2">

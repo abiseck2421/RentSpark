@@ -7,13 +7,13 @@ import Step1Welcome from './Step1Welcome';
 import Step2PropertyType from './Step2PropertyType';
 import Step3Location from './Step3Location';
 import Step4Map from './Step4Map';
-import Step7PropertyTitle from './Step7PropertyTitle';
-import Step4PropertyDetails from './Step4PropertyDetails';
-import Step5Amenities from './Step5Amenities';
-import Step6Photos from './Step6Photos';
-import Step8Description from './Step8Description';
-import Step9Price from './Step9Price';
-import Step10Review from './Step10Review';
+import Step5PropertyDetails from './Step5PropertyDetails';
+import Step6Amenities from './Step6Amenities';
+import Step7Photos from './Step7Photos';
+import Step8PropertyTitle from './Step8PropertyTitle';
+import Step9Description from './Step9Description';
+import Step10Price from './Step10Price';
+import Step11Review from './Step11Review';
 
 const TOTAL_STEPS = 11;
 const MAX_PHOTOS = 15;
@@ -209,12 +209,12 @@ export default function HostWizard({ onStepChange }) {
         {currentStep === 2 && <Step2PropertyType formData={formData} handleSelect={handleSelect} />}
         {currentStep === 3 && <Step3Location {...commonStepProps} />}
         {currentStep === 4 && <Step4Map formData={formData} handleSelect={handleSelect} />}
-        {currentStep === 5 && <Step4PropertyDetails {...commonStepProps} />}
+        {currentStep === 5 && <Step5PropertyDetails {...commonStepProps} />}
         {currentStep === 6 && (
-          <Step5Amenities amenities={formData.amenities} toggleAmenity={toggleAmenity} />
+          <Step6Amenities amenities={formData.amenities} toggleAmenity={toggleAmenity} />
         )}
         {currentStep === 7 && (
-          <Step6Photos
+          <Step7Photos
             images={images}
             handleImageChange={handleImageChange}
             onRemoveImage={handleRemoveImage}
@@ -222,10 +222,10 @@ export default function HostWizard({ onStepChange }) {
             onMakeCover={makeCover}
           />
         )}
-        {currentStep === 8 && <Step7PropertyTitle {...commonStepProps} />}
-        {currentStep === 9 && <Step8Description {...commonStepProps} />}
-        {currentStep === 10 && <Step9Price {...commonStepProps} />}
-        {currentStep === 11 && <Step10Review formData={formData} images={images} />}
+        {currentStep === 8 && <Step8PropertyTitle {...commonStepProps} />}
+        {currentStep === 9 && <Step9Description {...commonStepProps} />}
+        {currentStep === 10 && <Step10Price {...commonStepProps} />}
+        {currentStep === 11 && <Step11Review formData={formData} images={images} />}
       </div>
 
       {currentStep > 1 && (

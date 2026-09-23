@@ -3,7 +3,7 @@ import { IndianRupee } from 'lucide-react';
 import StepHeader from './StepHeader';
 import InputField from './InputField';
 
-export default function Step9Price({ formData, handleChange }) {
+export default function Step10Price({ formData, handleChange }) {
   return (
     <div>
       <StepHeader

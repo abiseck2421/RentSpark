@@ -5,7 +5,7 @@ import StepHeader from './StepHeader';
 const MIN_PHOTOS = 5;
 const MAX_PHOTOS = 15;
 
-export default function Step6Photos({
+export default function Step7Photos({
   images = [],
   handleImageChange,
   onRemoveImage,
