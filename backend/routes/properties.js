@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
+const { getImagesForProperty, getCoversForProperties } = require('../lib/propertyImages');
 
 // GET /api/properties
 router.get('/', async (req, res) => {
@@ -47,8 +48,11 @@ router.get('/', async (req, res) => {
 
     const [rows] = await pool.query(query, params);
 
+    const covers = await getCoversForProperties(rows.map(row => row.id));
+
     const formattedRows = rows.map(({ amenities_str, ...rest }) => ({
       ...rest,
+      image: covers.get(rest.id) ?? null,
       available: Boolean(rest.available),
       amenities: amenities_str ? amenities_str.split('||') : []
     }));
@@ -82,9 +86,9 @@ router.get('/:id', async (req, res) => {
     property.available = Boolean(property.available);
     property.amenities = amenities_str ? amenities_str.split('||') : [];
 
-    if (typeof property.images === 'string') {
-      try { property.images = JSON.parse(property.images); } catch { property.images = []; }
-    }
+    const images = await getImagesForProperty(property.id);
+    property.images = images;
+    property.image = images.length ? images[0].thumbnail_url : null;
 
     res.json({ success: true, data: property });
   } catch (error) {
