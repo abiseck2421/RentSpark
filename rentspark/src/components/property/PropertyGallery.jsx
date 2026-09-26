@@ -1,16 +1,25 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import ThumbnailRail from './ThumbnailRail';
 
+const toPlaceholderImage = (url, sortOrder) => ({
+  id: null,
+  image_url: url,
+  thumbnail_url: url,
+  alt_text: null,
+  is_cover: false,
+  sort_order: sortOrder
+});
+
 export const PLACEHOLDER_IMAGES = [
   'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800',
   'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&q=80&w=800',
   'https://images.unsplash.com/photo-1560185893-a55cbc8c57e8?auto=format&fit=crop&q=80&w=800',
   'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&q=80&w=800',
   'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&q=80&w=800',
-];
+].map(toPlaceholderImage);
 
-export default function PropertyGallery({ images, image, title, hideDesktopThumbnails, selectedIndex: externalSelectedIndex, onSelectIndex, lightboxOpen: externalLightboxOpen, onLightboxChange }) {
-  const allImages = images?.length > 0 ? images : (image ? [image] : PLACEHOLDER_IMAGES);
+export default function PropertyGallery({ images, title, hideDesktopThumbnails, selectedIndex: externalSelectedIndex, onSelectIndex, lightboxOpen: externalLightboxOpen, onLightboxChange }) {
+  const allImages = images?.length > 0 ? images : PLACEHOLDER_IMAGES;
   const [internalSelectedIndex, setInternalSelectedIndex] = useState(0);
   const [internalLightboxOpen, setInternalLightboxOpen] = useState(false);
 
@@ -50,8 +59,8 @@ export default function PropertyGallery({ images, image, title, hideDesktopThumb
           onClick={() => setLightboxOpen(true)}
         >
           <img
-            src={allImages[selectedIndex]}
-            alt={`${title} - Image ${selectedIndex + 1}`}
+            src={allImages[selectedIndex].image_url}
+            alt={allImages[selectedIndex].alt_text || `${title} - Image ${selectedIndex + 1}`}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
@@ -76,7 +85,7 @@ export default function PropertyGallery({ images, image, title, hideDesktopThumb
       </div>
 
       <div className="flex md:hidden gap-3 overflow-x-auto pt-5 pb-3 px-1 scrollbar-hide">
-        {allImages.slice(0, 4).map((src, i) => (
+        {allImages.slice(0, 4).map((image, i) => (
           <button
             key={i}
             onClick={i === 3 && allImages.length > 4 ? () => setLightboxOpen(true) : () => setSelectedIndex(i)}
@@ -85,8 +94,8 @@ export default function PropertyGallery({ images, image, title, hideDesktopThumb
               }`}
           >
             <img
-              src={src}
-              alt={`${title} thumbnail ${i + 1}`}
+              src={image.thumbnail_url}
+              alt={image.alt_text || `${title} thumbnail ${i + 1}`}
               className="w-full h-full object-cover absolute inset-0"
               loading="lazy"
             />
@@ -123,8 +132,8 @@ export default function PropertyGallery({ images, image, title, hideDesktopThumb
 
           <div className="max-w-4xl max-h-[85vh] mx-16">
             <img
-              src={allImages[selectedIndex]}
-              alt={`${title} - Image ${selectedIndex + 1}`}
+              src={allImages[selectedIndex].image_url}
+              alt={allImages[selectedIndex].alt_text || `${title} - Image ${selectedIndex + 1}`}
               className="w-full h-full object-contain"
             />
           </div>

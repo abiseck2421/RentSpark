@@ -52,7 +52,7 @@ export default function PropertyDetails() {
 
   const allPropertyImages = property?.images?.length > 0
     ? property.images
-    : (property?.image ? [property.image] : PLACEHOLDER_IMAGES);
+    : PLACEHOLDER_IMAGES;
 
   if (loading) {
     return (
@@ -153,7 +153,6 @@ export default function PropertyDetails() {
               <PropertyGallery
                 images={property.images}
                 title={property.title}
-                image={property.image}
                 hideDesktopThumbnails
                 selectedIndex={selectedImageIndex}
                 onSelectIndex={setSelectedImageIndex}
@@ -186,7 +185,6 @@ export default function PropertyDetails() {
                 <PropertyGallery
                   images={property.images}
                   title={property.title}
-                  image={property.image}
                   hideDesktopThumbnails
                   selectedIndex={selectedImageIndex}
                   onSelectIndex={setSelectedImageIndex}
@@ -218,7 +216,6 @@ export default function PropertyDetails() {
             <PropertyGallery
               images={property.images}
               title={property.title}
-              image={property.image}
               selectedIndex={selectedImageIndex}
               onSelectIndex={setSelectedImageIndex}
               lightboxOpen={lightboxOpen}

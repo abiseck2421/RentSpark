@@ -1,9 +1,9 @@
 import React from 'react';
 
-export default function ThumbnailRail({ images, title, selectedIndex, onSelectIndex, onShowAll, className, itemClassName = 'h-24' }) {
+export default function ThumbnailRail({ images = [], title, selectedIndex, onSelectIndex, onShowAll, className, itemClassName = 'h-24' }) {
   return (
     <div className={className}>
-      {images.slice(0, 4).map((src, i) => (
+      {images.slice(0, 4).map((image, i) => (
         <button
           key={i}
           onClick={i === 3 && images.length > 4 ? onShowAll : () => onSelectIndex(i)}
@@ -14,8 +14,8 @@ export default function ThumbnailRail({ images, title, selectedIndex, onSelectIn
           }`}
         >
           <img
-            src={src}
-            alt={`${title} thumbnail ${i + 1}`}
+            src={image.thumbnail_url}
+            alt={image.alt_text || `${title} thumbnail ${i + 1}`}
             className="w-full h-full object-cover absolute inset-0"
             loading="lazy"
           />
