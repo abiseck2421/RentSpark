@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { createProperty, getAmenities } from '../../api';
+import { cleanupUploadedImages, createProperty, getAmenities, uploadImageToCloudinary } from '../../api';
 import StepIndicator from './StepIndicator';
 import Step1Welcome from './Step1Welcome';
 import Step2PropertyType from './Step2PropertyType';
@@ -14,10 +14,20 @@ import Step8PropertyTitle from './Step8PropertyTitle';
 import Step9Description from './Step9Description';
 import Step10Price from './Step10Price';
 import Step11Review from './Step11Review';
+import {
+  MAX_PHOTOS,
+  MIN_PHOTOS,
+  applyFileSelection,
+  buildImageEntry,
+  describeInvalidFile,
+  makeCoverPhoto,
+  movePhoto,
+  partitionFiles,
+  releasePreviews,
+  removePhoto,
+} from './photoState';
 
 const TOTAL_STEPS = 11;
-const MAX_PHOTOS = 15;
-const MIN_PHOTOS = 5;
 
 const EMPTY_FORM = {
   title: '',
@@ -41,6 +51,21 @@ export default function HostWizard({ onStepChange }) {
   const [images, setImages] = useState([]);
   const [amenityMap, setAmenityMap] = useState({});
   const [submitting, setSubmitting] = useState(false);
+
+  // Mirrors `images` so unmount can revoke previews without depending on the
+  // value at effect-creation time.
+  const imagesRef = useRef(images);
+  useEffect(() => {
+    imagesRef.current = images;
+  }, [images]);
+
+  useEffect(
+    () => () => {
+      releasePreviews(imagesRef.current);
+      imagesRef.current = [];
+    },
+    []
+  );
 
   useEffect(() => {
     getAmenities()
@@ -85,46 +110,46 @@ export default function HostWizard({ onStepChange }) {
     }));
   };
 
-  const handleImageChange = (files, startIndex = 0) => {
+  /**
+   * Single funnel for every file selection. `mode` is 'append' for the Add
+   * Photo button and 'replace' for Change image on an existing slot.
+   *
+   * Unsupported formats and oversized files are reported and left out rather
+   * than dropped silently. Object URLs are created here, outside the state
+   * updater, and every preview that ends up unreferenced is revoked.
+   */
+  const handleImageChange = (files, startIndex = 0, mode = 'append') => {
     if (!files?.length) return;
-    const fileList = Array.from(files).slice(0, MAX_PHOTOS - startIndex);
-    setImages(prev => {
-      const next = [...prev];
-      fileList.forEach((file, i) => {
-        next[startIndex + i] = { file, preview: URL.createObjectURL(file) };
-      });
-      return next;
-    });
+
+    const { accepted, invalid } = partitionFiles(files);
+    for (const file of invalid) {
+      toast.error(describeInvalidFile(file));
+    }
+    if (!accepted.length) return;
+
+    const entries = accepted.map(file => ({ file, preview: URL.createObjectURL(file) }));
+    const result = applyFileSelection(images, entries, startIndex, mode);
+
+    if (result.dropped > 0) {
+      toast.error(`A listing can have at most ${MAX_PHOTOS} photos, so ${result.dropped} file(s) were not added.`);
+    }
+
+    releasePreviews(result.displaced);
+    releasePreviews(entries.slice(result.used));
+    setImages(result.images);
   };
 
   const handleRemoveImage = index => {
-    setImages(prev => prev.filter((_, i) => i !== index));
+    releasePreviews(images[index] ? [images[index]] : []);
+    setImages(prev => removePhoto(prev, index));
   };
 
   const moveImage = (index, direction) => {
-    const filled = images.map((img, i) => (img ? i : -1)).filter(i => i !== -1);
-    const pos = filled.indexOf(index);
-    const targetPos = pos + direction;
-    if (pos === -1 || targetPos < 0 || targetPos >= filled.length) return;
-    const targetIndex = filled[targetPos];
-    setImages(prev => {
-      const next = [...prev];
-      const temp = next[index];
-      next[index] = next[targetIndex];
-      next[targetIndex] = temp;
-      return next;
-    });
+    setImages(prev => movePhoto(prev, index, direction));
   };
 
   const makeCover = index => {
-    if (index === 0) return;
-    setImages(prev => {
-      const next = [...prev];
-      const temp = next[0];
-      next[0] = next[index];
-      next[index] = temp;
-      return next;
-    });
+    setImages(prev => makeCoverPhoto(prev, index));
   };
 
   const isStepValid = step => {
@@ -146,7 +171,7 @@ export default function HostWizard({ onStepChange }) {
           Boolean(formData.bathroom_type)
         );
       case 7:
-        return images.filter(Boolean).length >= MIN_PHOTOS;
+        return images.length >= MIN_PHOTOS;
       case 8:
         return Boolean(formData.title.trim());
       case 9:
@@ -162,7 +187,28 @@ export default function HostWizard({ onStepChange }) {
 
   const handlePublish = async () => {
     setSubmitting(true);
+
+    // Every asset this run uploads, so a later failure can hand them all back.
+    const uploadedPublicIds = [];
+
     try {
+      // Re-checked here, not just at selection time, so publishing can never
+      // send a file the upload endpoint would reject.
+      const invalid = images.map(photo => describeInvalidFile(photo.file)).filter(Boolean);
+      if (invalid.length) {
+        invalid.forEach(message => toast.error(message));
+        return;
+      }
+
+      // Sequential, in list order, so index 0 stays the cover the user picked
+      // and the server receives sort_order 1..n in the intended sequence.
+      const uploaded = [];
+      for (const [index, photo] of images.entries()) {
+        const result = await uploadImageToCloudinary(photo.file);
+        uploadedPublicIds.push(result.public_id);
+        uploaded.push(buildImageEntry(result, formData.title, index));
+      }
+
       const propertyData = {
         title: formData.title,
         location: formData.location,
@@ -179,17 +225,34 @@ export default function HostWizard({ onStepChange }) {
           .map(name => amenityMap[name.toLowerCase()])
           .filter(Boolean),
         description: formData.description,
+        images: uploaded,
       };
 
       await createProperty(propertyData);
       toast.success('Property published successfully!');
 
+      // Only the property row is persisted here, so release the previews.
+      releasePreviews(images);
+      imagesRef.current = [];
       setFormData(EMPTY_FORM);
       setImages([]);
       setCurrentStep(1);
       onStepChange?.(1);
     } catch (error) {
       console.error(error);
+
+      // Nothing referenced these assets, so hand them back rather than
+      // stranding them in the account. The server refuses any id that a
+      // property already references, so a create that partly succeeded is
+      // still safe.
+      if (uploadedPublicIds.length) {
+        try {
+          await cleanupUploadedImages(uploadedPublicIds);
+        } catch (cleanupError) {
+          console.error('Failed to clean up uploaded images:', cleanupError);
+        }
+      }
+
       toast.error(error.message || 'Failed to publish property');
     } finally {
       setSubmitting(false);

@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Upload, ImagePlus, MoreVertical, Trash2, MoveUp, MoveDown, Star } from 'lucide-react';
 import StepHeader from './StepHeader';
+import { ALLOWED_FORMATS, MAX_PHOTOS, MIN_PHOTOS } from './photoState';
 
-const MIN_PHOTOS = 5;
-const MAX_PHOTOS = 15;
+const ACCEPT = ALLOWED_FORMATS.map(format => `.${format}`).join(',');
+const FORMAT_LABEL = ALLOWED_FORMATS.map(format => format.toUpperCase()).join(', ');
 
 export default function Step7Photos({
   images = [],
@@ -14,17 +15,14 @@ export default function Step7Photos({
 }) {
   const fileInputRef = useRef(null);
   const [targetIndex, setTargetIndex] = useState(0);
+  const [targetMode, setTargetMode] = useState('append');
   const [openMenuIndex, setOpenMenuIndex] = useState(null);
 
   const imageAt = index => images[index];
-  const photoCount = images.filter(Boolean).length;
+  const photoCount = images.length;
 
-  const firstEmptyIndex = () => {
-    for (let i = 0; i < MAX_PHOTOS; i++) {
-      if (!imageAt(i)) return i;
-    }
-    return MAX_PHOTOS;
-  };
+  // `images` is dense, so the first free slot is simply the end of the list.
+  const firstEmptyIndex = () => Math.min(images.length, MAX_PHOTOS);
 
   useEffect(() => {
     const closeMenu = () => setOpenMenuIndex(null);
@@ -33,18 +31,20 @@ export default function Step7Photos({
   }, []);
 
   const triggerUpload = () => {
+    setTargetMode('append');
     setTargetIndex(firstEmptyIndex());
     fileInputRef.current?.click();
   };
 
   const triggerReplace = index => {
+    setTargetMode('replace');
     setTargetIndex(index);
     fileInputRef.current?.click();
   };
 
   const handleFileChange = e => {
     if (e.target.files?.length) {
-      handleImageChange(e.target.files, targetIndex);
+      handleImageChange(e.target.files, targetIndex, targetMode);
     }
     e.target.value = '';
   };
@@ -55,19 +55,12 @@ export default function Step7Photos({
     onRemoveImage(index);
   };
 
-  const closeMenu = index => {
+  const closeMenu = () => {
     setOpenMenuIndex(null);
   };
 
-  const filledIndices = images
-    .map((img, i) => (img ? i : -1))
-    .filter(i => i !== -1);
-
-  const canMoveBackward = index => filledIndices.indexOf(index) > 0;
-  const canMoveForward = index => {
-    const pos = filledIndices.indexOf(index);
-    return pos !== -1 && pos < filledIndices.length - 1;
-  };
+  const canMoveBackward = index => index > 0;
+  const canMoveForward = index => index >= 0 && index < images.length - 1;
 
   const cover = imageAt(0);
 
@@ -81,7 +74,7 @@ export default function Step7Photos({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept={ACCEPT}
           multiple
           className="sr-only"
           onChange={handleFileChange}
@@ -98,7 +91,7 @@ export default function Step7Photos({
               </span>
               <p className="pl-1">or drag and drop</p>
             </div>
-            <p className="text-xs text-gray-400">PNG, JPG, GIF up to 10MB</p>
+            <p className="text-xs text-gray-400">{FORMAT_LABEL} up to 10 MB</p>
           </div>
           <div className="absolute inset-0 bg-blue-50/50 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
         </label>
@@ -226,7 +219,7 @@ export default function Step7Photos({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*"
+        accept={ACCEPT}
         multiple
         className="sr-only"
         onChange={handleFileChange}

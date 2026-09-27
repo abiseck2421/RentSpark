@@ -42,6 +42,64 @@ export const createProperty = async (propertyData) => {
   return handleResponse(response);
 };
 
+/**
+ * Asks the server for a signed, single-use upload slot. The public_id is minted
+ * server-side, which is what lets the server clean up safely afterwards.
+ */
+export const getUploadSignature = async () => {
+  const response = await fetch(`${BASE_URL}/uploads/signature`, {
+    method: "POST",
+  });
+  return handleResponse(response);
+};
+
+/**
+ * Uploads one file straight to Cloudinary.
+ *
+ * Deliberately not routed through handleResponse: Cloudinary's upload response
+ * is not the { success, data } envelope that helper expects.
+ *
+ * `folder` is never sent. The signed publicId already carries the folder, and
+ * Cloudinary treats `folder` as a prefix, so sending it would store the asset
+ * under a doubled path. `resource_type` is likewise omitted because it is part
+ * of the uploadUrl path, not a form field.
+ */
+export const uploadImageToCloudinary = async (file) => {
+  const signature = await getUploadSignature();
+
+  const form = new FormData();
+  form.append("file", file);
+  form.append("api_key", signature.apiKey);
+  form.append("timestamp", String(signature.timestamp));
+  form.append("signature", signature.signature);
+  form.append("public_id", signature.publicId);
+  form.append("allowed_formats", signature.allowedFormats.join(","));
+
+  const response = await fetch(signature.uploadUrl, { method: "POST", body: form });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body?.error?.message || `Image upload failed with status ${response.status}`);
+  }
+
+  return response.json();
+};
+
+/**
+ * Releases assets from a publish that failed part-way. The server only destroys
+ * ids it issued and that no property references.
+ */
+export const cleanupUploadedImages = async (publicIds) => {
+  if (!publicIds?.length) return null;
+
+  const response = await fetch(`${BASE_URL}/uploads/cleanup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ public_ids: publicIds }),
+  });
+  return handleResponse(response);
+};
+
 export const bookProperty = async (id) => {
   try {
     const res = await fetch(`${BASE_URL}/bookings/${id}`, {
