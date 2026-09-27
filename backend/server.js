@@ -5,6 +5,7 @@ const cors = require('cors');
 const propertiesRoutes = require('./routes/properties');
 const bookingsRoutes = require('./routes/bookings');
 const amenitiesRoutes = require('./routes/amenities');
+const uploadsRoutes = require('./routes/uploads');
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use(express.json());
 app.use('/api/properties', propertiesRoutes);
 app.use('/api/bookings', bookingsRoutes);
 app.use('/api/amenities', amenitiesRoutes);
+app.use('/api/uploads', uploadsRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {

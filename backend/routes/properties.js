@@ -1,7 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
-const { getImagesForProperty, getCoversForProperties } = require('../lib/propertyImages');
+const { destroyAssets, isConfigured } = require('../lib/cloudinary');
+const {
+  getImagesForProperty,
+  getCoversForProperties,
+  findPersistedPublicIds,
+  insertImages,
+  validateImagesForCreate
+} = require('../lib/propertyImages');
 
 // GET /api/properties
 router.get('/', async (req, res) => {
@@ -101,10 +108,45 @@ const VALID_TYPES = ['Apartment', 'House', 'Room', 'PG'];
 const VALID_BATHROOM_TYPES = ['Private', 'Shared'];
 const VALID_FURNISHED = ['Fully Furnished', 'Semi Furnished', 'Unfurnished'];
 
+/**
+ * Deletes the Cloudinary assets for a property that failed to persist.
+ *
+ * Only ids this server minted are eligible, and any id already present in
+ * property_images is spared so a re-sent asset belonging to an earlier property
+ * is never destroyed. Deletion is always by explicit public_id, never by folder
+ * prefix. Errors are logged and swallowed because this runs while the original
+ * failure is already propagating.
+ */
+async function cleanupUploadedAssets(publicIds) {
+  if (!publicIds.length) return;
+
+  if (!isConfigured) {
+    console.warn(`[properties] cannot clean up ${publicIds.length} uploaded asset(s): Cloudinary is not configured.`);
+    return;
+  }
+
+  try {
+    const persisted = await findPersistedPublicIds(publicIds);
+    const orphans = publicIds.filter(publicId => !persisted.has(publicId));
+
+    if (orphans.length === 0) {
+      return;
+    }
+
+    const { destroyed, failures } = await destroyAssets(orphans);
+    console.warn(`[properties] rolled back, cleaned up ${destroyed}/${orphans.length} uploaded asset(s)${failures.length ? `, ${failures.length} failed` : ''}.`);
+  } catch (cleanupError) {
+    console.error('[properties] asset cleanup failed:', cleanupError.message);
+  }
+}
+
 // POST /api/properties
 router.post('/', async (req, res) => {
+  let connection;
+  let imageRows = [];
+
   try {
-    const { title, location, full_address, type, price, bedrooms, bathrooms, bathroom_type, furnished, amenities, description, lat, lng } = req.body;
+    const { title, location, full_address, type, price, bedrooms, bathrooms, bathroom_type, furnished, amenities, description, lat, lng, images } = req.body;
 
     const errors = [];
 
@@ -180,26 +222,71 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ success: false, error: errors.join('; ') });
     }
 
-    const [result] = await pool.execute(
-      `INSERT INTO properties (title, location, full_address, type, price, bedrooms, bathrooms, bathroom_type, furnished, description, lat, lng, available)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-      [title.trim(), location.trim(), (full_address ?? '').trim(), type, parsedPrice, bedrooms ?? null, bathrooms ?? null, bathroom_type ?? null, furnished ?? null, description ?? null, parsedLat, parsedLng]
-    );
+    // Image validation runs before the transaction so a bad payload never
+    // triggers a rollback (and therefore never triggers asset cleanup).
+    if (images !== undefined && images !== null) {
+      if (!isConfigured) {
+        return res.status(503).json({ success: false, error: 'Image uploads are not configured on this server.' });
+      }
 
-    const propertyId = result.insertId;
+      const { images: validated, errors: imageErrors } = await validateImagesForCreate(images, title.trim());
 
-    if (amenities && Array.isArray(amenities) && amenities.length > 0) {
-      const values = amenities.map(amenityId => [propertyId, amenityId]);
-      await pool.query(
-        'INSERT INTO property_amenities (property_id, amenity_id) VALUES ?',
-        [values]
-      );
+      if (imageErrors.length > 0) {
+        return res.status(400).json({ success: false, error: imageErrors.join('; ') });
+      }
+
+      imageRows = validated;
     }
 
-    res.status(201).json({ success: true, data: { id: propertyId } });
+    connection = await pool.getConnection();
+
+    try {
+      await connection.beginTransaction();
+
+      const [result] = await connection.execute(
+        `INSERT INTO properties (title, location, full_address, type, price, bedrooms, bathrooms, bathroom_type, furnished, description, lat, lng, available)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+        [title.trim(), location.trim(), (full_address ?? '').trim(), type, parsedPrice, bedrooms ?? null, bathrooms ?? null, bathroom_type ?? null, furnished ?? null, description ?? null, parsedLat, parsedLng]
+      );
+
+      const propertyId = result.insertId;
+
+      if (amenities && Array.isArray(amenities) && amenities.length > 0) {
+        const values = amenities.map(amenityId => [propertyId, amenityId]);
+        await connection.query(
+          'INSERT INTO property_amenities (property_id, amenity_id) VALUES ?',
+          [values]
+        );
+      }
+
+      const insertedImages = await insertImages(connection, propertyId, imageRows);
+
+      await connection.commit();
+      connection.release();
+      connection = null;
+
+      return res.status(201).json({
+        success: true,
+        data: { id: propertyId, images: insertedImages }
+      });
+    } catch (transactionError) {
+      // Guarded: if beginTransaction itself failed there is nothing to roll
+      // back, and a rollback error here would mask the real cause.
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        console.error('Rollback failed:', rollbackError.message);
+      }
+      throw transactionError;
+    }
   } catch (error) {
     console.error('Error creating property:', error);
-    res.status(500).json({ success: false, error: 'Internal server error' });
+    await cleanupUploadedAssets(imageRows.map(image => image.public_id));
+    return res.status(500).json({ success: false, error: 'Internal server error' });
+  } finally {
+    if (connection) {
+      connection.release();
+    }
   }
 });
 
