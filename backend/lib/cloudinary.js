@@ -18,7 +18,11 @@ const PUBLIC_ID_PATTERN = new RegExp(
 
 // Delivery transforms. image_url is the gallery hero (PropertyGallery.jsx),
 // thumbnail_url is the rail/grid preview.
-const IMAGE_TRANSFORM = { width: 1600, crop: 'limit', gravity: 'auto', quality: 'auto', fetch_format: 'auto' };
+// c_limit only downscales and never crops, so it has no crop region for
+// auto gravity to pick: combining the two is rejected by Cloudinary with
+// "Auto gravity can only be used with crop, fill, thumb, lfill, fill_pad,
+// auto, auto_pad", which 400s every hero request.
+const IMAGE_TRANSFORM = { width: 1600, crop: 'limit', quality: 'auto', fetch_format: 'auto' };
 const THUMBNAIL_TRANSFORM = { width: 600, height: 450, crop: 'fill', gravity: 'auto', quality: 'auto', fetch_format: 'auto' };
 
 // How long a minted public_id stays eligible for rollback deletion. Must be
