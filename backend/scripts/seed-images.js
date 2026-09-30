@@ -3,13 +3,19 @@ const pool = require('../db');
 
 const IMAGES_PER_PROPERTY = 6;
 const FULL_SIZE = '1200/900';
-const THUMB_SIZE = '600/450';
 
-const buildUrls = (propertyId, index) => {
+// Seed rows point at picsum, not at this Cloudinary account, so they get a
+// deterministic marker in the now-NOT-NULL public_id column rather than a real
+// asset id. The marker deliberately fails PUBLIC_ID_PATTERN, so
+// deriveThumbnailUrl() in lib/propertyImages.js skips the Cloudinary rebuild
+// and these rows keep serving their stored image_url instead of a 404.
+//
+// It is still unique per row, which the public_id unique constraint requires.
+const buildSeedRow = (propertyId, index) => {
   const seed = `rentspark-${propertyId}-${index}`;
   return {
-    image_url: `https://picsum.photos/seed/${seed}/${FULL_SIZE}`,
-    thumbnail_url: `https://picsum.photos/seed/${seed}/${THUMB_SIZE}`
+    public_id: `seed/picsum/${seed}`,
+    image_url: `https://picsum.photos/seed/${seed}/${FULL_SIZE}`
   };
 };
 
@@ -41,19 +47,12 @@ async function main() {
       }
 
       for (let i = 1; i <= IMAGES_PER_PROPERTY; i += 1) {
-        const { image_url, thumbnail_url } = buildUrls(property.id, i);
+        const { public_id: publicId, image_url: imageUrl } = buildSeedRow(property.id, i);
         await connection.execute(
           `INSERT INTO property_images
-             (property_id, public_id, image_url, thumbnail_url, alt_text, is_cover, sort_order)
-           VALUES (?, NULL, ?, ?, ?, ?, ?)`,
-          [
-            property.id,
-            image_url,
-            thumbnail_url,
-            `${property.title} - photo ${i}`,
-            i === 1,
-            i
-          ]
+             (property_id, public_id, image_url, alt_text, is_cover, sort_order)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [property.id, publicId, imageUrl, `${property.title} - photo ${i}`, i === 1, i]
         );
         inserted += 1;
       }

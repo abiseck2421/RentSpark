@@ -16,8 +16,9 @@ const PUBLIC_ID_PATTERN = new RegExp(
   `^${PUBLIC_ID_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[a-f0-9]{${PUBLIC_ID_TOKEN_LENGTH}}$`
 );
 
-// Delivery transforms. image_url is the gallery hero (PropertyGallery.jsx),
-// thumbnail_url is the rail/grid preview.
+// Delivery transforms. image_url is the gallery hero (PropertyGallery.jsx) and
+// is the only one persisted. thumbnail_url is the rail/grid preview and is not
+// stored: it is rebuilt from public_id on every read, via buildThumbnailUrl.
 // c_limit only downscales and never crops, so it has no crop region for
 // auto gravity to pick: combining the two is rejected by Cloudinary with
 // "Auto gravity can only be used with crop, fill, thumb, lfill, fill_pad,

@@ -1,18 +1,36 @@
 const pool = require('../db');
 const { buildImageUrl, buildThumbnailUrl, isIssuedPublicId, isOursSecureUrl, PUBLIC_ID_PATTERN } = require('./cloudinary');
 
-const SELECT_COLUMNS = 'id, image_url, thumbnail_url, alt_text, is_cover, sort_order';
+const SELECT_COLUMNS = 'id, public_id, image_url, alt_text, is_cover, sort_order';
 const ORDER = 'is_cover DESC, sort_order ASC, id ASC';
 
 const MAX_IMAGES = 15;
 const ALT_TEXT_MAX_LENGTH = 255;
 const IMAGE_URL_MAX_LENGTH = 500;
 
+/**
+ * thumbnail_url is not a column. It is derived from public_id on every read, so
+ * the stored and delivered thumbnail can never drift apart.
+ *
+ * Only ids matching PUBLIC_ID_PATTERN get a rebuilt Cloudinary delivery URL.
+ * Seed rows carry a non-Cloudinary public_id alongside an externally hosted
+ * image_url (picsum), and passing one of those to buildThumbnailUrl would
+ * produce a well-formed URL for an asset that does not exist in this account,
+ * i.e. a broken image. Those rows keep serving their stored image_url.
+ */
+function deriveThumbnailUrl(publicId, imageUrl) {
+  if (typeof publicId === 'string' && PUBLIC_ID_PATTERN.test(publicId)) {
+    return buildThumbnailUrl(publicId);
+  }
+  return imageUrl;
+}
+
 function toImage(row) {
   return {
     id: row.id,
+    public_id: row.public_id,
     image_url: row.image_url,
-    thumbnail_url: row.thumbnail_url || row.image_url,
+    thumbnail_url: deriveThumbnailUrl(row.public_id, row.image_url),
     alt_text: row.alt_text,
     is_cover: Boolean(row.is_cover),
     sort_order: row.sort_order
@@ -33,9 +51,9 @@ async function getCoversForProperties(propertyIds) {
 
   const placeholders = propertyIds.map(() => '?').join(', ');
   const [rows] = await pool.query(
-    `SELECT property_id, thumbnail_url, image_url
+    `SELECT property_id, public_id, image_url
      FROM (
-       SELECT property_id, thumbnail_url, image_url,
+       SELECT property_id, public_id, image_url,
               ROW_NUMBER() OVER (PARTITION BY property_id ORDER BY ${ORDER}) AS rn
        FROM property_images
        WHERE property_id IN (${placeholders})
@@ -44,7 +62,9 @@ async function getCoversForProperties(propertyIds) {
     propertyIds
   );
 
-  return new Map(rows.map(row => [row.property_id, row.thumbnail_url || row.image_url]));
+  return new Map(
+    rows.map(row => [row.property_id, deriveThumbnailUrl(row.public_id, row.image_url)])
+  );
 }
 
 /**
@@ -73,10 +93,11 @@ function toPublicIdSet(executor, publicIds) {
  * Validates the incoming `images` array and returns fully server-derived rows.
  *
  * Nothing the client sends about URLs, ordering or cover status is trusted for
- * storage: image_url and thumbnail_url are rebuilt from public_id, sort_order
- * follows submission order, and at most one cover is honoured. Any duplicate
- * or already-persisted public_id is reported so the caller can reject the
- * request before a transaction is opened.
+ * storage: image_url is rebuilt from public_id, sort_order follows submission
+ * order, and at most one cover is honoured. thumbnail_url is not stored, so it
+ * never appears on the returned row. Any duplicate or already-persisted
+ * public_id is reported so the caller can reject the request before a
+ * transaction is opened.
  */
 function validateImagePayload(images, { title, isPersisted }) {
   const errors = [];
@@ -167,17 +188,17 @@ function validateImagePayload(images, { title, isPersisted }) {
     }
 
     const imageUrl = buildImageUrl(publicId);
-    const thumbnailUrl = buildThumbnailUrl(publicId);
 
-    if (imageUrl.length > IMAGE_URL_MAX_LENGTH || thumbnailUrl.length > IMAGE_URL_MAX_LENGTH) {
+    if (imageUrl.length > IMAGE_URL_MAX_LENGTH) {
       errors.push(`${label} generated a URL longer than ${IMAGE_URL_MAX_LENGTH} characters`);
       return null;
     }
 
+    // thumbnail_url is intentionally absent: it is derived from public_id on
+    // read, so persisting it would only create a second source of truth.
     return {
       public_id: publicId,
       image_url: imageUrl,
-      thumbnail_url: thumbnailUrl,
       alt_text: resolvedAltText,
       is_cover: isCover,
       sort_order: index + 1
@@ -216,7 +237,8 @@ async function validateImagesForCreate(images, title, executor = pool) {
 /**
  * Inserts image rows using the caller's connection so the rows commit or roll
  * back with the property. Returns the stored rows in the same shape the read
- * helpers return.
+ * helpers return, thumbnail_url included, so the create response needs no
+ * second round trip.
  */
 async function insertImages(connection, propertyId, images) {
   if (!images.length) return [];
@@ -225,7 +247,6 @@ async function insertImages(connection, propertyId, images) {
     propertyId,
     image.public_id,
     image.image_url,
-    image.thumbnail_url,
     image.alt_text,
     image.is_cover ? 1 : 0,
     image.sort_order
@@ -233,15 +254,16 @@ async function insertImages(connection, propertyId, images) {
 
   const [result] = await connection.query(
     `INSERT INTO property_images
-       (property_id, public_id, image_url, thumbnail_url, alt_text, is_cover, sort_order)
+       (property_id, public_id, image_url, alt_text, is_cover, sort_order)
      VALUES ?`,
     [values]
   );
 
   return images.map((image, index) => ({
     id: result.insertId + index,
+    public_id: image.public_id,
     image_url: image.image_url,
-    thumbnail_url: image.thumbnail_url,
+    thumbnail_url: deriveThumbnailUrl(image.public_id, image.image_url),
     alt_text: image.alt_text,
     is_cover: Boolean(image.is_cover),
     sort_order: image.sort_order
