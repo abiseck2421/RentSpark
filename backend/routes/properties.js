@@ -55,6 +55,14 @@ router.get('/', async (req, res) => {
 
     const [rows] = await pool.query(query, params);
 
+    // Unfiltered row count, so the client can tell "the database has no
+    // properties at all" apart from "the filters (or the available flag)
+    // excluded everything". Deliberately counts the whole table rather than
+    // reusing `conditions`, so the meaning of `total` never changes with the
+    // request. Purely additive: `data` and its contents are untouched.
+    const [[countRow]] = await pool.query('SELECT COUNT(*) AS total FROM properties');
+    const total = Number(countRow.total);
+
     const covers = await getCoversForProperties(rows.map(row => row.id));
 
     const formattedRows = rows.map(({ amenities_str, ...rest }) => ({
@@ -64,7 +72,7 @@ router.get('/', async (req, res) => {
       amenities: amenities_str ? amenities_str.split('||') : []
     }));
 
-    res.json({ success: true, data: formattedRows });
+    res.json({ success: true, data: formattedRows, total });
   } catch (error) {
     console.error('Error fetching properties:', error);
     res.status(500).json({ success: false, error: 'Internal server error while fetching properties.' });

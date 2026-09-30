@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 
 export default function FeaturedProperties() {
   const [properties, setProperties] = useState([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const scrollRef = useRef(null);
@@ -48,11 +49,13 @@ export default function FeaturedProperties() {
   useEffect(() => {
     const fetchProperties = async () => {
       try {
-        const data = await getProperties({ limit: 8, available: true });
-        setProperties(data);
+        const { properties: list, total: count } = await getProperties({ limit: 8, available: true });
+        setProperties(list);
+        setTotal(count);
         setHasError(false);
       } catch {
         setProperties([]);
+        setTotal(0);
         setHasError(true);
       } finally {
         setLoading(false);
@@ -69,14 +72,16 @@ export default function FeaturedProperties() {
           <div>
             <h2 className="text-2xl md:text-4xl font-bold text-white">Featured Properties</h2>
           </div>
-          <div className="flex items-center gap-2">
-            <button onClick={() => scroll('left')} className="p-1.5 md:p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors cursor-pointer">
-              <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
-            </button>
-            <button onClick={() => scroll('right')} className="p-1.5 md:p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors cursor-pointer">
-              <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
-            </button>
-          </div>
+          {properties.length > 0 && (
+            <div className="flex items-center gap-2">
+              <button onClick={() => scroll('left')} className="p-1.5 md:p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors cursor-pointer">
+                <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
+              </button>
+              <button onClick={() => scroll('right')} className="p-1.5 md:p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors cursor-pointer">
+                <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
+              </button>
+            </div>
+          )}
         </div>
 
         {loading ? (
@@ -106,21 +111,27 @@ export default function FeaturedProperties() {
               </Link>
             </div>
           </div>
+        ) : hasError ? (
+          <div className="border border-gray-700 bg-gray-950/60 rounded-xl px-6 py-12 text-center">
+            <h3 className="text-lg font-bold text-white mb-2">Couldn&apos;t load featured properties</h3>
+            <p className="text-gray-400">Please check your connection and try again.</p>
+          </div>
+        ) : total === 0 ? (
+          <div className="border border-gray-700 bg-gray-950/60 rounded-xl px-6 py-12 text-center">
+            <h3 className="text-lg font-bold text-white mb-2">No properties available yet</h3>
+            <p className="text-gray-400">There are no listings on RentSpark right now. Please check back soon.</p>
+          </div>
         ) : (
           <div className="border border-gray-700 bg-gray-950/60 rounded-xl px-6 py-12 text-center">
-            <h3 className="text-lg font-bold text-white mb-2">{hasError ? "Couldn't load featured properties" : "No featured properties available"}</h3>
-            <p className="text-gray-400 mb-6">
-              {hasError ? "Please check your connection and try again." : "All featured properties are currently booked. Browse all rentals to find your next home."}
-            </p>
-            {!hasError && (
-              <Link
-                to="/rentals"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                Browse All Rentals
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-              </Link>
-            )}
+            <h3 className="text-lg font-bold text-white mb-2">No featured properties available</h3>
+            <p className="text-gray-400 mb-6">All featured properties are currently booked. Browse all rentals to find your next home.</p>
+            <Link
+              to="/rentals"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Browse All Rentals
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+            </Link>
           </div>
         )}
       </div>

@@ -8,7 +8,7 @@ async function handleResponse(response) {
   return body.data;
 }
 
-export const getProperties = async (filters = {}) => {
+const buildPropertiesUrl = (filters = {}) => {
   const params = new URLSearchParams();
 
   if (filters.type) params.append("type", filters.type);
@@ -17,10 +17,30 @@ export const getProperties = async (filters = {}) => {
   if (filters.limit) params.append("limit", filters.limit);
 
   const queryString = params.toString();
-  const url = queryString ? `${BASE_URL}/properties?${queryString}` : `${BASE_URL}/properties`;
+  return queryString ? `${BASE_URL}/properties?${queryString}` : `${BASE_URL}/properties`;
+};
 
-  const response = await fetch(url);
-  return handleResponse(response);
+/**
+ * Returns `{ properties, total }` rather than a bare array.
+ *
+ * `properties` honours the filters; `total` is the unfiltered row count of the
+ * properties table, which is what lets a caller distinguish "there are no
+ * properties at all" from "the filters excluded everything". An empty
+ * `properties` array on its own is ambiguous.
+ */
+export const getProperties = async (filters = {}) => {
+  const response = await fetch(buildPropertiesUrl(filters));
+  const body = await response.json();
+
+  if (!body.success) {
+    throw new Error(body.error || `Request failed with status ${response.status}`);
+  }
+
+  return {
+    properties: body.data,
+    // Fallback keeps this working against a server that predates `total`.
+    total: typeof body.total === "number" ? body.total : body.data.length,
+  };
 };
 
 export const getPropertyById = async (id) => {

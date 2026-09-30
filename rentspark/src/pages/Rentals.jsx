@@ -11,6 +11,7 @@ import { getProperties } from '../api';
 const Rentals = () => {
   const { state } = useLocation();
   const [properties, setProperties] = useState([]);
+  const [total, setTotal] = useState(0);
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [hoveredPropertyId, setHoveredPropertyId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -32,16 +33,18 @@ const Rentals = () => {
 
   const fetchProperties = async () => {
     try {
-      const data = await getProperties({
+      const { properties: list, total: count } = await getProperties({
         type: typeFilter,
         maxPrice: maxPriceFilter,
         available: onlyAvailable
       });
-      setProperties(data);
+      setProperties(list);
+      setTotal(count);
       setHasError(false);
     } catch (err) {
       console.error("Fetch failed:", err);
       setProperties([]);
+      setTotal(0);
       setHasError(true);
     }
   };
@@ -56,9 +59,10 @@ const Rentals = () => {
       maxPrice: maxPriceFilter,
       available: onlyAvailable
     })
-      .then((data) => {
+      .then(({ properties: list, total: count }) => {
         if (!cancelled) {
-          setProperties(data);
+          setProperties(list);
+          setTotal(count);
           setHasError(false);
         }
       })
@@ -66,6 +70,7 @@ const Rentals = () => {
         if (!cancelled) {
           console.error("Fetch failed:", err);
           setProperties([]);
+          setTotal(0);
           setHasError(true);
         }
       })
@@ -185,6 +190,11 @@ const Rentals = () => {
                     <>
                       <h3 className="text-lg font-bold text-gray-900 mb-1">Couldn't load properties</h3>
                       <p className="text-gray-500 max-w-sm mb-6">Properties could not be loaded right now. Please check your connection and try again.</p>
+                    </>
+                  ) : total === 0 ? (
+                    <>
+                      <h3 className="text-lg font-bold text-gray-900 mb-1">No properties available yet</h3>
+                      <p className="text-gray-500 max-w-sm">There are no listings on RentSpark right now. Please check back soon.</p>
                     </>
                   ) : onlyAvailable && !locationFilter && !typeFilter && !maxPriceFilter ? (
                     <>
