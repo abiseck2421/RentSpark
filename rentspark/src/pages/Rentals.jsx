@@ -216,7 +216,6 @@ const Rentals = () => {
                       <p className="text-gray-500 max-w-sm mb-6">We couldn't find any rentals that match your current filters. Try adjusting your search criteria.</p>
                       <button 
                         onClick={() => {
-                          setLoading(true);
                           setOnlyAvailable(false);
                           setLocationFilter('');
                           setTypeFilter('');

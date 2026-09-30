@@ -123,15 +123,8 @@ export default function FeaturedProperties() {
           </div>
         ) : (
           <div className="border border-gray-700 bg-gray-950/60 rounded-xl px-6 py-12 text-center">
-            <h3 className="text-lg font-bold text-white mb-2">No featured properties available</h3>
-            <p className="text-gray-400 mb-6">All featured properties are currently booked. Browse all rentals to find your next home.</p>
-            <Link
-              to="/rentals"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Browse All Rentals
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-            </Link>
+            <h3 className="text-lg font-bold text-white mb-2">No featured properties available right now</h3>
+            <p className="text-gray-400">All featured properties are currently booked.</p>
           </div>
         )}
       </div>
