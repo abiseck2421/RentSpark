@@ -109,7 +109,7 @@ export default function PropertyGallery({ images, title, hideDesktopThumbnails, 
       </div>
       {lightboxOpen && (
         <div
-          className="fixed inset-0 z-[60] bg-black/95 flex items-center justify-center"
+          className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-md flex items-center justify-center px-4"
           role="dialog"
           aria-label="Image gallery lightbox"
           aria-modal="true"
@@ -130,11 +130,11 @@ export default function PropertyGallery({ images, title, hideDesktopThumbnails, 
             <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
           </button>
 
-          <div className="max-w-4xl max-h-[85vh] mx-16">
+          <div className="w-full max-w-4xl">
             <img
               src={allImages[selectedIndex].image_url}
               alt={allImages[selectedIndex].alt_text || `${title} - Image ${selectedIndex + 1}`}
-              className="w-full h-full object-contain"
+              className="max-h-[86vh] max-w-full object-contain mx-auto"
             />
           </div>
 
@@ -145,8 +145,7 @@ export default function PropertyGallery({ images, title, hideDesktopThumbnails, 
           >
             <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
           </button>
-
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/70 text-sm font-medium">
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 text-white/70 text-sm font-medium">
             {selectedIndex + 1} / {allImages.length}
           </div>
         </div>
