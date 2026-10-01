@@ -21,6 +21,10 @@ export default function FeaturedProperties() {
 
   const getGap = (cpv) => cpv === 2 ? 12 : cpv === 5 ? 20 : 16;
 
+  // Derived each render so a resize picks up the new count; the ResizeObserver
+  // in updateCardWidth already triggers a re-render via setCardWidth/setGap.
+  const cardsPerView = getCardsPerView(window.innerWidth);
+
   const updateCardWidth = useCallback(() => {
     if (!scrollRef.current) return;
     const containerWidth = scrollRef.current.offsetWidth;
@@ -72,7 +76,8 @@ export default function FeaturedProperties() {
           <div>
             <h2 className="text-2xl md:text-4xl font-bold text-white">Featured Properties</h2>
           </div>
-          {properties.length > 0 && (
+          {/* +1 counts the View All tile, so it is reachable when it overflows. */}
+          {properties.length + 1 > cardsPerView && (
             <div className="flex items-center gap-2">
               <button onClick={() => scroll('left')} className="p-1.5 md:p-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors cursor-pointer">
                 <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
