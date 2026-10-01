@@ -93,8 +93,14 @@ const Rentals = () => {
 
   // Tablet: 3 cards per row by default, 2 when map is open beside the list. Desktop uses its own xl/2xl columns.
   const gridColsClass = !isDesktop
-    ? (mapOpen ? 'md:grid-cols-2 w-full max-w-xl mx-auto' : 'md:grid-cols-3 w-fit mx-auto')
-    : 'xl:grid-cols-2 2xl:grid-cols-3 w-fit mx-auto';
+    ? (mapOpen ? 'md:grid-cols-2 max-w-xl' : 'md:grid-cols-3')
+    : 'xl:grid-cols-2 2xl:grid-cols-3';
+
+  // w-fit shrink-wraps the grid to its content, so a lone card collapses to
+  // its own max-content width instead of taking a column share. Pinning the
+  // container gives that card the same size it has in a full row.
+  const singleResult = !loading && filteredProperties.length === 1;
+  const gridWidthClass = !isDesktop && mapOpen ? 'w-full' : singleResult ? 'w-full' : 'w-fit';
 
   const handleMarkerClick = (id) => {
     setHoveredPropertyId(id);
@@ -164,7 +170,7 @@ const Rentals = () => {
               </div>
             </div>
 
-            <div className={`grid grid-cols-2 ${gridColsClass} gap-3 sm:gap-6 pb-20 w-fit mx-auto`}>
+            <div className={`grid grid-cols-2 ${gridColsClass} ${gridWidthClass} gap-3 sm:gap-6 pb-20 mx-auto`}>
               {loading ? (
                 <div className="col-span-full flex justify-center py-20">
                   <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
