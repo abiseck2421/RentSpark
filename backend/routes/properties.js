@@ -160,18 +160,20 @@ router.post('/', async (req, res) => {
 
     if (!title || typeof title !== 'string' || title.trim().length === 0) {
       errors.push('title is required');
-    } else if (title.trim().length > 200) {
-      errors.push('title must be at most 200 characters');
+    } else if (title.trim().length > 80) {
+      errors.push('title must be at most 80 characters');
     }
 
     if (!location || typeof location !== 'string' || location.trim().length === 0) {
       errors.push('location is required');
+    } else if (location.trim().length > 50) {
+      errors.push('location must be at most 50 characters');
     }
 
     if (full_address !== undefined && full_address !== null && typeof full_address !== 'string') {
       errors.push('full_address must be a string');
-    } else if (full_address && full_address.trim().length > 500) {
-      errors.push('full_address must be at most 500 characters');
+    } else if (full_address && full_address.trim().length > 250) {
+      errors.push('full_address must be at most 250 characters');
     }
 
     let parsedLat = null;

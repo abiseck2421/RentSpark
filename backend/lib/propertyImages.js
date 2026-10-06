@@ -5,7 +5,7 @@ const SELECT_COLUMNS = 'id, public_id, image_url, alt_text, is_cover, sort_order
 const ORDER = 'is_cover DESC, sort_order ASC, id ASC';
 
 const MAX_IMAGES = 15;
-const ALT_TEXT_MAX_LENGTH = 255;
+const ALT_TEXT_MAX_LENGTH = 100;
 const IMAGE_URL_MAX_LENGTH = 500;
 
 /**
@@ -68,7 +68,7 @@ async function getCoversForProperties(propertyIds) {
 }
 
 /**
- * The column is varchar(255) and the server runs in STRICT_TRANS_TABLES, so an
+ * The column is varchar(100) and the server runs in STRICT_TRANS_TABLES, so an
  * over-length value raises ER_DATA_TOO_LONG rather than being truncated. The
  * generated default is clipped; a user-supplied value is rejected outright.
  */
