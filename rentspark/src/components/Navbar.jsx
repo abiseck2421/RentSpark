@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Menu, Globe, Search, X } from "lucide-react";
 import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../auth";
 import AuthModal from "./AuthModal";
 import SearchBar from "./SearchBar";
 
@@ -9,7 +10,8 @@ export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const [user, setUser] = useState(null); // Simple auth state mock
+  const { user, login, logout } = useAuth();
+  const pendingHostRef = useRef(false);
   const profileMenuRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -31,13 +33,28 @@ export default function Navbar() {
     }`;
 
   const handleLoginSuccess = () => {
-    setUser({ name: "User" });
+    login();
+    if (pendingHostRef.current) {
+      pendingHostRef.current = false;
+      navigate("/host");
+    }
   };
 
   const openAuthModal = () => {
     setIsOpen(false);
     setIsProfileMenuOpen(false);
     setIsAuthModalOpen(true);
+  };
+
+  // Unauthenticated users get the login modal first; /host is reached after.
+  const handleBecomeHost = () => {
+    setIsProfileMenuOpen(false);
+    if (user) {
+      navigate("/host");
+      return;
+    }
+    pendingHostRef.current = true;
+    openAuthModal();
   };
 
   return (
@@ -89,10 +106,7 @@ export default function Navbar() {
                       </button>
                       <div className="border-t border-gray-100 my-1"></div>
                       <button 
-                        onClick={() => {
-                          navigate("/host");
-                          setIsProfileMenuOpen(false);
-                        }}
+                        onClick={handleBecomeHost}
                         className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer bg-transparent border-none"
                       >
                         Become a Host
@@ -102,7 +116,7 @@ export default function Navbar() {
                       </button>
                       <div className="border-t border-gray-100 my-1"></div>
                       <button 
-                        onClick={() => setUser(null)}
+                        onClick={() => logout()}
                         className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer bg-transparent border-none"
                       >
                         Log out
@@ -118,10 +132,7 @@ export default function Navbar() {
                       </button>
                       <div className="border-t border-gray-100 my-1"></div>
                       <button 
-                        onClick={() => {
-                          navigate("/host");
-                          setIsProfileMenuOpen(false);
-                        }}
+                        onClick={handleBecomeHost}
                         className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer bg-transparent border-none"
                       >
                         Become a Host
