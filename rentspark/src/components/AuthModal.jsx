@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const [isClosing, setIsClosing] = useState(false);
   const [step, setStep] = useState("identifier"); // 'identifier' or 'otp'
+  const [name, setName] = useState("");
   const [identifier, setIdentifier] = useState("");
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [isAllSelected, setIsAllSelected] = useState(false);
@@ -38,6 +39,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     if (isOpen) {
       setIsClosing(false);
       setStep("identifier");
+      setName("");
       setIdentifier("");
       setOtp(["", "", "", "", "", ""]);
       setIsAllSelected(false);
@@ -261,13 +263,22 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
       if (!isMountedRef.current) return;
 
       toast.success("Successfully verified!");
+
+      const trimmedIdentifier = identifier.trim();
+      const isEmail = trimmedIdentifier.includes("@");
+      const profile = {
+        name: name.trim(),
+        email: isEmail ? trimmedIdentifier : "",
+        phone: isEmail ? "" : trimmedIdentifier.replace(/\D/g, "").slice(-10),
+      };
+
       handleClose();
       
       navTimeoutRef.current = setTimeout(() => {
         if (isNewUser) {
           navigate("/profile-setup");
         } else {
-          onLoginSuccess();
+          onLoginSuccess(profile);
         }
       }, 250);
     } catch (error) {

@@ -6,7 +6,6 @@ import AuthModal from "./AuthModal";
 import SearchBar from "./SearchBar";
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -27,21 +26,22 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const navLinkClasses = ({ isActive }) =>
-    `transition-colors duration-300 ${
-      isActive ? "text-blue-500 font-semibold" : "text-gray-300 hover:text-white"
-    }`;
+  const displayName = user?.name?.trim() || "Guest";
 
-  const handleLoginSuccess = () => {
-    login();
+  const handleLoginSuccess = (profile) => {
+    login(profile);
     if (pendingHostRef.current) {
       pendingHostRef.current = false;
       navigate("/host");
     }
   };
 
+  const goToProfile = () => {
+    setIsProfileMenuOpen(false);
+    navigate("/profile");
+  };
+
   const openAuthModal = () => {
-    setIsOpen(false);
     setIsProfileMenuOpen(false);
     setIsAuthModalOpen(true);
   };
@@ -94,10 +94,13 @@ export default function Navbar() {
                 <div className="absolute right-0 top-[calc(100%+0.5rem)] w-48 bg-white rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-200 py-2 origin-top-right animate-in fade-in zoom-in-95 duration-200 z-50">
                   {user ? (
                     <>
-                      <div className="px-4 py-3 border-b border-gray-100">
-                        <p className="text-sm font-semibold text-gray-900">{user.name}</p>
+                      <button
+                        onClick={goToProfile}
+                        className="w-full text-left px-4 py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer bg-transparent"
+                      >
+                        <p className="text-sm font-semibold text-gray-900">{displayName}</p>
                         <p className="text-xs text-gray-500">View Profile</p>
-                      </div>
+                      </button>
                       <button className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 font-medium transition-colors cursor-pointer bg-transparent border-none">
                         Messages
                       </button>
