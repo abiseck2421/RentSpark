@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { X, ChevronLeft, CalendarDays, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
@@ -41,6 +41,11 @@ const PROFILE_LABEL_CLASS =
 const PROFILE_INPUT_CLASS =
   "block w-full rounded-xl border bg-stone-50 px-4 py-3.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500";
 
+// Geometry (px) of the compact custom scrollbar: the track is the sliding area
+// and the up/down arrows sit directly above and below it.
+const SCROLLBAR_TRACK_HEIGHT = 340;
+const SCROLLBAR_MIN_THUMB = 32;
+
 export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const [isClosing, setIsClosing] = useState(false);
   const [step, setStep] = useState("identifier"); // 'identifier' | 'otp' | 'profile'
@@ -64,6 +69,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const sendAbortRef = useRef(null);
   const verifyAbortRef = useRef(null);
   const navTimeoutRef = useRef(null);
+  const scrollRef = useRef(null);
+  const [scrollThumb, setScrollThumb] = useState({ top: 0, height: 0, visible: false });
 
   // Cleanup timeout on unmount
   useEffect(() => {
@@ -101,6 +108,44 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
       inputRefs.current[0]?.focus();
     }
   }, [step]);
+
+  // Sync the compact custom scrollbar with the scroll position / content size.
+  const updateScrollThumb = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const { scrollTop, scrollHeight, clientHeight } = el;
+    const canScroll = scrollHeight - clientHeight > 1;
+    const ratio = scrollHeight > 0 ? clientHeight / scrollHeight : 1;
+    const height = Math.max(
+      SCROLLBAR_MIN_THUMB,
+      Math.round(SCROLLBAR_TRACK_HEIGHT * ratio)
+    );
+    const maxScroll = scrollHeight - clientHeight;
+    const top =
+      maxScroll > 0
+        ? Math.round((SCROLLBAR_TRACK_HEIGHT - height) * (scrollTop / maxScroll))
+        : 0;
+    setScrollThumb({ top, height, visible: canScroll });
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const id = requestAnimationFrame(updateScrollThumb);
+    window.addEventListener("resize", updateScrollThumb);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("resize", updateScrollThumb);
+    };
+  }, [isOpen, step, updateScrollThumb]);
+
+  const scrollByArrow = (direction) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollBy({
+      top: direction * Math.round(el.clientHeight * 0.5),
+      behavior: "smooth",
+    });
+  };
 
   const handleClose = () => {
     sendAbortRef.current?.abort();
@@ -415,6 +460,27 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
           .animate-modal-out {
             animation: modalPopOut 0.2s ease-in forwards;
           }
+          /* The native scrollbar keeps its 15px slot (so the form and button
+             widths stay unchanged) but is drawn invisible; a compact, centered
+             custom scrollbar is rendered on top of it (see the markup lower in
+             this component) so the thumb is short and the up/down arrows sit at
+             the ends of the reduced bar. */
+          .auth-modal-scroll::-webkit-scrollbar {
+            width: 15px;
+          }
+          .auth-modal-scroll::-webkit-scrollbar-thumb,
+          .auth-modal-scroll::-webkit-scrollbar-track {
+            background: transparent;
+          }
+          .auth-modal-scroll::-webkit-scrollbar-button {
+            display: none;
+          }
+          /* Firefox has no ::-webkit-scrollbar; just hide its native scrollbar. */
+          @supports not selector(::-webkit-scrollbar) {
+            .auth-modal-scroll {
+              scrollbar-width: none;
+            }
+          }
         `}
       </style>
       
@@ -456,7 +522,9 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
         </div>
 
         <div
-          className={`px-6 pb-6 overflow-y-auto flex-grow flex flex-col ${
+          ref={scrollRef}
+          onScroll={updateScrollThumb}
+          className={`auth-modal-scroll px-6 pb-6 overflow-y-auto flex-grow flex flex-col ${
             step === "profile" ? "justify-start pt-2" : "justify-center"
           }`}
         >
@@ -728,6 +796,43 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
             </div>
           )}
         </div>
+
+        {/* Compact, centered custom scrollbar (the native one is hidden in CSS) */}
+        {scrollThumb.visible && (
+          <div className="pointer-events-none absolute right-0 top-8 bottom-0 z-20 flex items-center">
+            <div className="pointer-events-auto flex flex-col items-center select-none">
+              <button
+                type="button"
+                aria-label="Scroll up"
+                onClick={() => scrollByArrow(-1)}
+                className="flex h-4 w-4 cursor-pointer items-center justify-center text-[#8b8b8b] transition-colors hover:text-[#6b6b6b]"
+              >
+                <svg width="9" height="7" viewBox="0 0 9 7" aria-hidden="true">
+                  <polygon points="4.5,0 9,7 0,7" fill="currentColor" />
+                </svg>
+              </button>
+              <div
+                className="relative my-1 w-2 rounded-full bg-black/5"
+                style={{ height: SCROLLBAR_TRACK_HEIGHT }}
+              >
+                <div
+                  className="absolute left-0 w-full rounded-full bg-[#8b8b8b]"
+                  style={{ top: scrollThumb.top, height: scrollThumb.height }}
+                />
+              </div>
+              <button
+                type="button"
+                aria-label="Scroll down"
+                onClick={() => scrollByArrow(1)}
+                className="flex h-4 w-4 cursor-pointer items-center justify-center text-[#8b8b8b] transition-colors hover:text-[#6b6b6b]"
+              >
+                <svg width="9" height="7" viewBox="0 0 9 7" aria-hidden="true">
+                  <polygon points="4.5,7 9,0 0,0" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>,
     document.body
