@@ -41,10 +41,9 @@ const PROFILE_LABEL_CLASS =
 const PROFILE_INPUT_CLASS =
   "block w-full rounded-xl border bg-stone-50 px-4 py-3.5 text-sm text-gray-900 placeholder-gray-400 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500";
 
-// Geometry (px) of the compact custom scrollbar: the track is the sliding area
-// and the up/down arrows sit directly above and below it.
-const SCROLLBAR_TRACK_HEIGHT = 340;
-const SCROLLBAR_MIN_THUMB = 32;
+// The profile step's overlay scrollbar track is shortened to this fraction of
+// the scroll area so it sits centered with equal gaps above and below it.
+const OVERLAY_TRACK_RATIO = 0.7;
 
 export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const [isClosing, setIsClosing] = useState(false);
@@ -70,7 +69,12 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const verifyAbortRef = useRef(null);
   const navTimeoutRef = useRef(null);
   const scrollRef = useRef(null);
-  const [scrollThumb, setScrollThumb] = useState({ top: 0, height: 0, visible: false });
+  const [overlayThumb, setOverlayThumb] = useState({
+    top: 0,
+    height: 0,
+    trackHeight: 0,
+    visible: false,
+  });
 
   // Cleanup timeout on unmount
   useEffect(() => {
@@ -109,35 +113,42 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     }
   }, [step]);
 
-  // Sync the compact custom scrollbar with the scroll position / content size.
-  const updateScrollThumb = useCallback(() => {
+  // Maps the profile scroll container's scroll position/size onto the short,
+  // centered overlay scrollbar. The native container does the actual scrolling.
+  const updateOverlayThumb = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
     const { scrollTop, scrollHeight, clientHeight } = el;
     const canScroll = scrollHeight - clientHeight > 1;
-    const ratio = scrollHeight > 0 ? clientHeight / scrollHeight : 1;
+    if (!canScroll) {
+      setOverlayThumb((prev) =>
+        prev.visible
+          ? { top: 0, height: 0, trackHeight: 0, visible: false }
+          : prev
+      );
+      return;
+    }
+    const trackHeight = Math.round(clientHeight * OVERLAY_TRACK_RATIO);
     const height = Math.max(
-      SCROLLBAR_MIN_THUMB,
-      Math.round(SCROLLBAR_TRACK_HEIGHT * ratio)
+      24,
+      Math.round(trackHeight * (clientHeight / scrollHeight))
     );
     const maxScroll = scrollHeight - clientHeight;
     const top =
       maxScroll > 0
-        ? Math.round((SCROLLBAR_TRACK_HEIGHT - height) * (scrollTop / maxScroll))
+        ? Math.round((trackHeight - height) * (scrollTop / maxScroll))
         : 0;
-    setScrollThumb({ top, height, visible: canScroll });
+    setOverlayThumb({ top, height, trackHeight, visible: true });
   }, []);
 
+  // Recompute the overlay when the profile step mounts.
   useEffect(() => {
-    if (!isOpen) return;
-    const id = requestAnimationFrame(updateScrollThumb);
-    window.addEventListener("resize", updateScrollThumb);
-    return () => {
-      cancelAnimationFrame(id);
-      window.removeEventListener("resize", updateScrollThumb);
-    };
-  }, [isOpen, step, updateScrollThumb]);
+    if (step !== "profile") return;
+    const id = requestAnimationFrame(updateOverlayThumb);
+    return () => cancelAnimationFrame(id);
+  }, [step, updateOverlayThumb]);
 
+  // Up/down arrow buttons on the overlay nudge the native scroll container.
   const scrollByArrow = (direction) => {
     const el = scrollRef.current;
     if (!el) return;
@@ -460,26 +471,42 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
           .animate-modal-out {
             animation: modalPopOut 0.2s ease-in forwards;
           }
-          /* The native scrollbar keeps its 15px slot (so the form and button
-             widths stay unchanged) but is drawn invisible; a compact, centered
-             custom scrollbar is rendered on top of it (see the markup lower in
-             this component) so the thumb is short and the up/down arrows sit at
-             the ends of the reduced bar. */
+          /* Normal native scrollbar, scoped to this modal's scroll container
+             only. The 15px width is the platform default, so the form and
+             button widths stay unchanged. */
+          .auth-modal-scroll {
+            scrollbar-width: auto;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+          }
           .auth-modal-scroll::-webkit-scrollbar {
             width: 15px;
+            height: 15px;
           }
-          .auth-modal-scroll::-webkit-scrollbar-thumb,
           .auth-modal-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+          }
+          .auth-modal-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border: 3px solid #f1f5f9;
+            border-radius: 9999px;
+          }
+          .auth-modal-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+          }
+          /* Profile step only: keep the native scroll container (and its 15px
+             gutter, so the form width is unchanged) but draw the native
+             scrollbar invisible. A short, centered custom overlay is rendered
+             over it instead. */
+          .auth-modal-scroll--overlay {
+            scrollbar-color: transparent transparent;
+          }
+          .auth-modal-scroll--overlay::-webkit-scrollbar-thumb,
+          .auth-modal-scroll--overlay::-webkit-scrollbar-track {
             background: transparent;
           }
-          .auth-modal-scroll::-webkit-scrollbar-button {
+          .auth-modal-scroll--overlay::-webkit-scrollbar-button {
             display: none;
-          }
-          /* Firefox has no ::-webkit-scrollbar; just hide its native scrollbar. */
-          @supports not selector(::-webkit-scrollbar) {
-            .auth-modal-scroll {
-              scrollbar-width: none;
-            }
           }
         `}
       </style>
@@ -523,9 +550,11 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
         <div
           ref={scrollRef}
-          onScroll={updateScrollThumb}
+          onScroll={step === "profile" ? updateOverlayThumb : undefined}
           className={`auth-modal-scroll px-6 pb-6 overflow-y-auto flex-grow flex flex-col ${
-            step === "profile" ? "justify-start pt-2" : "justify-center"
+            step === "profile"
+              ? "auth-modal-scroll--overlay justify-start pt-2"
+              : "justify-center"
           }`}
         >
           {step === "identifier" ? (
@@ -797,37 +826,42 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
           )}
         </div>
 
-        {/* Compact, centered custom scrollbar (the native one is hidden in CSS) */}
-        {scrollThumb.visible && (
-          <div className="pointer-events-none absolute right-0 top-8 bottom-0 z-20 flex items-center">
-            <div className="pointer-events-auto flex flex-col items-center select-none">
+        {/* Short, vertically centered overlay scrollbar for the profile step.
+            The up/down arrows are native-style caps that span the full track
+            width and join the track, with rounded outer corners. It is purely
+            visual (pointer-events disabled except on the arrows); the native
+            scroll container underneath still handles wheel/touch/trackpad
+            scrolling. */}
+        {step === "profile" && overlayThumb.visible && (
+          <div className="pointer-events-none absolute right-0 top-8 bottom-0 z-20 flex w-[15px] items-center justify-center">
+            <div className="flex flex-col items-center select-none">
               <button
                 type="button"
                 aria-label="Scroll up"
                 onClick={() => scrollByArrow(-1)}
-                className="flex h-4 w-4 cursor-pointer items-center justify-center text-[#8b8b8b] transition-colors hover:text-[#6b6b6b]"
+                className="pointer-events-auto flex h-4 w-2 cursor-pointer items-center justify-center rounded-t-full bg-gray-100 text-[#8b8b8b] transition-colors hover:bg-gray-200 hover:text-[#6b6b6b]"
               >
-                <svg width="9" height="7" viewBox="0 0 9 7" aria-hidden="true">
-                  <polygon points="4.5,0 9,7 0,7" fill="currentColor" />
+                <svg width="7" height="5" viewBox="0 0 7 5" aria-hidden="true">
+                  <polygon points="3.5,0 7,5 0,5" fill="currentColor" />
                 </svg>
               </button>
               <div
-                className="relative my-1 w-2 rounded-full bg-black/5"
-                style={{ height: SCROLLBAR_TRACK_HEIGHT }}
+                className="relative w-2 bg-gray-100"
+                style={{ height: overlayThumb.trackHeight }}
               >
                 <div
-                  className="absolute left-0 w-full rounded-full bg-[#8b8b8b]"
-                  style={{ top: scrollThumb.top, height: scrollThumb.height }}
+                  className="absolute left-0 w-full rounded-full bg-gray-400"
+                  style={{ top: overlayThumb.top, height: overlayThumb.height }}
                 />
               </div>
               <button
                 type="button"
                 aria-label="Scroll down"
                 onClick={() => scrollByArrow(1)}
-                className="flex h-4 w-4 cursor-pointer items-center justify-center text-[#8b8b8b] transition-colors hover:text-[#6b6b6b]"
+                className="pointer-events-auto flex h-4 w-2 cursor-pointer items-center justify-center rounded-b-full bg-gray-100 text-[#8b8b8b] transition-colors hover:bg-gray-200 hover:text-[#6b6b6b]"
               >
-                <svg width="9" height="7" viewBox="0 0 9 7" aria-hidden="true">
-                  <polygon points="4.5,7 9,0 0,0" fill="currentColor" />
+                <svg width="7" height="5" viewBox="0 0 7 5" aria-hidden="true">
+                  <polygon points="3.5,5 7,0 0,0" fill="currentColor" />
                 </svg>
               </button>
             </div>
