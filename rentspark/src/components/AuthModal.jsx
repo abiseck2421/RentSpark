@@ -521,7 +521,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
       <div className={`relative bg-white w-full max-w-md rounded-3xl shadow-2xl border border-gray-200 overflow-hidden z-10 h-[500px] max-h-[90vh] flex flex-col ${isClosing ? 'animate-modal-out' : 'animate-modal'}`}>
         
         {/* Header Controls */}
-        <div className="relative pt-6 pb-2 flex flex-col items-center shrink-0">
+        <div className={`relative pt-6 pb-2 flex flex-col items-center shrink-0 ${step === "profile" ? "min-h-[3.25rem]" : ""}`}>
           {(step === "otp" || step === "profile") && (
             <button 
               type="button"
