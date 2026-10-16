@@ -109,13 +109,6 @@ export default function Navbar() {
                 <div className="absolute right-0 top-[calc(100%+0.5rem)] w-48 bg-white rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-200 py-2 origin-top-right animate-in fade-in zoom-in-95 duration-200 z-50">
                   {user ? (
                     <>
-                      <button
-                        onClick={goToProfile}
-                        className="w-full text-left px-4 py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer bg-transparent"
-                      >
-                        <p className="text-sm font-semibold text-gray-900">{displayName}</p>
-                        <p className="text-xs text-gray-500">View Profile</p>
-                      </button>
                       <button className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 font-medium transition-colors cursor-pointer bg-transparent border-none">
                         Messages
                       </button>
