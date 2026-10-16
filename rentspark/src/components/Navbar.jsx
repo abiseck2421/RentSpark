@@ -27,6 +27,10 @@ export default function Navbar() {
   }, []);
 
   const displayName = user?.name?.trim() || "Guest";
+  // Signed-in users get their initial in place of the language/region globe.
+  const userInitial = (user?.name?.trim() || user?.email?.trim() || "")
+    .charAt(0)
+    .toUpperCase();
 
   const handleLoginSuccess = (profile) => {
     login(profile);
@@ -76,10 +80,21 @@ export default function Navbar() {
             
             <div className="flex items-center gap-4 relative ml-4" ref={profileMenuRef}>
               <button 
-                title="Language & Region"
+                title={user ? displayName : "Language & Region"}
+                aria-label={user ? `Open ${displayName}'s profile` : "Language & Region"}
+                onClick={user ? goToProfile : undefined}
                 className="flex items-center justify-center p-2 text-gray-300 bg-transparent border border-gray-600/60 hover:bg-blue-500 hover:border-blue-500 hover:text-white rounded-full transition-all duration-300 cursor-pointer"
               >
-                <Globe size={20} />
+                {user ? (
+                  <span
+                    aria-hidden="true"
+                    className="flex items-center justify-center h-5 w-5 text-sm font-semibold leading-none"
+                  >
+                    {userInitial}
+                  </span>
+                ) : (
+                  <Globe size={20} />
+                )}
               </button>
               
               <button 
