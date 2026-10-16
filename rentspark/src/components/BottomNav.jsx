@@ -1,6 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import { Home, Building2, Heart, Plus, User } from "lucide-react";
+import { useAuth } from "../auth";
 
 const navItems = [
   { to: "/", icon: Home, label: "Home" },
@@ -11,10 +12,18 @@ const navItems = [
 ];
 
 export default function BottomNav() {
+  const { user } = useAuth();
+
+  // Logged-out visitors see "Login" on the last tab; /profile prompts them to
+  // sign in, and once signed in the tab reads "Profile" again.
+  const items = navItems.map((item) =>
+    item.to === "/profile" ? { ...item, label: user ? "Profile" : "Login" } : item
+  );
+
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-lg border-t border-gray-200 shadow-[0_-4px_20px_rgb(0,0,0,0.08)]">
       <div className="flex justify-around items-center h-14 px-2 safe-area-inset">
-        {navItems.map(({ to, icon: Icon, label }) => (
+        {items.map(({ to, icon: Icon, label }) => (
           <NavLink
             key={to}
             to={to}
