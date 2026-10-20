@@ -1,0 +1,73 @@
+/* Styles for the auth modal (AuthModal.jsx and its step components).
+   These were previously an inline <style> block rendered inside the portal;
+   moving them here keeps the JSX focused on markup and matches the plan of
+   keeping component-scoped CSS out of the component files. */
+
+@keyframes backdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes backdropFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes modalPopOut {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.95) translateY(10px); }
+}
+.animate-backdrop {
+  animation: backdropFade 0.2s ease-out forwards;
+}
+.animate-backdrop-out {
+  animation: backdropFadeOut 0.2s ease-in forwards;
+}
+.animate-modal {
+  /* start hidden */
+  opacity: 0;
+  /* delay popup by 0.35s so backdrop blurs first */
+  animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
+}
+.animate-modal-out {
+  animation: modalPopOut 0.2s ease-in forwards;
+}
+/* Normal native scrollbar, scoped to this modal's scroll container
+   only. The 15px width is the platform default, so the form and
+   button widths stay unchanged. */
+.auth-modal-scroll {
+  scrollbar-width: auto;
+  scrollbar-color: #cbd5e1 #f1f5f9;
+}
+.auth-modal-scroll::-webkit-scrollbar {
+  width: 15px;
+  height: 15px;
+}
+.auth-modal-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 9999px;
+}
+.auth-modal-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border: 3px solid #f1f5f9;
+  border-radius: 9999px;
+}
+.auth-modal-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+/* Profile step only: keep the native scroll container (and its 15px
+   gutter, so the form width is unchanged) but draw the native
+   scrollbar invisible. A short, centered custom overlay is rendered
+   over it instead. */
+.auth-modal-scroll--overlay {
+  scrollbar-color: transparent transparent;
+}
+.auth-modal-scroll--overlay::-webkit-scrollbar-thumb,
+.auth-modal-scroll--overlay::-webkit-scrollbar-track {
+  background: transparent;
+}
+.auth-modal-scroll--overlay::-webkit-scrollbar-button {
+  display: none;
+}

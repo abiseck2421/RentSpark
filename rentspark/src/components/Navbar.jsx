@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Menu, Globe, Search, X } from "lucide-react";
 import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../auth";
-import AuthModal from "./AuthModal";
+import AuthModal from "./auth/AuthModal";
 import SearchBar from "./SearchBar";
 
 export default function Navbar() {

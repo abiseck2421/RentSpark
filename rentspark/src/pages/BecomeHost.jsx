@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Navbar from '../components/Navbar';
-import AuthModal from '../components/AuthModal';
+import AuthModal from '../components/auth/AuthModal';
 import HostWizard from '../components/host/HostWizard';
 import { useAuth } from '../auth';
 

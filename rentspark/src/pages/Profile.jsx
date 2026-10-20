@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import BottomNav from "../components/BottomNav";
-import AuthModal from "../components/AuthModal";
+import AuthModal from "../components/auth/AuthModal";
 import { useAuth } from "../auth";
 import toast from "react-hot-toast";
 import {

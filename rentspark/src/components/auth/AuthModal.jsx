@@ -1,0 +1,381 @@
+import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { X, ChevronLeft } from "lucide-react";
+import toast from "react-hot-toast";
+import ProfileSetupStep from "./ProfileSetupStep";
+import OtpStep from "./OtpStep";
+import IdentifierStep from "./IdentifierStep";
+import useBodyScrollLock from "./useBodyScrollLock";
+import useOverlayScrollbar from "./useOverlayScrollbar";
+import { normalizeIdentifier, readKnownUsers, rememberUser } from "./authStorage";
+import "./auth-modal.css";
+
+export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
+  const [isClosing, setIsClosing] = useState(false);
+  const [step, setStep] = useState("identifier"); // 'identifier' | 'otp' | 'profile'
+  const [identifier, setIdentifier] = useState("");
+  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [isAllSelected, setIsAllSelected] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [profileForm, setProfileForm] = useState({
+    firstName: "",
+    lastName: "",
+    dob: "",
+    password: "",
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [profileErrors, setProfileErrors] = useState({});
+  
+  const isMountedRef = useRef(false);
+  const sendAbortRef = useRef(null);
+  const verifyAbortRef = useRef(null);
+  const navTimeoutRef = useRef(null);
+
+  // Freeze the page behind the modal and restore scroll position on close.
+  useBodyScrollLock(isOpen);
+
+  // Custom overlay scrollbar for the profile step: returns the ref for the
+  // native scroll container plus the thumb geometry and arrow scrolling.
+  const {
+    scrollRef,
+    overlayThumb,
+    updateOverlayThumb,
+    scrollByArrow,
+  } = useOverlayScrollbar(step === "profile");
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      sendAbortRef.current?.abort();
+      verifyAbortRef.current?.abort();
+      sendAbortRef.current = null;
+      verifyAbortRef.current = null;
+      if (navTimeoutRef.current) clearTimeout(navTimeoutRef.current);
+    };
+  }, []);
+
+  // Reset state when modal opens, handle hide animation
+  useEffect(() => {
+    if (isOpen) {
+      setIsClosing(false);
+      setStep("identifier");
+      setIdentifier("");
+      setOtp(["", "", "", "", "", ""]);
+      setIsAllSelected(false);
+      setIsVerifying(false);
+      setIsSending(false);
+      setProfileForm({ firstName: "", lastName: "", dob: "", password: "" });
+      setShowPassword(false);
+      setAgreedToTerms(false);
+      setProfileErrors({});
+    }
+  }, [isOpen]);
+
+  const handleClose = () => {
+    sendAbortRef.current?.abort();
+    verifyAbortRef.current?.abort();
+    sendAbortRef.current = null;
+    verifyAbortRef.current = null;
+    if (navTimeoutRef.current) clearTimeout(navTimeoutRef.current);
+
+    setIsClosing(true);
+    // Wait for the exit animation to finish before completely unmounting
+    setTimeout(() => {
+      if (!isMountedRef.current) return;
+      setIsClosing(false);
+      onClose();
+    }, 250); 
+  };
+
+  if (!isOpen && !isClosing) return null;
+
+  const handleIdentifierSubmit = async (e) => {
+    e.preventDefault();
+    const val = identifier.trim();
+    
+    // Normalize phone input
+    const normalizedPhone = val.replace(/\D/g, "").slice(-10);
+    
+    // Simple email or phone check
+    const isEmail = val.includes('@');
+    const isPhone = normalizedPhone.length === 10;
+
+    if (!isEmail && !isPhone) {
+      toast.error("Please enter a valid email or phone number.");
+      return;
+    }
+    
+    setIsSending(true);
+    sendAbortRef.current?.abort();
+    sendAbortRef.current = new AbortController();
+    
+    try {
+      /* 
+      // Uncomment this block when your backend /api/send-otp route is ready
+      const backendIdentifier = isEmail ? val : normalizedPhone;
+      const res = await fetch("/api/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: backendIdentifier }),
+        signal: sendAbortRef.current.signal
+      });
+      if (!res.ok) throw new Error("API error");
+      */
+      
+      // Simulated delay since backend isn't connected yet
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
+      if (!isMountedRef.current) return;
+      toast.success("Verification code sent!");
+      setStep("otp");
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      if (!isMountedRef.current) return;
+      toast.error("Failed to send verification code. Please try again.");
+    } finally {
+      if (isMountedRef.current) setIsSending(false);
+      sendAbortRef.current = null;
+    }
+  };
+
+  const handleOtpVerify = async (e) => {
+    e.preventDefault();
+    if (isVerifying) return;
+    
+    const enteredOtp = otp.join("");
+    if (enteredOtp.length !== 6) {
+      toast.error("Please enter a valid 6-digit code.");
+      return;
+    }
+    
+    setIsVerifying(true);
+    verifyAbortRef.current?.abort();
+    verifyAbortRef.current = new AbortController();
+    
+    try {
+      /*
+      // Uncomment this block when your backend /api/check-user route is ready
+      const backendIdentifier = identifier.trim().includes('@') ? identifier.trim() : identifier.replace(/\D/g, "").slice(-10);
+      const res = await fetch("/api/check-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: backendIdentifier, otp: enteredOtp }),
+        signal: verifyAbortRef.current.signal
+      });
+      if (!res.ok) throw new Error("API error");
+      const { isNewUser } = await res.json();
+      */
+
+      // Simulated delay and mock response since backend isn't connected yet.
+      await new Promise(resolve => setTimeout(resolve, 800));
+
+      if (!isMountedRef.current) return;
+
+      // Dummy new/returning check: an identifier that already completed profile
+      // setup before is treated as a returning user and skips the profile step.
+      const normalizedId = normalizeIdentifier(identifier);
+      const existingProfile = readKnownUsers()[normalizedId];
+      const isNewUser = !existingProfile;
+
+      toast.success("Successfully verified!");
+
+      if (isNewUser) {
+        setStep("profile");
+        return;
+      }
+
+      handleClose();
+
+      navTimeoutRef.current = setTimeout(() => {
+        onLoginSuccess(existingProfile);
+      }, 250);
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      if (!isMountedRef.current) return;
+      toast.error("Verification failed. Please try again.");
+    } finally {
+      if (isMountedRef.current) {
+        setIsVerifying(false);
+      }
+      verifyAbortRef.current = null;
+    }
+  };
+
+  const handleProfileFieldChange = (field, value) => {
+    setProfileForm((prev) => ({ ...prev, [field]: value }));
+    setProfileErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  };
+
+  const handleAgreedToTermsChange = (checked) => {
+    setAgreedToTerms(checked);
+    if (checked) {
+      setProfileErrors((prev) => ({ ...prev, terms: undefined }));
+    }
+  };
+
+  // Validates the profile step, combines the names and hands the profile to the
+  // existing AuthContext via `onLoginSuccess`, preserving the email/phone
+  // captured earlier. The password is intentionally never persisted.
+  const handleProfileSubmit = (e) => {
+    e.preventDefault();
+    const firstName = profileForm.firstName.trim();
+    const lastName = profileForm.lastName.trim();
+
+    const nextErrors = {};
+    if (!firstName) nextErrors.firstName = "First name is required.";
+    if (!lastName) nextErrors.lastName = "Last name is required.";
+    if (!profileForm.dob) nextErrors.dob = "Date of birth is required.";
+    if (!profileForm.password) nextErrors.password = "Password is required.";
+    else if (profileForm.password.length < 6)
+      nextErrors.password = "Password must be at least 6 characters.";
+    if (!agreedToTerms) nextErrors.terms = "Please accept the Terms to continue.";
+
+    setProfileErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    const trimmedIdentifier = identifier.trim();
+    const isEmail = trimmedIdentifier.includes("@");
+    const profile = {
+      name: `${firstName} ${lastName}`.trim(),
+      email: isEmail ? trimmedIdentifier : "",
+      phone: isEmail ? "" : trimmedIdentifier.replace(/\D/g, "").slice(-10),
+    };
+
+    rememberUser(normalizeIdentifier(identifier), profile);
+
+    handleClose();
+
+    navTimeoutRef.current = setTimeout(() => {
+      onLoginSuccess(profile);
+    }, 250);
+  };
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-0">
+      {/* Backdrop */}
+      <div 
+        className={`fixed inset-0 bg-black/40 backdrop-blur-[2px] ${isClosing ? 'animate-backdrop-out' : 'animate-backdrop'}`}
+        onClick={handleClose}
+      />
+      
+      {/* Modal Content */}
+      <div className={`relative bg-white w-full max-w-md rounded-3xl shadow-2xl border border-gray-200 overflow-hidden z-10 h-[500px] max-h-[90vh] flex flex-col ${isClosing ? 'animate-modal-out' : 'animate-modal'}`}>
+        
+        {/* Header Controls */}
+        <div className={`relative pt-6 pb-2 flex flex-col items-center shrink-0 ${step === "profile" ? "min-h-[3.25rem]" : ""}`}>
+          {(step === "otp" || step === "profile") && (
+            <button 
+              type="button"
+              onClick={() => {
+                if (step === "profile") {
+                  setStep("otp");
+                  return;
+                }
+                setStep("identifier");
+                setOtp(["", "", "", "", "", ""]);
+                setIsAllSelected(false);
+              }}
+              className="absolute top-4 left-4 p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
+            >
+              <ChevronLeft size={20} />
+            </button>
+          )}
+          <button 
+            type="button"
+            onClick={handleClose}
+            className="absolute top-4 right-4 p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div
+          ref={scrollRef}
+          onScroll={step === "profile" ? updateOverlayThumb : undefined}
+          className={`auth-modal-scroll px-6 pb-6 overflow-y-auto flex-grow flex flex-col ${
+            step === "profile"
+              ? "auth-modal-scroll--overlay justify-start pt-2"
+              : "justify-center"
+          }`}
+        >
+          {step === "identifier" ? (
+            <IdentifierStep
+              identifier={identifier}
+              onIdentifierChange={setIdentifier}
+              onSubmit={handleIdentifierSubmit}
+              isSending={isSending}
+            />
+          ) : step === "otp" ? (
+            <OtpStep
+              identifier={identifier}
+              otp={otp}
+              setOtp={setOtp}
+              isAllSelected={isAllSelected}
+              setIsAllSelected={setIsAllSelected}
+              isVerifying={isVerifying}
+              onVerify={handleOtpVerify}
+            />
+          ) : (
+            <ProfileSetupStep
+              form={profileForm}
+              errors={profileErrors}
+              onFieldChange={handleProfileFieldChange}
+              agreedToTerms={agreedToTerms}
+              onAgreedToTermsChange={handleAgreedToTermsChange}
+              showPassword={showPassword}
+              onToggleShowPassword={() => setShowPassword((prev) => !prev)}
+              onSubmit={handleProfileSubmit}
+            />
+          )}
+        </div>
+
+        {/* Short, vertically centered overlay scrollbar for the profile step.
+            The up/down arrows are native-style caps that span the full track
+            width and join the track, with rounded outer corners. It is purely
+            visual (pointer-events disabled except on the arrows); the native
+            scroll container underneath still handles wheel/touch/trackpad
+            scrolling. */}
+        {step === "profile" && overlayThumb.visible && (
+          <div className="pointer-events-none absolute right-0 top-8 bottom-0 z-20 flex w-[15px] items-center justify-center">
+            <div className="flex flex-col items-center select-none">
+              <button
+                type="button"
+                aria-label="Scroll up"
+                onClick={() => scrollByArrow(-1)}
+                className="pointer-events-auto flex h-4 w-2 cursor-pointer items-center justify-center rounded-t-full bg-gray-100 text-[#8b8b8b] transition-colors hover:bg-gray-200 hover:text-[#6b6b6b]"
+              >
+                <svg width="7" height="5" viewBox="0 0 7 5" aria-hidden="true">
+                  <polygon points="3.5,0 7,5 0,5" fill="currentColor" />
+                </svg>
+              </button>
+              <div
+                className="relative w-2 bg-gray-100"
+                style={{ height: overlayThumb.trackHeight }}
+              >
+                <div
+                  className="absolute left-0 w-full rounded-full bg-gray-400"
+                  style={{ top: overlayThumb.top, height: overlayThumb.height }}
+                />
+              </div>
+              <button
+                type="button"
+                aria-label="Scroll down"
+                onClick={() => scrollByArrow(1)}
+                className="pointer-events-auto flex h-4 w-2 cursor-pointer items-center justify-center rounded-b-full bg-gray-100 text-[#8b8b8b] transition-colors hover:bg-gray-200 hover:text-[#6b6b6b]"
+              >
+                <svg width="7" height="5" viewBox="0 0 7 5" aria-hidden="true">
+                  <polygon points="3.5,5 7,0 0,0" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body
+  );
+}
