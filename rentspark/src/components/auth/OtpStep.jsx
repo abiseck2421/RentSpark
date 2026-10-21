@@ -1,5 +1,19 @@
 import React, { useEffect, useRef } from "react";
 
+const OTP_LENGTH = 6;
+
+// Spreads a run of digits across the six boxes and reports which box should
+// take focus afterwards. Shared by the multi-digit input path and the paste
+// path so both stay in sync.
+function spreadDigits(digits) {
+  const slots = Array(OTP_LENGTH).fill("");
+  const count = Math.min(digits.length, OTP_LENGTH);
+  for (let i = 0; i < OTP_LENGTH; i++) {
+    slots[i] = i < count ? digits[i] : "";
+  }
+  return { slots, focusIndex: Math.min(digits.length, OTP_LENGTH - 1) };
+}
+
 // Second step of the auth flow: the six-digit OTP input.
 //
 // The OTP digits themselves stay lifted in AuthModal (the flow controller),
@@ -36,24 +50,18 @@ export default function OtpStep({
     const value = element.value.replace(/\D/g, ""); // sanitize to only numbers
     if (!value) return; // prevent non-numeric input
 
-    let newOtp = [...otp];
-
     // Handle multiple digits (e.g. native autofill or fast typing bypassing restrictions)
     if (value.length > 1) {
       setIsAllSelected(false);
-      const maxLen = Math.min(value.length, 6);
-      for (let i = 0; i < 6; i++) {
-          newOtp[i] = i < maxLen ? value[i] : "";
-      }
-      setOtp(newOtp);
-      const focusIndex = Math.min(value.length, 5);
+      const { slots, focusIndex } = spreadDigits(value);
+      setOtp(slots);
       inputRefs.current[focusIndex]?.focus();
       return;
     }
 
     // If everything was selected and user types a number, clear old ones and start fresh
     if (isAllSelected) {
-      newOtp = ["", "", "", "", "", ""];
+      const newOtp = Array(OTP_LENGTH).fill("");
       newOtp[0] = value.slice(-1);
       setOtp(newOtp);
       setIsAllSelected(false);
@@ -62,10 +70,11 @@ export default function OtpStep({
       return;
     }
 
+    const newOtp = [...otp];
     newOtp[index] = value.slice(-1);
     setOtp(newOtp);
 
-    if (value !== "" && index < 5) {
+    if (index < OTP_LENGTH - 1) {
       inputRefs.current[index + 1]?.focus();
     }
   };
@@ -83,7 +92,7 @@ export default function OtpStep({
     if (isAllSelected) {
       if (e.key === "Backspace" || e.key === "Delete" || e.key === " ") {
         e.preventDefault();
-        setOtp(["", "", "", "", "", ""]);
+        setOtp(Array(OTP_LENGTH).fill(""));
         setIsAllSelected(false);
         inputRefs.current[0]?.focus();
       } else if (e.key.length !== 1 || isNaN(e.key)) {
@@ -102,14 +111,14 @@ export default function OtpStep({
       }
     } else if (e.key === "ArrowLeft" && index > 0) {
       inputRefs.current[index - 1]?.focus();
-    } else if (e.key === "ArrowRight" && index < 5) {
+    } else if (e.key === "ArrowRight" && index < OTP_LENGTH - 1) {
       inputRefs.current[index + 1]?.focus();
     }
   };
 
   const handleOtpPaste = (e) => {
     e.preventDefault();
-    if (otp.join("").length === 6 && !isAllSelected) return; // Prevent unnecessary paste handling if all OTP fields are already filled
+    if (otp.join("").length === OTP_LENGTH && !isAllSelected) return; // Prevent unnecessary paste handling if all OTP fields are already filled
     
     let pastedData = e.clipboardData.getData("text/plain").trim();
     pastedData = pastedData.replace(/\D/g, "");
@@ -117,16 +126,8 @@ export default function OtpStep({
     if (!pastedData) return;
 
     setIsAllSelected(false);
-    const newOtp = ["", "", "", "", "", ""];
-    
-    const maxLen = Math.min(pastedData.length, 6);
-
-    for (let i = 0; i < 6; i++) {
-        newOtp[i] = i < maxLen ? pastedData[i] : "";
-    }
-    setOtp(newOtp);
-
-    const focusIndex = Math.min(pastedData.length, 5);
+    const { slots, focusIndex } = spreadDigits(pastedData);
+    setOtp(slots);
     inputRefs.current[focusIndex]?.focus();
   };
 
@@ -181,9 +182,9 @@ export default function OtpStep({
 
         <button
           type="submit"
-          disabled={otp.join("").length !== 6 || isVerifying}
+          disabled={otp.join("").length !== OTP_LENGTH || isVerifying}
           className={`w-full flex justify-center py-3.5 px-4 rounded-xl text-sm font-semibold text-white transition-colors duration-200 ${
-            otp.join("").length === 6 && !isVerifying
+            otp.join("").length === OTP_LENGTH && !isVerifying
               ? "bg-blue-600 hover:bg-blue-700 cursor-pointer" 
               : "bg-blue-300 cursor-not-allowed"
           }`}

@@ -7,8 +7,31 @@ import OtpStep from "./OtpStep";
 import IdentifierStep from "./IdentifierStep";
 import useBodyScrollLock from "./useBodyScrollLock";
 import useOverlayScrollbar from "./useOverlayScrollbar";
-import { normalizeIdentifier, readKnownUsers, rememberUser } from "./authStorage";
+import { normalizeIdentifier, parseIdentifier, readKnownUsers, rememberUser } from "./authStorage";
 import "./auth-modal.css";
+
+// Stands in for the real API call while the backend is not wired up. It
+// honours the request's AbortSignal, so closing the modal cancels a pending
+// send/verify instead of resolving into a toast.
+function simulatedDelay(ms, signal) {
+  return new Promise((resolve, reject) => {
+    function onAbort() {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    }
+
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+
+    if (signal?.aborted) {
+      onAbort();
+      return;
+    }
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
 
 export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const [isClosing, setIsClosing] = useState(false);
@@ -33,6 +56,19 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const verifyAbortRef = useRef(null);
   const navTimeoutRef = useRef(null);
 
+  // Cancels any in-flight send/verify request and the pending post-login
+  // navigation timer. Shared by the close handler and the unmount cleanup.
+  const cancelPendingRequests = () => {
+    sendAbortRef.current?.abort();
+    verifyAbortRef.current?.abort();
+    sendAbortRef.current = null;
+    verifyAbortRef.current = null;
+    if (navTimeoutRef.current) {
+      clearTimeout(navTimeoutRef.current);
+      navTimeoutRef.current = null;
+    }
+  };
+
   // Freeze the page behind the modal and restore scroll position on close.
   useBodyScrollLock(isOpen);
 
@@ -50,11 +86,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
-      sendAbortRef.current?.abort();
-      verifyAbortRef.current?.abort();
-      sendAbortRef.current = null;
-      verifyAbortRef.current = null;
-      if (navTimeoutRef.current) clearTimeout(navTimeoutRef.current);
+      cancelPendingRequests();
     };
   }, []);
 
@@ -76,11 +108,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   }, [isOpen]);
 
   const handleClose = () => {
-    sendAbortRef.current?.abort();
-    verifyAbortRef.current?.abort();
-    sendAbortRef.current = null;
-    verifyAbortRef.current = null;
-    if (navTimeoutRef.current) clearTimeout(navTimeoutRef.current);
+    cancelPendingRequests();
 
     setIsClosing(true);
     // Wait for the exit animation to finish before completely unmounting
@@ -96,39 +124,37 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const handleIdentifierSubmit = async (e) => {
     e.preventDefault();
     const val = identifier.trim();
-    
-    // Normalize phone input
-    const normalizedPhone = val.replace(/\D/g, "").slice(-10);
-    
+
     // Simple email or phone check
-    const isEmail = val.includes('@');
-    const isPhone = normalizedPhone.length === 10;
+    const { isEmail, phone } = parseIdentifier(val);
+    const isPhone = phone.length === 10;
 
     if (!isEmail && !isPhone) {
       toast.error("Please enter a valid email or phone number.");
       return;
     }
-    
+
     setIsSending(true);
     sendAbortRef.current?.abort();
-    sendAbortRef.current = new AbortController();
-    
+    const controller = new AbortController();
+    sendAbortRef.current = controller;
+
     try {
-      /* 
+      /*
       // Uncomment this block when your backend /api/send-otp route is ready
-      const backendIdentifier = isEmail ? val : normalizedPhone;
+      const backendIdentifier = isEmail ? val : phone;
       const res = await fetch("/api/send-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier: backendIdentifier }),
-        signal: sendAbortRef.current.signal
+        signal: controller.signal
       });
       if (!res.ok) throw new Error("API error");
       */
-      
+
       // Simulated delay since backend isn't connected yet
-      await new Promise(resolve => setTimeout(resolve, 800));
-      
+      await simulatedDelay(800, controller.signal);
+
       if (!isMountedRef.current) return;
       toast.success("Verification code sent!");
       setStep("otp");
@@ -138,7 +164,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
       toast.error("Failed to send verification code. Please try again.");
     } finally {
       if (isMountedRef.current) setIsSending(false);
-      sendAbortRef.current = null;
+      if (sendAbortRef.current === controller) sendAbortRef.current = null;
     }
   };
 
@@ -154,24 +180,26 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     
     setIsVerifying(true);
     verifyAbortRef.current?.abort();
-    verifyAbortRef.current = new AbortController();
-    
+    const controller = new AbortController();
+    verifyAbortRef.current = controller;
+
     try {
       /*
       // Uncomment this block when your backend /api/check-user route is ready
-      const backendIdentifier = identifier.trim().includes('@') ? identifier.trim() : identifier.replace(/\D/g, "").slice(-10);
+      const { email, phone } = parseIdentifier(identifier);
+      const backendIdentifier = email || phone;
       const res = await fetch("/api/check-user", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier: backendIdentifier, otp: enteredOtp }),
-        signal: verifyAbortRef.current.signal
+        signal: controller.signal
       });
       if (!res.ok) throw new Error("API error");
       const { isNewUser } = await res.json();
       */
 
       // Simulated delay and mock response since backend isn't connected yet.
-      await new Promise(resolve => setTimeout(resolve, 800));
+      await simulatedDelay(800, controller.signal);
 
       if (!isMountedRef.current) return;
 
@@ -201,7 +229,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
       if (isMountedRef.current) {
         setIsVerifying(false);
       }
-      verifyAbortRef.current = null;
+      if (verifyAbortRef.current === controller) verifyAbortRef.current = null;
     }
   };
 
@@ -237,12 +265,11 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     setProfileErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const trimmedIdentifier = identifier.trim();
-    const isEmail = trimmedIdentifier.includes("@");
+    const { isEmail, email, phone } = parseIdentifier(identifier);
     const profile = {
       name: `${firstName} ${lastName}`.trim(),
-      email: isEmail ? trimmedIdentifier : "",
-      phone: isEmail ? "" : trimmedIdentifier.replace(/\D/g, "").slice(-10),
+      email,
+      phone: isEmail ? "" : phone,
     };
 
     rememberUser(normalizeIdentifier(identifier), profile);
