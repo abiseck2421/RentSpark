@@ -1,10 +1,21 @@
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 async function handleResponse(response) {
-  const body = await response.json();
-  if (!body.success) {
-    throw new Error(body.error || `Request failed with status ${response.status}`);
+  let body = null;
+
+  try {
+    body = await response.json();
+  } catch {
+    // Non-JSON responses (proxy errors, HTML error pages) should still surface
+    // a useful status rather than a JSON parse error.
   }
+
+  if (!body || body.success !== true) {
+    const error = new Error(body?.error || `Request failed with status ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+
   return body.data;
 }
 
@@ -120,17 +131,31 @@ export const cleanupUploadedImages = async (publicIds) => {
   return handleResponse(response);
 };
 
+/**
+ * Creates a Pending booking request. `move_out_date` is optional and sent as
+ * null for open-ended rentals.
+ *
+ * Backend errors are intentionally not swallowed: the caller needs the real
+ * message (for example an overlap conflict or a validation error) to show it.
+ */
 export const bookProperty = async (id, bookingData = {}) => {
+  let response;
+
   try {
-    const res = await fetch(`${BASE_URL}/bookings/${id}`, {
+    response = await fetch(`${BASE_URL}/bookings`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(bookingData),
+      body: JSON.stringify({
+        property_id: id,
+        move_in_date: bookingData.move_in_date,
+        move_out_date: bookingData.move_out_date ?? null,
+      }),
     });
-    
-    return await handleResponse(res);
-  } catch (err) {
-    console.error("Booking error:", err);
-    return null;
+  } catch {
+    throw new Error(
+      "Unable to reach the booking service. Please check your connection and try again."
+    );
   }
+
+  return handleResponse(response);
 };

@@ -4,18 +4,25 @@ import { bookProperty } from '../../api';
 
 export default function BookingSidebar({ property, onBookingComplete }) {
   const [booking, setBooking] = useState(false);
+  const [bookingError, setBookingError] = useState('');
   const [moveInDate, setMoveInDate] = useState('');
   const [moveOutDate, setMoveOutDate] = useState('');
 
   const price = Number(property.price) || 0;
 
   const handleBook = async () => {
+    setBookingError('');
+
     if (!moveInDate) {
-      toast.error('Please select move-in date');
+      const message = 'Please select move-in date';
+      setBookingError(message);
+      toast.error(message);
       return;
     }
     if (moveOutDate && moveInDate && moveOutDate <= moveInDate) {
-      toast.error('Move-out date must be after move-in date');
+      const message = 'Move-out date must be after move-in date';
+      setBookingError(message);
+      toast.error(message);
       return;
     }
 
@@ -25,20 +32,17 @@ export default function BookingSidebar({ property, onBookingComplete }) {
         move_in_date: moveInDate,
         move_out_date: moveOutDate || null,
       };
-      const result = await bookProperty(property.id, bookingData);
+      await bookProperty(property.id, bookingData);
 
-      if (result) {
-        toast.success('Booking successful!');
-        setTimeout(() => {
-          if (onBookingComplete) onBookingComplete();
-        }, 1200);
-      } else {
-        setBooking(false);
-        toast.error('Property is no longer available.');
-      }
-    } catch {
+      toast.success('Booking request submitted with Pending status.');
+      setTimeout(() => {
+        if (onBookingComplete) onBookingComplete();
+      }, 1200);
+    } catch (error) {
+      const message = error?.message || 'Something went wrong.';
+      setBookingError(message);
       setBooking(false);
-      toast.error('Something went wrong.');
+      toast.error(message);
     }
   };
 
@@ -99,7 +103,15 @@ export default function BookingSidebar({ property, onBookingComplete }) {
               </div>
               <p className="text-xs text-gray-500">Leave blank if you don't know when you'll move out.</p>
             </div>
-            <div className="flex-1 flex items-center justify-center">
+            <div className="flex-1 flex flex-col justify-center">
+              {bookingError && (
+                <p
+                  role="alert"
+                  className="mb-2 rounded-lg border border-red-700 bg-red-900/30 px-3 py-2 text-xs font-medium text-red-200"
+                >
+                  {bookingError}
+                </p>
+              )}
               <button
                 onClick={handleBook}
                 disabled={booking}
