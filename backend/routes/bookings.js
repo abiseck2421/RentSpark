@@ -165,15 +165,8 @@ router.post('/:id?', async (req, res) => {
       });
     }
 
-    // Room rentals are always for a defined period. The other property types
-    // may be open-ended, in which case move_out_date is stored as NULL.
-    if (property.type === 'Room' && moveOutDate === null) {
-      await rollbackQuietly(connection);
-      return res.status(400).json({
-        success: false,
-        error: 'move_out_date is required for Room bookings'
-      });
-    }
+    // move_out_date is optional for every property type, including Room. A NULL
+    // value means the rental is open-ended and is stored as NULL.
 
     // Two ranges [start, end) overlap when one starts before the other ends.
     // NULL move_out_date means the rental is ongoing, so it is treated as open
