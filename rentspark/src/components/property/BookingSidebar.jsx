@@ -4,13 +4,28 @@ import { bookProperty } from '../../api';
 
 export default function BookingSidebar({ property, onBookingComplete }) {
   const [booking, setBooking] = useState(false);
+  const [moveInDate, setMoveInDate] = useState('');
+  const [moveOutDate, setMoveOutDate] = useState('');
 
   const price = Number(property.price) || 0;
 
   const handleBook = async () => {
+    if (!moveInDate) {
+      toast.error('Please select move-in date');
+      return;
+    }
+    if (moveOutDate && moveInDate && moveOutDate <= moveInDate) {
+      toast.error('Move-out date must be after move-in date');
+      return;
+    }
+
     try {
       setBooking(true);
-      const result = await bookProperty(property.id);
+      const bookingData = {
+        move_in_date: moveInDate,
+        move_out_date: moveOutDate || null,
+      };
+      const result = await bookProperty(property.id, bookingData);
 
       if (result) {
         toast.success('Booking successful!');
@@ -52,12 +67,37 @@ export default function BookingSidebar({ property, onBookingComplete }) {
       <div className="relative h-full">
         <div className={`absolute inset-0 transition-all duration-700 ease-in-out ${property.available ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'}`}>
           <div className="flex flex-col h-full">
-            <div className="flex items-baseline justify-between">
+            <div className="flex items-baseline justify-between mb-4">
               <div>
                 <span className="text-2xl font-black text-white">₹{price.toLocaleString('en-IN')}</span>
                 <span className="text-gray-300 text-sm font-medium"> /month</span>
               </div>
               <StatusBadge available />
+            </div>
+            <div className="flex flex-col gap-2 mb-3">
+              <div className="grid grid-cols-2 rounded-lg border border-gray-700 overflow-hidden bg-gray-900">
+                <div className="p-2 relative">
+                  <label className="text-[10px] text-gray-400 font-semibold tracking-wide block mb-0.5">MOVE-IN *</label>
+                  <input
+                    type="date"
+                    value={moveInDate}
+                    onChange={(e) => setMoveInDate(e.target.value)}
+                    className="w-full bg-transparent text-sm text-white focus:outline-none"
+                  />
+                </div>
+                <div className="p-2 border-l border-gray-700 relative">
+                  <label className="text-[10px] text-gray-400 font-semibold tracking-wide block mb-0.5">
+                    MOVE-OUT (Optional)
+                  </label>
+                  <input
+                    type="date"
+                    value={moveOutDate}
+                    onChange={(e) => setMoveOutDate(e.target.value)}
+                    className="w-full bg-transparent text-sm text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+              <p className="text-xs text-gray-500">Leave blank if you don't know when you'll move out.</p>
             </div>
             <div className="flex-1 flex items-center justify-center">
               <button
