@@ -120,10 +120,12 @@ export const cleanupUploadedImages = async (publicIds) => {
   return handleResponse(response);
 };
 
-export const bookProperty = async (id) => {
+export const bookProperty = async (id, bookingData = {}) => {
   try {
     const res = await fetch(`${BASE_URL}/bookings/${id}`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(bookingData),
     });
     
     return await handleResponse(res);
