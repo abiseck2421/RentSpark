@@ -112,6 +112,15 @@ router.post('/:id?', async (req, res) => {
     });
   }
 
+  const today = new Date();
+  const todayStr = today.toISOString().split('T')[0];
+  if (moveInDate < todayStr) {
+    return res.status(400).json({
+      success: false,
+      error: 'Move-in date cannot be in the past'
+    });
+  }
+
   const moveOutResult = parseOptionalDate(body.move_out_date);
   if (moveOutResult.error) {
     return res.status(400).json({ success: false, error: moveOutResult.error });
@@ -170,15 +179,16 @@ router.post('/:id?', async (req, res) => {
 
     // Two ranges [start, end) overlap when one starts before the other ends.
     // NULL move_out_date means the rental is ongoing, so it is treated as open
-    // ended (9999-12-31) on either side. A checkout day can equal the next
-    // check-in day because both comparisons are strict.
+    // ended (9999-12-31) on either side. At least one full calendar day must
+    // pass between bookings, so the next move-in date must be after the previous
+    // move-out date.
     const [conflicts] = await connection.execute(
       `SELECT id
        FROM bookings
        WHERE property_id = ?
          AND status IN (?, ?)
          AND move_in_date < COALESCE(?, '${OPEN_ENDED_DATE}')
-         AND COALESCE(move_out_date, '${OPEN_ENDED_DATE}') > ?
+         AND COALESCE(move_out_date, '${OPEN_ENDED_DATE}') >= ?
        LIMIT 1`,
       [propertyId, ...BLOCKING_STATUSES, moveOutDate, moveInDate]
     );

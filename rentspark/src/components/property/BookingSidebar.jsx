@@ -10,6 +10,14 @@ export default function BookingSidebar({ property, onBookingComplete }) {
 
   const price = Number(property.price) || 0;
 
+  const getTodayDateString = () => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
   const handleBook = async () => {
     setBookingError('');
 
@@ -19,6 +27,15 @@ export default function BookingSidebar({ property, onBookingComplete }) {
       toast.error(message);
       return;
     }
+
+    const todayStr = getTodayDateString();
+    if (moveInDate < todayStr) {
+      const message = 'Move-in date cannot be in the past';
+      setBookingError(message);
+      toast.error(message);
+      return;
+    }
+
     if (moveOutDate && moveInDate && moveOutDate <= moveInDate) {
       const message = 'Move-out date must be after move-in date';
       setBookingError(message);
@@ -35,6 +52,7 @@ export default function BookingSidebar({ property, onBookingComplete }) {
       await bookProperty(property.id, bookingData);
 
       toast.success('Booking request submitted with Pending status.');
+      setBooking(false);
       setTimeout(() => {
         if (onBookingComplete) onBookingComplete();
       }, 1200);
@@ -84,6 +102,7 @@ export default function BookingSidebar({ property, onBookingComplete }) {
                   <label className="text-[10px] text-gray-400 font-semibold tracking-wide block mb-0.5">MOVE-IN *</label>
                   <input
                     type="date"
+                    min={getTodayDateString()}
                     value={moveInDate}
                     onChange={(e) => setMoveInDate(e.target.value)}
                     className="w-full bg-transparent text-sm text-white focus:outline-none"
@@ -95,6 +114,7 @@ export default function BookingSidebar({ property, onBookingComplete }) {
                   </label>
                   <input
                     type="date"
+                    min={moveInDate || getTodayDateString()}
                     value={moveOutDate}
                     onChange={(e) => setMoveOutDate(e.target.value)}
                     className="w-full bg-transparent text-sm text-white focus:outline-none"
