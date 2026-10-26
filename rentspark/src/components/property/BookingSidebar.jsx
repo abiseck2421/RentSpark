@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { bookProperty } from '../../api';
+import { useAuth } from '../../auth';
+import AuthModal from '../auth/AuthModal';
 
 export default function BookingSidebar({ property, onBookingComplete }) {
+  const { user, login } = useAuth();
   const [booking, setBooking] = useState(false);
   const [bookingError, setBookingError] = useState('');
   const [moveInDate, setMoveInDate] = useState('');
   const [moveOutDate, setMoveOutDate] = useState('');
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const price = Number(property.price) || 0;
 
@@ -18,7 +22,31 @@ export default function BookingSidebar({ property, onBookingComplete }) {
     return `${year}-${month}-${day}`;
   };
 
+  const submitBooking = async () => {
+    try {
+      setBooking(true);
+      const bookingData = {
+        move_in_date: moveInDate,
+        move_out_date: moveOutDate || null,
+      };
+      await bookProperty(property.id, bookingData);
+
+      toast.success('Booking request submitted with Pending status.');
+      setBooking(false);
+      setTimeout(() => {
+        if (onBookingComplete) onBookingComplete();
+      }, 1200);
+    } catch (error) {
+      const message = error?.message || 'Something went wrong.';
+      setBookingError(message);
+      setBooking(false);
+      toast.error(message);
+    }
+  };
+
   const handleBook = async () => {
+    if (booking) return;
+
     setBookingError('');
 
     if (!moveInDate) {
@@ -43,25 +71,21 @@ export default function BookingSidebar({ property, onBookingComplete }) {
       return;
     }
 
-    try {
-      setBooking(true);
-      const bookingData = {
-        move_in_date: moveInDate,
-        move_out_date: moveOutDate || null,
-      };
-      await bookProperty(property.id, bookingData);
-
-      toast.success('Booking request submitted with Pending status.');
-      setBooking(false);
-      setTimeout(() => {
-        if (onBookingComplete) onBookingComplete();
-      }, 1200);
-    } catch (error) {
-      const message = error?.message || 'Something went wrong.';
-      setBookingError(message);
-      setBooking(false);
-      toast.error(message);
+    // Booking requires an account. The date validation above still runs first
+    // so the user is not asked to log in only to hit a validation error.
+    if (!user) {
+      setIsAuthModalOpen(true);
+      return;
     }
+
+    await submitBooking();
+  };
+
+  const handleLoginSuccess = async (profile) => {
+    login(profile);
+    setIsAuthModalOpen(false);
+    // Continue the booking the user already requested by clicking Book Now.
+    await submitBooking();
   };
 
   const StatusBadge = ({ available }) => {
@@ -175,6 +199,11 @@ export default function BookingSidebar({ property, onBookingComplete }) {
           </div>
         </div>
       </div>
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onLoginSuccess={handleLoginSuccess}
+      />
     </div>
   );
 }
