@@ -88,6 +88,20 @@ export default function PropertyDetails() {
 
   if (!property) return null;
 
+  const rawAdvanceAmount = property.advance_amount;
+  const parsedAdvanceAmount = Number(rawAdvanceAmount);
+  const hasAdvanceAmount =
+    rawAdvanceAmount !== null &&
+    rawAdvanceAmount !== undefined &&
+    rawAdvanceAmount !== '' &&
+    Number.isFinite(parsedAdvanceAmount) &&
+    parsedAdvanceAmount >= 0;
+  const advanceAmountText = !hasAdvanceAmount
+    ? 'Not specified'
+    : parsedAdvanceAmount === 0
+      ? 'No advance deposit'
+      : `₹${parsedAdvanceAmount.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+
   return (
     <div className="min-h-screen bg-gray-900 text-white">
       <Navbar />
@@ -143,6 +157,12 @@ export default function PropertyDetails() {
               <p className="text-3xl md:text-4xl font-black text-white tracking-tight">
                 ₹{Number(property.price).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
               </p>
+              <div className="mt-3 pt-3 border-t border-gray-700">
+                <p className="text-sm text-gray-300 font-medium">Advance Amount</p>
+                <p className="text-xl md:text-2xl font-bold text-white tracking-tight">
+                  {advanceAmountText}
+                </p>
+              </div>
             </div>
           </div>
         </div>
