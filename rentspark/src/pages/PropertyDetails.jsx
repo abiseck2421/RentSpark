@@ -224,7 +224,7 @@ export default function PropertyDetails() {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-6">
-              <div className="min-h-[200px]">
+              <div>
                 <BookingSidebar property={property} onBookingComplete={handleBookingComplete} />
               </div>
               <div>
@@ -243,7 +243,7 @@ export default function PropertyDetails() {
             />
           </div>
           <div className="md:hidden flex flex-col gap-6">
-            <div className="h-[200px]">
+            <div>
               <BookingSidebar property={property} onBookingComplete={handleBookingComplete} />
             </div>
             <HostProfileCard property={property} />

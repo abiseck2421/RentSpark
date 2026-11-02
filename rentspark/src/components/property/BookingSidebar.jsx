@@ -109,9 +109,9 @@ export default function BookingSidebar({ property, onBookingComplete }) {
   };
 
   return (
-    <div className="bg-gray-800 rounded-2xl border border-gray-700 shadow-lg p-5 h-full -translate-y-[1px]">
-      <div className="relative h-full">
-        <div className={`absolute inset-0 transition-all duration-700 ease-in-out ${property.available ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'}`}>
+    <div className="bg-gray-800 rounded-2xl border border-gray-700 shadow-lg p-5 h-full min-h-[260px] xl:min-h-0 flex flex-col -translate-y-[1px]">
+      <div className="grid flex-1 min-h-0 grid-rows-1">
+        <div className={`col-start-1 row-start-1 transition-all duration-700 ease-in-out ${property.available ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'}`}>
           <div className="flex flex-col h-full">
             <div className="flex items-baseline justify-between mb-4">
               <div>
@@ -175,12 +175,12 @@ export default function BookingSidebar({ property, onBookingComplete }) {
                 )}
               </button>
             </div>
-            <p className="text-xs text-gray-500 text-center">
+            <p className="shrink-0 text-xs text-gray-500 text-center">
               You won't be charged yet
             </p>
           </div>
         </div>
-        <div className={`absolute inset-0 transition-all duration-700 ease-in-out ${!property.available ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'}`}>
+        <div className={`col-start-1 row-start-1 transition-all duration-700 ease-in-out ${!property.available ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'}`}>
           <div className="flex flex-col h-full">
             <div className="flex items-baseline justify-between">
               <div>
