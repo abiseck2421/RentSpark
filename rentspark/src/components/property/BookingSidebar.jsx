@@ -4,15 +4,29 @@ import { bookProperty } from '../../api';
 import { useAuth } from '../../auth';
 import AuthModal from '../auth/AuthModal';
 
-export default function BookingSidebar({ property, onBookingComplete }) {
+export default function BookingSidebar({
+  property,
+  onBookingComplete,
+  moveInDate = '',
+  moveOutDate = '',
+  onDatesChange,
+}) {
   const { user, login } = useAuth();
   const [booking, setBooking] = useState(false);
   const [bookingError, setBookingError] = useState('');
-  const [moveInDate, setMoveInDate] = useState('');
-  const [moveOutDate, setMoveOutDate] = useState('');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const price = Number(property.price) || 0;
+
+  const handleMoveInChange = (value) => {
+    // A move-out date that no longer follows the new move-in is cleared.
+    const nextMoveOut = moveOutDate && moveOutDate <= value ? '' : moveOutDate;
+    onDatesChange?.(value, nextMoveOut);
+  };
+
+  const handleMoveOutChange = (value) => {
+    onDatesChange?.(moveInDate, value);
+  };
 
   const getTodayDateString = () => {
     const today = new Date();
@@ -128,7 +142,7 @@ export default function BookingSidebar({ property, onBookingComplete }) {
                     type="date"
                     min={getTodayDateString()}
                     value={moveInDate}
-                    onChange={(e) => setMoveInDate(e.target.value)}
+                    onChange={(e) => handleMoveInChange(e.target.value)}
                     className="w-full bg-transparent text-sm text-white focus:outline-none"
                   />
                 </div>
@@ -140,7 +154,7 @@ export default function BookingSidebar({ property, onBookingComplete }) {
                     type="date"
                     min={moveInDate || getTodayDateString()}
                     value={moveOutDate}
-                    onChange={(e) => setMoveOutDate(e.target.value)}
+                    onChange={(e) => handleMoveOutChange(e.target.value)}
                     className="w-full bg-transparent text-sm text-white focus:outline-none"
                   />
                 </div>

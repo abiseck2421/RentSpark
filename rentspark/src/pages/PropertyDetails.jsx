@@ -9,6 +9,7 @@ import PropertyMap from '../components/property/PropertyMap';
 import HostProfileCard from '../components/property/HostProfileCard';
 import PropertyReviews from '../components/property/PropertyReviews';
 import BookingSidebar from '../components/property/BookingSidebar';
+import PropertyCalendar from '../components/property/PropertyCalendar';
 import ThumbnailRail from '../components/property/ThumbnailRail';
 
 export default function PropertyDetails() {
@@ -18,6 +19,8 @@ export default function PropertyDetails() {
   const [error, setError] = useState(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [moveInDate, setMoveInDate] = useState('');
+  const [moveOutDate, setMoveOutDate] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -44,10 +47,22 @@ export default function PropertyDetails() {
   useEffect(() => {
     setSelectedImageIndex(0);
     setLightboxOpen(false);
+    setMoveInDate('');
+    setMoveOutDate('');
   }, [id]);
 
   const handleBookingComplete = () => {
     getPropertyById(id).then((data) => setProperty(data));
+  };
+
+  const handleDatesChange = (nextMoveIn, nextMoveOut) => {
+    setMoveInDate(nextMoveIn);
+    setMoveOutDate(nextMoveOut);
+  };
+
+  const handleClearDates = () => {
+    setMoveInDate('');
+    setMoveOutDate('');
   };
 
   const allPropertyImages = property?.images?.length > 0
@@ -101,6 +116,48 @@ export default function PropertyDetails() {
     : parsedAdvanceAmount === 0
       ? 'No advance deposit'
       : `₹${parsedAdvanceAmount.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+
+  // The calendar lives in the left column, directly under the images, so it
+  // slides into the space the image row leaves behind as the page scrolls.
+  const calendarSection = (
+    <div className="bg-gray-800 rounded-2xl border border-gray-700 p-5 md:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
+        <div>
+          <h2 className="text-xl md:text-2xl font-bold text-white">Choose your dates</h2>
+          <p className="text-sm text-gray-400 mt-1">
+            {property.available
+              ? 'Select a move-in date, then an optional move-out date.'
+              : 'This property is currently booked, so dates cannot be selected.'}
+          </p>
+        </div>
+        <div className="flex items-end gap-5">
+          <div>
+            <p className="text-[11px] uppercase tracking-wide text-gray-500">Move-in</p>
+            <p className="text-sm font-semibold text-white">{moveInDate || '—'}</p>
+          </div>
+          <div>
+            <p className="text-[11px] uppercase tracking-wide text-gray-500">Move-out</p>
+            <p className="text-sm font-semibold text-white">{moveOutDate || '—'}</p>
+          </div>
+          {(moveInDate || moveOutDate) && (
+            <button
+              type="button"
+              onClick={handleClearDates}
+              className="text-xs font-semibold text-blue-400 hover:text-blue-300 underline"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      </div>
+      <PropertyCalendar
+        moveInDate={moveInDate}
+        moveOutDate={moveOutDate}
+        onDatesChange={handleDatesChange}
+        disabled={!property.available}
+      />
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">
@@ -168,30 +225,54 @@ export default function PropertyDetails() {
         </div>
 
         <div className="space-y-8">
-          <div className="hidden xl:grid gap-8" style={{ gridTemplateColumns: '3fr 1fr 2fr' }}>
-            <div>
-              <PropertyGallery
-                images={property.images}
-                title={property.title}
-                hideDesktopThumbnails
-                selectedIndex={selectedImageIndex}
-                onSelectIndex={setSelectedImageIndex}
-                lightboxOpen={lightboxOpen}
-                onLightboxChange={setLightboxOpen}
-              />
+          {/*
+            Desktop: the image row and the calendar form the left column; the
+            booking rail starts at the top of that column like before, scrolls
+            with the page until it reaches the vertical centre of the screen,
+            then pins there. Once the calendar has scrolled past, the row ends
+            and both columns scroll together again.
+          */}
+          <div
+            className="hidden xl:grid gap-8 items-start"
+            style={{ gridTemplateColumns: 'minmax(0, 1fr) 380px' }}
+          >
+            <div className="min-w-0 space-y-8">
+              <div className="grid gap-8" style={{ gridTemplateColumns: '3fr 1fr' }}>
+                <div className="min-w-0">
+                  <PropertyGallery
+                    images={property.images}
+                    title={property.title}
+                    hideDesktopThumbnails
+                    selectedIndex={selectedImageIndex}
+                    onSelectIndex={setSelectedImageIndex}
+                    lightboxOpen={lightboxOpen}
+                    onLightboxChange={setLightboxOpen}
+                  />
+                </div>
+                <ThumbnailRail
+                  images={allPropertyImages}
+                  title={property.title}
+                  selectedIndex={selectedImageIndex}
+                  onSelectIndex={setSelectedImageIndex}
+                  onShowAll={() => setLightboxOpen(true)}
+                  className="flex flex-col justify-between h-[450px]"
+                />
+              </div>
+              {calendarSection}
             </div>
-            <ThumbnailRail
-              images={allPropertyImages}
-              title={property.title}
-              selectedIndex={selectedImageIndex}
-              onSelectIndex={setSelectedImageIndex}
-              onShowAll={() => setLightboxOpen(true)}
-              className="flex flex-col justify-between h-[450px]"
-            />
-            <div>
-              <div className="flex flex-col h-full gap-4">
+            <div
+              className="sticky self-start h-[450px]"
+              style={{ top: 'max(6rem, calc(50vh - 185px))' }}
+            >
+              <div className="flex h-full flex-col gap-4">
                 <div className="flex-[3] min-h-0">
-                  <BookingSidebar property={property} onBookingComplete={handleBookingComplete} />
+                  <BookingSidebar
+                    property={property}
+                    onBookingComplete={handleBookingComplete}
+                    moveInDate={moveInDate}
+                    moveOutDate={moveOutDate}
+                    onDatesChange={handleDatesChange}
+                  />
                 </div>
                 <div className="flex-[2] min-h-0">
                   <HostProfileCard property={property} />
@@ -225,7 +306,13 @@ export default function PropertyDetails() {
             </div>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <BookingSidebar property={property} onBookingComplete={handleBookingComplete} />
+                <BookingSidebar
+                  property={property}
+                  onBookingComplete={handleBookingComplete}
+                  moveInDate={moveInDate}
+                  moveOutDate={moveOutDate}
+                  onDatesChange={handleDatesChange}
+                />
               </div>
               <div>
                 <HostProfileCard property={property} />
@@ -244,10 +331,23 @@ export default function PropertyDetails() {
           </div>
           <div className="md:hidden flex flex-col gap-6">
             <div>
-              <BookingSidebar property={property} onBookingComplete={handleBookingComplete} />
+              <BookingSidebar
+                property={property}
+                onBookingComplete={handleBookingComplete}
+                moveInDate={moveInDate}
+                moveOutDate={moveOutDate}
+                onDatesChange={handleDatesChange}
+              />
             </div>
             <HostProfileCard property={property} />
           </div>
+
+          {/* Below xl the rail is not pinned, so the calendar is a normal
+              full-width section under the images. */}
+          <div className="xl:hidden">
+            {calendarSection}
+          </div>
+
           <PropertyInfo property={property} />
           <PropertyMap property={property} />
           <PropertyReviews property={property} />
