@@ -120,7 +120,7 @@ export default function PropertyDetails() {
   // The calendar lives in the left column, directly under the images, so it
   // slides into the space the image row leaves behind as the page scrolls.
   const calendarSection = (
-    <div className="bg-gray-800 rounded-2xl border border-gray-700 p-5 md:p-6">
+    <div className="mb-12 p-5 md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
         <div>
           <h2 className="text-xl md:text-2xl font-bold text-white">Choose your dates</h2>

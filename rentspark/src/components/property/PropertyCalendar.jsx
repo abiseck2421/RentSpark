@@ -19,6 +19,12 @@ function buildMonthGrid(monthDate) {
   for (let day = 1; day <= daysInMonth; day += 1) {
     cells.push(new Date(year, month, day));
   }
+  // Always render six weeks so every month has the same height. Without this
+  // a five-week month is one row shorter, and navigating months resizes the
+  // calendar, which shifts the sticky booking column and makes it jitter.
+  while (cells.length < 42) {
+    cells.push(null);
+  }
   return cells;
 }
 
@@ -116,7 +122,7 @@ export default function PropertyCalendar({
 
             <div className="grid grid-cols-7 gap-1">
               {buildMonthGrid(month).map((date, index) => {
-                if (!date) return <span key={`empty-${index}`} />;
+                if (!date) return <span key={`empty-${index}`} className="h-9" />;
 
                 const key = toKey(date);
                 const isPast = key < todayKey;
