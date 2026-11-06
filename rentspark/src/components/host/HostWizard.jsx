@@ -37,6 +37,7 @@ const EMPTY_FORM = {
   lat: '',
   lng: '',
   price: '',
+  advance_amount: '',
   bedrooms: '',
   bathrooms: '',
   furnished: '',
@@ -176,8 +177,17 @@ export default function HostWizard({ onStepChange }) {
         return Boolean(formData.title.trim());
       case 9:
         return Boolean(formData.description.trim());
-      case 10:
-        return Number(formData.price) > 0;
+      case 10: {
+        if (!(Number(formData.price) > 0)) return false;
+
+        // The advance amount is optional, but when provided it must be a
+        // non-negative number so the published listing holds valid data.
+        const advanceAmount = String(formData.advance_amount ?? '').trim();
+        if (advanceAmount === '') return true;
+
+        const parsedAdvanceAmount = Number(advanceAmount);
+        return Number.isFinite(parsedAdvanceAmount) && parsedAdvanceAmount >= 0;
+      }
       default:
         return true;
     }
@@ -209,6 +219,8 @@ export default function HostWizard({ onStepChange }) {
         uploaded.push(buildImageEntry(result, formData.title, index));
       }
 
+      const advanceAmountInput = String(formData.advance_amount ?? '').trim();
+
       const propertyData = {
         title: formData.title,
         location: formData.location,
@@ -217,6 +229,7 @@ export default function HostWizard({ onStepChange }) {
         lng: formData.lng ? Number(formData.lng) : null,
         type: formData.type,
         price: Number(formData.price),
+        advance_amount: advanceAmountInput === '' ? 0 : Number(advanceAmountInput),
         bedrooms: Number(formData.bedrooms),
         bathrooms: Number(formData.bathrooms),
         bathroom_type: formData.bathroom_type,

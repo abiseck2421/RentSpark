@@ -141,11 +141,19 @@ export default function Step11Review({ formData, images = [] }) {
               ))}
             </div>
           )}
-          <div className="md:w-64 flex-shrink-0">
-            <div className="bg-gray-50 rounded-xl border border-gray-400 p-5 h-[calc(50%-6px)]">
+          <div className="md:w-64 flex-shrink-0 space-y-3">
+            <div className="bg-gray-50 rounded-xl border border-gray-400 p-5">
               <p className="text-sm text-gray-400 font-medium mb-1">Monthly Rent</p>
               <p className="text-3xl font-black text-gray-900 tracking-tight">
                 ₹{formData.price ? Number(formData.price).toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '—'}
+              </p>
+            </div>
+            <div className="bg-gray-50 rounded-xl border border-gray-400 p-5">
+              <p className="text-sm text-gray-400 font-medium mb-1">Advance Amount</p>
+              <p className="text-2xl font-bold text-gray-900 tracking-tight">
+                {formData.advance_amount === '' || formData.advance_amount == null
+                  ? 'No advance'
+                  : `₹${Number(formData.advance_amount).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`}
               </p>
             </div>
           </div>

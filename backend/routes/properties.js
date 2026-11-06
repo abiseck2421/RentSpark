@@ -154,7 +154,7 @@ router.post('/', async (req, res) => {
   let imageRows = [];
 
   try {
-    const { title, location, full_address, type, price, bedrooms, bathrooms, bathroom_type, furnished, amenities, description, lat, lng, images } = req.body;
+    const { title, location, full_address, type, price, advance_amount, bedrooms, bathrooms, bathroom_type, furnished, amenities, description, lat, lng, images } = req.body;
 
     const errors = [];
 
@@ -198,6 +198,15 @@ router.post('/', async (req, res) => {
     const parsedPrice = Number(price);
     if (price === undefined || price === null || !Number.isFinite(parsedPrice) || parsedPrice <= 0) {
       errors.push('price must be a positive number');
+    }
+
+    // Optional: a missing or blank advance amount means no deposit is required.
+    let parsedAdvanceAmount = 0;
+    if (advance_amount !== undefined && advance_amount !== null && String(advance_amount).trim() !== '') {
+      parsedAdvanceAmount = Number(advance_amount);
+      if (!Number.isFinite(parsedAdvanceAmount) || parsedAdvanceAmount < 0) {
+        errors.push('advance_amount must be a non-negative number');
+      }
     }
 
     if (bedrooms !== undefined && bedrooms !== null) {
@@ -254,9 +263,9 @@ router.post('/', async (req, res) => {
       await connection.beginTransaction();
 
       const [result] = await connection.execute(
-        `INSERT INTO properties (title, location, full_address, type, price, bedrooms, bathrooms, bathroom_type, furnished, description, lat, lng, available)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-        [title.trim(), location.trim(), (full_address ?? '').trim(), type, parsedPrice, bedrooms ?? null, bathrooms ?? null, bathroom_type ?? null, furnished ?? null, description ?? null, parsedLat, parsedLng]
+        `INSERT INTO properties (title, location, full_address, type, price, advance_amount, bedrooms, bathrooms, bathroom_type, furnished, description, lat, lng, available)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+        [title.trim(), location.trim(), (full_address ?? '').trim(), type, parsedPrice, parsedAdvanceAmount, bedrooms ?? null, bathrooms ?? null, bathroom_type ?? null, furnished ?? null, description ?? null, parsedLat, parsedLng]
       );
 
       const propertyId = result.insertId;
