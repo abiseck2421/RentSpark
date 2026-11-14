@@ -33,9 +33,45 @@ export default function PropertyCalendar({
   moveOutDate,
   onDatesChange,
   disabled = false,
+  bookedRanges = [],
 }) {
   const todayKey = useMemo(() => toKey(new Date()), []);
   const [startMonth, setStartMonth] = useState(() => startOfMonth(new Date()));
+
+  // Normalise the ranges from the API. A missing move_out_date means the rental
+  // is open-ended, so every date from move-in onwards is taken.
+  const bookedRangeList = useMemo(() => {
+    if (!Array.isArray(bookedRanges)) return [];
+
+    return bookedRanges
+      .filter(
+        (range) =>
+          range &&
+          typeof range.move_in_date === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(range.move_in_date)
+      )
+      .map((range) => ({
+        start: range.move_in_date,
+        end:
+          typeof range.move_out_date === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(range.move_out_date)
+            ? range.move_out_date
+            : '',
+      }));
+  }, [bookedRanges]);
+
+  const isBookedKey = (key) =>
+    bookedRangeList.some(({ start, end }) =>
+      end ? key >= start && key <= end : key >= start
+    );
+
+  // Mirrors the server's overlap rule: an existing booking blocks a new range
+  // when it starts before the requested move-out and ends on/after the move-in.
+  const overlapsBooking = (startKey, endKey) =>
+    bookedRangeList.some(({ start, end }) => {
+      const bookingEnd = end || '9999-12-31';
+      return start < endKey && bookingEnd >= startKey;
+    });
 
   const months = [startMonth, addMonths(startMonth, 1)];
   const canGoBack = startMonth > startOfMonth(new Date());
@@ -44,7 +80,7 @@ export default function PropertyCalendar({
     if (disabled) return;
 
     const key = toKey(date);
-    if (key < todayKey) return;
+    if (key < todayKey || isBookedKey(key)) return;
 
     // No range started yet, or a full range is selected: begin a new one.
     if (!moveInDate || (moveInDate && moveOutDate)) {
@@ -54,6 +90,13 @@ export default function PropertyCalendar({
 
     // Clicking on/before the current move-in restarts the range.
     if (key <= moveInDate) {
+      onDatesChange(key, '');
+      return;
+    }
+
+    // A move-out that would span a booked stay is not selectable, so treat the
+    // click as the start of a fresh range instead of submitting a doomed range.
+    if (overlapsBooking(moveInDate, key)) {
       onDatesChange(key, '');
       return;
     }
@@ -87,6 +130,10 @@ export default function PropertyCalendar({
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-900/60 border border-blue-700" />
             Selected
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-900/60 border border-red-700" />
+            Booked
           </span>
         </div>
 
@@ -133,10 +180,15 @@ export default function PropertyCalendar({
                   moveInDate && moveOutDate && key > moveInDate && key < moveOutDate
                 );
                 const isToday = key === todayKey;
-                const isDisabled = disabled || isPast;
+                const isBooked = isBookedKey(key);
+                const isDisabled = disabled || isPast || isBooked;
 
                 let stateClass = 'text-gray-200 hover:bg-gray-700';
-                if (isSelected) {
+                if (isBooked) {
+                  stateClass = isSelected
+                    ? 'bg-blue-600/70 text-white font-bold line-through decoration-2 decoration-red-300'
+                    : 'bg-red-950/30 text-red-300/70 line-through decoration-red-400/60 cursor-not-allowed';
+                } else if (isSelected) {
                   stateClass = 'bg-blue-600 text-white font-bold';
                 } else if (isInRange) {
                   stateClass = 'bg-blue-900/50 text-blue-100';
@@ -152,8 +204,9 @@ export default function PropertyCalendar({
                     type="button"
                     onClick={() => handleDayClick(date)}
                     disabled={isDisabled}
-                    aria-label={date.toDateString()}
+                    aria-label={isBooked ? `${date.toDateString()} (booked)` : date.toDateString()}
                     aria-pressed={isSelected}
+                    title={isBooked ? 'Already booked' : undefined}
                     className={`h-9 rounded-lg text-sm transition-colors ${stateClass}`}
                   >
                     {date.getDate()}

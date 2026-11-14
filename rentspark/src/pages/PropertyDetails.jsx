@@ -155,6 +155,7 @@ export default function PropertyDetails() {
         moveOutDate={moveOutDate}
         onDatesChange={handleDatesChange}
         disabled={!property.available}
+        bookedRanges={property.booked_ranges}
       />
     </div>
   );

@@ -10,6 +10,30 @@ const {
   validateImagesForCreate
 } = require('../lib/propertyImages');
 
+// Pending and Confirmed bookings both hold their dates (see routes/bookings.js),
+// so the calendar must strike them out as well.
+const BLOCKING_STATUSES = ['Pending', 'Confirmed'];
+
+/**
+ * Returns the date ranges already taken for a property as plain YYYY-MM-DD
+ * strings. DATE_FORMAT keeps the values timezone-independent, and a NULL
+ * move_out_date (open-ended rental) stays NULL so the client can treat every
+ * date from move-in onwards as booked.
+ */
+async function getBookedRangesForProperty(propertyId) {
+  const [rows] = await pool.execute(
+    `SELECT DATE_FORMAT(move_in_date, '%Y-%m-%d') AS move_in_date,
+            DATE_FORMAT(move_out_date, '%Y-%m-%d') AS move_out_date
+     FROM bookings
+     WHERE property_id = ?
+       AND status IN (?, ?)
+     ORDER BY move_in_date ASC`,
+    [propertyId, ...BLOCKING_STATUSES]
+  );
+
+  return rows;
+}
+
 // GET /api/properties
 router.get('/', async (req, res) => {
   try {
@@ -104,6 +128,7 @@ router.get('/:id', async (req, res) => {
     const images = await getImagesForProperty(property.id);
     property.images = images;
     property.image = images.length ? images[0].thumbnail_url : null;
+    property.booked_ranges = await getBookedRangesForProperty(property.id);
 
     res.json({ success: true, data: property });
   } catch (error) {

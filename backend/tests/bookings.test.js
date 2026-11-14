@@ -70,6 +70,19 @@ async function postBooking(payload) {
   return { status: response.status, body };
 }
 
+async function getProperty(id) {
+  const response = await fetch(`${BASE_URL}/api/properties/${id}`);
+
+  let body = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+
+  return { status: response.status, body };
+}
+
 async function createProperty(type, overrides = {}) {
   const values = {
     title: `${RUN_MARKER} ${type}`,
@@ -349,4 +362,39 @@ test('Confirmed bookings still block overlapping ranges', async () => {
     move_out_date: '2031-07-10',
   }));
   assert.equal(adjacent.status, 201, JSON.stringify(adjacent.body));
+});
+
+test('property detail lists booked ranges for the calendar', async () => {
+  const propertyId = await createProperty('House');
+
+  const booking = trackBooking(await postBooking({
+    property_id: propertyId,
+    move_in_date: '2031-08-01',
+    move_out_date: '2031-08-15',
+  }));
+  assert.equal(booking.status, 201, JSON.stringify(booking.body));
+
+  const { status, body } = await getProperty(propertyId);
+
+  assert.equal(status, 200, JSON.stringify(body));
+  assert.deepEqual(body.data.booked_ranges, [
+    { move_in_date: '2031-08-01', move_out_date: '2031-08-15' },
+  ]);
+});
+
+test('property detail exposes an open-ended booked range as null move_out_date', async () => {
+  const propertyId = await createProperty('Room');
+
+  const booking = trackBooking(await postBooking({
+    property_id: propertyId,
+    move_in_date: '2031-09-01',
+  }));
+  assert.equal(booking.status, 201, JSON.stringify(booking.body));
+
+  const { status, body } = await getProperty(propertyId);
+
+  assert.equal(status, 200, JSON.stringify(body));
+  assert.deepEqual(body.data.booked_ranges, [
+    { move_in_date: '2031-09-01', move_out_date: null },
+  ]);
 });
