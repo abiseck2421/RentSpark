@@ -131,23 +131,25 @@ export default function PropertyDetails() {
           </p>
         </div>
         <div className="flex items-end gap-5">
-          <div>
+          <div className="min-w-[5.5rem]">
             <p className="text-[11px] uppercase tracking-wide text-gray-500">Move-in</p>
-            <p className="text-sm font-semibold text-white">{moveInDate || '—'}</p>
+            <p className="text-sm font-semibold text-white tabular-nums">{moveInDate || '—'}</p>
           </div>
-          <div>
+          <div className="min-w-[5.5rem]">
             <p className="text-[11px] uppercase tracking-wide text-gray-500">Move-out</p>
-            <p className="text-sm font-semibold text-white">{moveOutDate || '—'}</p>
+            <p className="text-sm font-semibold text-white tabular-nums">{moveOutDate || '—'}</p>
           </div>
-          {(moveInDate || moveOutDate) && (
-            <button
-              type="button"
-              onClick={handleClearDates}
-              className="text-xs font-semibold text-blue-400 hover:text-blue-300 underline"
-            >
-              Clear
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleClearDates}
+            className={`text-xs font-semibold text-blue-400 hover:text-blue-300 underline ${
+              moveInDate || moveOutDate ? 'visible' : 'invisible'
+            }`}
+            aria-hidden={!(moveInDate || moveOutDate)}
+            tabIndex={moveInDate || moveOutDate ? 0 : -1}
+          >
+            Clear
+          </button>
         </div>
       </div>
       <PropertyCalendar
