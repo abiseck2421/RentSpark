@@ -184,7 +184,9 @@ export default function PropertyCalendar({
                 const isDisabled = disabled || isPast || isBooked;
 
                 let stateClass = 'text-gray-200 hover:bg-gray-700';
-                if (isBooked) {
+                if (isPast) {
+                  stateClass = 'text-gray-600 cursor-not-allowed';
+                } else if (isBooked) {
                   stateClass = isSelected
                     ? 'bg-blue-600/70 text-white font-bold line-through decoration-2 decoration-red-300'
                     : 'bg-red-950/30 text-red-300/70 line-through decoration-red-400/60 cursor-not-allowed';
@@ -192,10 +194,10 @@ export default function PropertyCalendar({
                   stateClass = 'bg-blue-600 text-white font-bold';
                 } else if (isInRange) {
                   stateClass = 'bg-blue-900/50 text-blue-100';
-                } else if (isDisabled) {
-                  stateClass = 'text-gray-600 cursor-not-allowed';
                 } else if (isToday) {
                   stateClass = 'text-white ring-1 ring-inset ring-blue-400';
+                } else if (isDisabled) {
+                  stateClass = 'text-gray-600 cursor-not-allowed';
                 }
 
                 return (
