@@ -150,8 +150,8 @@ export default function PropertyCalendar({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {months.map((month) => (
-          <div key={toKey(month)}>
+        {months.map((month, index) => (
+          <div key={toKey(month)} className={index === 1 ? 'hidden md:block' : ''}>
             <p className="text-center text-sm font-semibold text-white mb-3">
               {month.toLocaleString('en-US', { month: 'long', year: 'numeric' })}
             </p>
