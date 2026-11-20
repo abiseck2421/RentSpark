@@ -66,17 +66,19 @@ export default function PropertyInfo({ property }) {
         </div>
       )}
 
-      <div>
-        <h3 className="text-lg font-bold text-white mb-4">Amenities</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-          {amenities.map((amenity, i) => (
-            <div key={i} className="flex items-center gap-3 p-3 rounded-lg border border-gray-700 bg-gray-800 hover:border-blue-600 hover:bg-blue-900/20 transition-colors">
-              <div className="text-blue-400 flex-shrink-0">{getAmenityIcon(amenity)}</div>
-              <span className="text-[11px] sm:text-sm font-medium text-gray-300 capitalize whitespace-nowrap">{amenity}</span>
-            </div>
-          ))}
+      {amenities.length > 0 && (
+        <div>
+          <h3 className="text-lg font-bold text-white mb-4">Amenities</h3>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {amenities.map((amenity, i) => (
+              <div key={i} className="flex items-center gap-3 p-3 rounded-lg border border-gray-700 bg-gray-800 hover:border-blue-600 hover:bg-blue-900/20 transition-colors">
+                <div className="text-blue-400 flex-shrink-0">{getAmenityIcon(amenity)}</div>
+                <span className="text-[11px] sm:text-sm font-medium text-gray-300 capitalize whitespace-nowrap">{amenity}</span>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
