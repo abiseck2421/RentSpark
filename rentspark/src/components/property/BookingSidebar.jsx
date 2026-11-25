@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
+import { CalendarDays } from 'lucide-react';
 import { bookProperty } from '../../api';
 import { useAuth } from '../../auth';
 import AuthModal from '../auth/AuthModal';
@@ -138,25 +139,49 @@ export default function BookingSidebar({
               <div className="grid grid-cols-2 rounded-lg border border-gray-700 overflow-hidden bg-gray-900">
                 <div className="p-2 relative">
                   <label className="text-[10px] text-gray-400 font-semibold tracking-wide block mb-0.5">MOVE-IN *</label>
-                  <input
-                    type="date"
-                    min={getTodayDateString()}
-                    value={moveInDate}
-                    onChange={(e) => handleMoveInChange(e.target.value)}
-                    className="w-full bg-transparent text-sm text-white [color-scheme:dark] focus:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:[filter:brightness(0)_saturate(100%)_invert(33%)_sepia(91%)_saturate(4427%)_hue-rotate(217deg)_brightness(94%)_contrast(97%)]"
-                  />
+                  <div className="relative">
+                    {!moveInDate && (
+                      <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center text-sm text-gray-400">
+                        dd-mm-yyyy
+                      </span>
+                    )}
+                    <input
+                      type="date"
+                      min={getTodayDateString()}
+                      value={moveInDate}
+                      onChange={(e) => handleMoveInChange(e.target.value)}
+                      className={`w-full bg-transparent pr-7 text-sm [color-scheme:dark] focus:outline-none [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 ${moveInDate ? 'text-white' : 'text-transparent'}`}
+                    />
+                    <CalendarDays
+                      size={16}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-blue-600"
+                    />
+                  </div>
                 </div>
                 <div className="p-2 border-l border-gray-700 relative">
                   <label className="text-[10px] text-gray-400 font-semibold tracking-wide block mb-0.5">
                     MOVE-OUT (Optional)
                   </label>
-                  <input
-                    type="date"
-                    min={moveInDate || getTodayDateString()}
-                    value={moveOutDate}
-                    onChange={(e) => handleMoveOutChange(e.target.value)}
-                    className="w-full bg-transparent text-sm text-white [color-scheme:dark] focus:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:[filter:brightness(0)_saturate(100%)_invert(33%)_sepia(91%)_saturate(4427%)_hue-rotate(217deg)_brightness(94%)_contrast(97%)]"
-                  />
+                  <div className="relative">
+                    {!moveOutDate && (
+                      <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center text-sm text-gray-400">
+                        dd-mm-yyyy
+                      </span>
+                    )}
+                    <input
+                      type="date"
+                      min={moveInDate || getTodayDateString()}
+                      value={moveOutDate}
+                      onChange={(e) => handleMoveOutChange(e.target.value)}
+                      className={`w-full bg-transparent pr-7 text-sm [color-scheme:dark] focus:outline-none [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 ${moveOutDate ? 'text-white' : 'text-transparent'}`}
+                    />
+                    <CalendarDays
+                      size={16}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-blue-600"
+                    />
+                  </div>
                 </div>
               </div>
               <p className="text-xs text-gray-500">Leave blank if you don't know when you'll move out.</p>
