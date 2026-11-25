@@ -143,7 +143,7 @@ export default function BookingSidebar({
                     min={getTodayDateString()}
                     value={moveInDate}
                     onChange={(e) => handleMoveInChange(e.target.value)}
-                    className="w-full bg-transparent text-sm text-white focus:outline-none"
+                    className="w-full bg-transparent text-sm text-white [color-scheme:dark] focus:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:[filter:brightness(0)_saturate(100%)_invert(33%)_sepia(91%)_saturate(4427%)_hue-rotate(217deg)_brightness(94%)_contrast(97%)]"
                   />
                 </div>
                 <div className="p-2 border-l border-gray-700 relative">
@@ -155,7 +155,7 @@ export default function BookingSidebar({
                     min={moveInDate || getTodayDateString()}
                     value={moveOutDate}
                     onChange={(e) => handleMoveOutChange(e.target.value)}
-                    className="w-full bg-transparent text-sm text-white focus:outline-none"
+                    className="w-full bg-transparent text-sm text-white [color-scheme:dark] focus:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:[filter:brightness(0)_saturate(100%)_invert(33%)_sepia(91%)_saturate(4427%)_hue-rotate(217deg)_brightness(94%)_contrast(97%)]"
                   />
                 </div>
               </div>
