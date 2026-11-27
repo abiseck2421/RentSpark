@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { CalendarDays } from 'lucide-react';
 import { bookProperty } from '../../api';
@@ -18,6 +18,45 @@ export default function BookingSidebar({
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const price = Number(property.price) || 0;
+  const moveInPickerRef = useRef(null);
+  const moveOutPickerRef = useRef(null);
+
+  const formatDisplayDate = (isoDate) => {
+    if (!isoDate) return '';
+    const [year, month, day] = isoDate.split('-');
+    if (!year || !month || !day) return '';
+    return `${day}/${month}/${year}`;
+  };
+
+  const parseManualDate = (value) => {
+    const trimmed = value.trim();
+    if (!trimmed) return '';
+    const match = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (!match) return null;
+    const [, day, month, year] = match;
+    const isoDate = `${year}-${month}-${day}`;
+    const date = new Date(`${isoDate}T00:00:00`);
+    if (
+      Number.isNaN(date.getTime()) ||
+      date.getFullYear() !== Number(year) ||
+      date.getMonth() + 1 !== Number(month) ||
+      date.getDate() !== Number(day)
+    ) {
+      return null;
+    }
+    return isoDate;
+  };
+
+  const [moveInText, setMoveInText] = useState(formatDisplayDate(moveInDate));
+  const [moveOutText, setMoveOutText] = useState(formatDisplayDate(moveOutDate));
+
+  useEffect(() => {
+    setMoveInText(formatDisplayDate(moveInDate));
+  }, [moveInDate]);
+
+  useEffect(() => {
+    setMoveOutText(formatDisplayDate(moveOutDate));
+  }, [moveOutDate]);
 
   const handleMoveInChange = (value) => {
     // A move-out date that no longer follows the new move-in is cleared.
@@ -140,23 +179,53 @@ export default function BookingSidebar({
                 <div className="p-2 relative">
                   <label className="text-[10px] text-gray-400 font-semibold tracking-wide block mb-0.5">MOVE-IN *</label>
                   <div className="relative">
-                    {!moveInDate && (
-                      <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center text-sm text-gray-400">
-                        dd-mm-yyyy
-                      </span>
-                    )}
                     <input
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="dd/mm/yyyy"
+                      value={moveInText}
+                      onChange={(e) => {
+                        const nextText = e.target.value;
+                        setMoveInText(nextText);
+                        if (!nextText.trim()) {
+                          handleMoveInChange('');
+                          return;
+                        }
+                        const parsed = parseManualDate(nextText);
+                        if (parsed) handleMoveInChange(parsed);
+                      }}
+                      onBlur={() => {
+                        if (!moveInText.trim()) {
+                          handleMoveInChange('');
+                          return;
+                        }
+                        const parsed = parseManualDate(moveInText);
+                        if (parsed) {
+                          handleMoveInChange(parsed);
+                        } else {
+                          setMoveInText(formatDisplayDate(moveInDate));
+                        }
+                      }}
+                      className="w-full bg-transparent pr-7 text-sm text-white placeholder:text-gray-500 focus:outline-none"
+                    />
+                    <input
+                      ref={moveInPickerRef}
                       type="date"
                       min={getTodayDateString()}
                       value={moveInDate}
                       onChange={(e) => handleMoveInChange(e.target.value)}
-                      className={`w-full bg-transparent pr-7 text-sm [color-scheme:dark] focus:outline-none [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 ${moveInDate ? 'text-white' : 'text-transparent'}`}
-                    />
-                    <CalendarDays
-                      size={16}
+                      className="sr-only"
+                      tabIndex={-1}
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-blue-600"
                     />
+                    <button
+                      type="button"
+                      onClick={() => moveInPickerRef.current?.showPicker?.() || moveInPickerRef.current?.click()}
+                      className="absolute right-0 top-1/2 -translate-y-1/2 cursor-pointer text-blue-600 hover:text-blue-500"
+                      aria-label="Open move-in calendar"
+                    >
+                      <CalendarDays size={16} aria-hidden="true" />
+                    </button>
                   </div>
                 </div>
                 <div className="p-2 border-l border-gray-700 relative">
@@ -164,23 +233,53 @@ export default function BookingSidebar({
                     MOVE-OUT (Optional)
                   </label>
                   <div className="relative">
-                    {!moveOutDate && (
-                      <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center text-sm text-gray-400">
-                        dd-mm-yyyy
-                      </span>
-                    )}
                     <input
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="dd/mm/yyyy"
+                      value={moveOutText}
+                      onChange={(e) => {
+                        const nextText = e.target.value;
+                        setMoveOutText(nextText);
+                        if (!nextText.trim()) {
+                          handleMoveOutChange('');
+                          return;
+                        }
+                        const parsed = parseManualDate(nextText);
+                        if (parsed) handleMoveOutChange(parsed);
+                      }}
+                      onBlur={() => {
+                        if (!moveOutText.trim()) {
+                          handleMoveOutChange('');
+                          return;
+                        }
+                        const parsed = parseManualDate(moveOutText);
+                        if (parsed) {
+                          handleMoveOutChange(parsed);
+                        } else {
+                          setMoveOutText(formatDisplayDate(moveOutDate));
+                        }
+                      }}
+                      className="w-full bg-transparent pr-7 text-sm text-white placeholder:text-gray-500 focus:outline-none"
+                    />
+                    <input
+                      ref={moveOutPickerRef}
                       type="date"
                       min={moveInDate || getTodayDateString()}
                       value={moveOutDate}
                       onChange={(e) => handleMoveOutChange(e.target.value)}
-                      className={`w-full bg-transparent pr-7 text-sm [color-scheme:dark] focus:outline-none [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 ${moveOutDate ? 'text-white' : 'text-transparent'}`}
-                    />
-                    <CalendarDays
-                      size={16}
+                      className="sr-only"
+                      tabIndex={-1}
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-blue-600"
                     />
+                    <button
+                      type="button"
+                      onClick={() => moveOutPickerRef.current?.showPicker?.() || moveOutPickerRef.current?.click()}
+                      className="absolute right-0 top-1/2 -translate-y-1/2 cursor-pointer text-blue-600 hover:text-blue-500"
+                      aria-label="Open move-out calendar"
+                    >
+                      <CalendarDays size={16} aria-hidden="true" />
+                    </button>
                   </div>
                 </div>
               </div>
