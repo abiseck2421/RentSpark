@@ -356,9 +356,10 @@ test('Confirmed bookings still block overlapping ranges', async () => {
   });
   assert.equal(overlap.status, 409, JSON.stringify(overlap.body));
 
+  // A full free day must sit between the two bookings.
   const adjacent = trackBooking(await postBooking({
     property_id: propertyId,
-    move_in_date: '2031-07-01',
+    move_in_date: '2031-07-02',
     move_out_date: '2031-07-10',
   }));
   assert.equal(adjacent.status, 201, JSON.stringify(adjacent.body));

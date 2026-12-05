@@ -177,17 +177,20 @@ router.post('/:id?', async (req, res) => {
     // move_out_date is optional for every property type, including Room. A NULL
     // value means the rental is open-ended and is stored as NULL.
 
-    // Two ranges [start, end) overlap when one starts before the other ends.
+    // At least one full calendar day must pass between bookings. Both sides of
+    // the comparison are inclusive, so a new range may neither start on an
+    // existing move-out date nor end on an existing move-in date. Without the
+    // inclusive check on `move_in_date` below, a range such as 14-16 would be
+    // accepted even though 16 is the start of an existing booking.
+    //
     // NULL move_out_date means the rental is ongoing, so it is treated as open
-    // ended (9999-12-31) on either side. At least one full calendar day must
-    // pass between bookings, so the next move-in date must be after the previous
-    // move-out date.
+    // ended (9999-12-31) on either side.
     const [conflicts] = await connection.execute(
       `SELECT id
        FROM bookings
        WHERE property_id = ?
          AND status IN (?, ?)
-         AND move_in_date < COALESCE(?, '${OPEN_ENDED_DATE}')
+         AND move_in_date <= COALESCE(?, '${OPEN_ENDED_DATE}')
          AND COALESCE(move_out_date, '${OPEN_ENDED_DATE}') >= ?
        LIMIT 1`,
       [propertyId, ...BLOCKING_STATUSES, moveOutDate, moveInDate]
