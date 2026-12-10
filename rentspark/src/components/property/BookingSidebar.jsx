@@ -163,10 +163,10 @@ export default function BookingSidebar({
   };
 
   return (
-    <div className="bg-gray-800 rounded-2xl border border-gray-700 shadow-lg p-5 h-full min-h-[260px] xl:min-h-0 flex flex-col -translate-y-[1px]">
-      <div className="grid flex-1 min-h-0 grid-rows-1">
+    <div className="bg-gray-800 rounded-2xl border border-gray-700 shadow-lg p-5 min-h-[260px] flex flex-col -translate-y-[1px]">
+      <div className="grid flex-1">
         <div className={`col-start-1 row-start-1 transition-all duration-700 ease-in-out ${property.available ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'}`}>
-          <div className="flex flex-col h-full">
+          <div className="flex flex-col">
             <div className="flex items-baseline justify-between mb-4">
               <div>
                 <span className="text-2xl font-black text-white">₹{price.toLocaleString('en-IN')}</span>
@@ -285,11 +285,11 @@ export default function BookingSidebar({
               </div>
               <p className="text-xs text-gray-500">Leave blank if you don't know when you'll move out.</p>
             </div>
-            <div className="flex-1 flex flex-col justify-center">
+            <div className="mt-auto flex flex-col gap-2">
               {bookingError && (
                 <p
                   role="alert"
-                  className="mb-2 rounded-lg border border-red-700 bg-red-900/30 px-3 py-2 text-xs font-medium text-red-200"
+                  className="rounded-lg text-xs font-medium text-red-200"
                 >
                   {bookingError}
                 </p>
@@ -297,7 +297,7 @@ export default function BookingSidebar({
               <button
                 onClick={handleBook}
                 disabled={booking}
-                className={`w-full py-2.5 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 ${
+                className={`mt-2 w-full py-2.5 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 ${
                   booking
                     ? 'bg-blue-400 text-white cursor-not-allowed'
                     : 'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 cursor-pointer shadow-md hover:shadow-lg'
@@ -312,14 +312,14 @@ export default function BookingSidebar({
                   'Book Now'
                 )}
               </button>
+              <p className="shrink-0 text-xs text-gray-500 text-center">
+                You won't be charged yet
+              </p>
             </div>
-            <p className="shrink-0 text-xs text-gray-500 text-center">
-              You won't be charged yet
-            </p>
           </div>
         </div>
         <div className={`col-start-1 row-start-1 transition-all duration-700 ease-in-out ${!property.available ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'}`}>
-          <div className="flex flex-col h-full">
+          <div className="flex flex-col">
             <div className="flex items-baseline justify-between">
               <div>
                 <span className="text-2xl font-black text-white">₹{price.toLocaleString('en-IN')}</span>

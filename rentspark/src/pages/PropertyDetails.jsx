@@ -264,11 +264,11 @@ export default function PropertyDetails() {
               {calendarSection}
             </div>
             <div
-              className="sticky self-start h-[450px]"
+              className="sticky self-start"
               style={{ top: 'max(6rem, calc(50vh - 185px))' }}
             >
-              <div className="flex h-full flex-col gap-4">
-                <div className="flex-[3] min-h-0">
+              <div className="flex flex-col gap-4">
+                <div>
                   <BookingSidebar
                     property={property}
                     onBookingComplete={handleBookingComplete}
@@ -277,7 +277,7 @@ export default function PropertyDetails() {
                     onDatesChange={handleDatesChange}
                   />
                 </div>
-                <div className="flex-[2] min-h-0">
+                <div>
                   <HostProfileCard property={property} />
                 </div>
               </div>
