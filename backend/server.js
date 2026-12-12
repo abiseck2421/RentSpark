@@ -6,6 +6,7 @@ const propertiesRoutes = require('./routes/properties');
 const bookingsRoutes = require('./routes/bookings');
 const amenitiesRoutes = require('./routes/amenities');
 const uploadsRoutes = require('./routes/uploads');
+const usersRoutes = require('./routes/users');
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.use('/api/properties', propertiesRoutes);
 app.use('/api/bookings', bookingsRoutes);
 app.use('/api/amenities', amenitiesRoutes);
 app.use('/api/uploads', uploadsRoutes);
+app.use('/api/users', usersRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {
