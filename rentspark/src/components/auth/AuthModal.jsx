@@ -8,6 +8,7 @@ import IdentifierStep from "./IdentifierStep";
 import useBodyScrollLock from "./useBodyScrollLock";
 import useOverlayScrollbar from "./useOverlayScrollbar";
 import { normalizeIdentifier, parseIdentifier, readKnownUsers, rememberUser } from "./authStorage";
+import { createUser } from "../../api";
 import "./auth-modal.css";
 
 // Stands in for the real API call while the backend is not wired up. It
@@ -41,6 +42,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const [isAllSelected, setIsAllSelected] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
   const [profileForm, setProfileForm] = useState({
     firstName: "",
     lastName: "",
@@ -54,6 +56,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const isMountedRef = useRef(false);
   const sendAbortRef = useRef(null);
   const verifyAbortRef = useRef(null);
+  const profileAbortRef = useRef(null);
   const navTimeoutRef = useRef(null);
 
   // Cancels any in-flight send/verify request and the pending post-login
@@ -61,8 +64,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const cancelPendingRequests = () => {
     sendAbortRef.current?.abort();
     verifyAbortRef.current?.abort();
+    profileAbortRef.current?.abort();
     sendAbortRef.current = null;
     verifyAbortRef.current = null;
+    profileAbortRef.current = null;
     if (navTimeoutRef.current) {
       clearTimeout(navTimeoutRef.current);
       navTimeoutRef.current = null;
@@ -100,6 +105,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
       setIsAllSelected(false);
       setIsVerifying(false);
       setIsSending(false);
+      setIsRegistering(false);
       setProfileForm({ firstName: "", lastName: "", dob: "", password: "" });
       setShowPassword(false);
       setAgreedToTerms(false);
@@ -245,11 +251,14 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     }
   };
 
-  // Validates the profile step, combines the names and hands the profile to the
-  // existing AuthContext via `onLoginSuccess`, preserving the email/phone
-  // captured earlier. The password is intentionally never persisted.
-  const handleProfileSubmit = (e) => {
+  // Validates the profile step, persists the new user through the backend and
+  // hands the returned profile to the existing AuthContext via `onLoginSuccess`,
+  // preserving the email/phone captured earlier. The password is intentionally
+  // neither sent nor persisted while authentication remains a dummy flow.
+  const handleProfileSubmit = async (e) => {
     e.preventDefault();
+    if (isRegistering) return;
+
     const firstName = profileForm.firstName.trim();
     const lastName = profileForm.lastName.trim();
 
@@ -266,19 +275,48 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     if (Object.keys(nextErrors).length > 0) return;
 
     const { isEmail, email, phone } = parseIdentifier(identifier);
-    const profile = {
-      name: `${firstName} ${lastName}`.trim(),
-      email,
-      phone: isEmail ? "" : phone,
-    };
 
-    rememberUser(normalizeIdentifier(identifier), profile);
+    setIsRegistering(true);
+    profileAbortRef.current?.abort();
+    const controller = new AbortController();
+    profileAbortRef.current = controller;
 
-    handleClose();
+    try {
+      const created = await createUser(
+        {
+          first_name: firstName,
+          last_name: lastName,
+          dob: profileForm.dob,
+          email: isEmail ? email : null,
+          phone: isEmail ? null : phone,
+        },
+        { signal: controller.signal }
+      );
 
-    navTimeoutRef.current = setTimeout(() => {
-      onLoginSuccess(profile);
-    }, 250);
+      if (!isMountedRef.current) return;
+
+      const profile = {
+        id: created.id,
+        name: `${created.first_name} ${created.last_name}`.trim(),
+        email: created.email || "",
+        phone: created.phone || "",
+      };
+
+      rememberUser(normalizeIdentifier(identifier), profile);
+
+      handleClose();
+
+      navTimeoutRef.current = setTimeout(() => {
+        onLoginSuccess(profile);
+      }, 250);
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      if (!isMountedRef.current) return;
+      toast.error(error.message || "Could not create your account. Please try again.");
+    } finally {
+      if (isMountedRef.current) setIsRegistering(false);
+      if (profileAbortRef.current === controller) profileAbortRef.current = null;
+    }
   };
 
   return createPortal(
@@ -356,6 +394,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
               showPassword={showPassword}
               onToggleShowPassword={() => setShowPassword((prev) => !prev)}
               onSubmit={handleProfileSubmit}
+              isSubmitting={isRegistering}
             />
           )}
         </div>

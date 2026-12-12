@@ -18,6 +18,7 @@ export default function ProfileSetupStep({
   showPassword,
   onToggleShowPassword,
   onSubmit,
+  isSubmitting = false,
 }) {
   return (
     <div className="animate-step-in">
@@ -157,9 +158,14 @@ export default function ProfileSetupStep({
 
         <button
           type="submit"
-          className="flex w-full justify-center rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-blue-700 cursor-pointer"
+          disabled={isSubmitting}
+          className={`flex w-full justify-center rounded-xl px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 ${
+            isSubmitting
+              ? "bg-blue-400 cursor-not-allowed"
+              : "bg-blue-600 hover:bg-blue-700 cursor-pointer"
+          }`}
         >
-          Agree and Continue
+          {isSubmitting ? "Creating account..." : "Agree and Continue"}
         </button>
       </form>
     </div>

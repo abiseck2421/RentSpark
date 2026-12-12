@@ -14,12 +14,13 @@ function clean(value) {
  */
 function normalizeUser(input) {
   const source = typeof input === 'string' ? { name: input } : input || {};
+  const id = Number.isInteger(source.id) ? source.id : null;
   const name = clean(source.name);
   const email = clean(source.email);
   const phone = clean(source.phone);
 
   if (!name && !email && !phone) return null;
-  return { name, email, phone };
+  return { id, name, email, phone };
 }
 
 function readStoredUser() {

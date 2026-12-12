@@ -74,6 +74,21 @@ export const createProperty = async (propertyData) => {
 };
 
 /**
+ * Creates a user in the backend from the signup flow. The password collected by
+ * the UI is intentionally not sent: dummy authentication does not store
+ * passwords yet, and the server leaves password_hash NULL.
+ */
+export const createUser = async (userData, { signal } = {}) => {
+  const response = await fetch(`${BASE_URL}/users`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(userData),
+    signal,
+  });
+  return handleResponse(response);
+};
+
+/**
  * Asks the server for a signed, single-use upload slot. The public_id is minted
  * server-side, which is what lets the server clean up safely afterwards.
  */
