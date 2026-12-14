@@ -162,6 +162,7 @@ export const bookProperty = async (id, bookingData = {}) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         property_id: id,
+        user_id: bookingData.user_id,
         move_in_date: bookingData.move_in_date,
         move_out_date: bookingData.move_out_date ?? null,
       }),

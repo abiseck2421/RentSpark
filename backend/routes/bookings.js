@@ -104,6 +104,16 @@ router.post('/:id?', async (req, res) => {
   }
   const { propertyId } = idResult;
 
+  const rawUserId = body.user_id;
+  if (rawUserId === undefined || rawUserId === null || rawUserId === '') {
+    return res.status(400).json({ success: false, error: 'user_id is required' });
+  }
+
+  const userId = Number(rawUserId);
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return res.status(400).json({ success: false, error: 'user_id must be a positive integer' });
+  }
+
   const moveInDate = parseDateOnly(body.move_in_date);
   if (!moveInDate) {
     return res.status(400).json({
@@ -139,6 +149,16 @@ router.post('/:id?', async (req, res) => {
   try {
     connection = await pool.getConnection();
     await connection.beginTransaction();
+
+    const [userRows] = await connection.execute(
+      'SELECT id FROM users WHERE id = ? LIMIT 1',
+      [userId]
+    );
+
+    if (userRows.length === 0) {
+      await rollbackQuietly(connection);
+      return res.status(400).json({ success: false, error: 'Invalid user ID' });
+    }
 
     // Locking the property row serialises every booking attempt for this
     // property. Without it, two concurrent requests could both pass the overlap
@@ -209,8 +229,8 @@ router.post('/:id?', async (req, res) => {
     const [result] = await connection.execute(
       `INSERT INTO bookings
          (property_id, user_id, move_in_date, move_out_date, monthly_rent, advance_amount, status)
-       VALUES (?, NULL, ?, ?, ?, ?, 'Pending')`,
-      [propertyId, moveInDate, moveOutDate, property.price, property.advance_amount]
+       VALUES (?, ?, ?, ?, ?, ?, 'Pending')`,
+      [propertyId, userId, moveInDate, moveOutDate, property.price, property.advance_amount]
     );
 
     await connection.commit();
@@ -221,7 +241,7 @@ router.post('/:id?', async (req, res) => {
         id: result.insertId,
         property_id: propertyId,
         property_type: property.type,
-        user_id: null,
+        user_id: userId,
         move_in_date: moveInDate,
         move_out_date: moveOutDate,
         monthly_rent: property.price,

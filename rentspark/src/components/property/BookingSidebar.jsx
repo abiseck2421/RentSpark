@@ -76,10 +76,11 @@ export default function BookingSidebar({
     return `${year}-${month}-${day}`;
   };
 
-  const submitBooking = async () => {
+  const submitBooking = async (userId = user?.id) => {
     try {
       setBooking(true);
       const bookingData = {
+        user_id: userId,
         move_in_date: moveInDate,
         move_out_date: moveOutDate || null,
       };
@@ -132,14 +133,14 @@ export default function BookingSidebar({
       return;
     }
 
-    await submitBooking();
+    await submitBooking(user.id);
   };
 
   const handleLoginSuccess = async (profile) => {
     login(profile);
     setIsAuthModalOpen(false);
     // Continue the booking the user already requested by clicking Book Now.
-    await submitBooking();
+    await submitBooking(profile?.id);
   };
 
   const StatusBadge = ({ available }) => {

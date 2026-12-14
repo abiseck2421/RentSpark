@@ -37,8 +37,10 @@ const ALLOW_DB_WRITES = process.env.BOOKING_TEST_ALLOW_DB_WRITES === 'true';
 let server;
 let serverLog = '';
 let db;
+let testUserId;
 const createdPropertyIds = [];
 const createdBookingIds = [];
+const createdUserIds = [];
 
 function assertSafeDatabase() {
   const database = process.env.DB_NAME || '';
@@ -68,6 +70,19 @@ async function postBooking(payload) {
   }
 
   return { status: response.status, body };
+}
+
+async function createUser() {
+  const unique = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const email = `booking.test.${unique}@example.com`;
+  const phone = String(Math.floor(1000000000 + Math.random() * 9000000000));
+  const [result] = await db.execute(
+    `INSERT INTO users (first_name, last_name, dob, email, phone)
+     VALUES ('Booking', 'Tester', '1990-01-01', ?, ?)`,
+    [email, phone]
+  );
+  createdUserIds.push(result.insertId);
+  return result.insertId;
 }
 
 async function getProperty(id) {
@@ -169,6 +184,16 @@ async function cleanupTestData() {
       .catch((error) => cleanupErrors.push(`bookings by id: ${error.message}`));
   }
 
+  if (createdUserIds.length > 0) {
+    await db
+      .query('DELETE FROM bookings WHERE user_id IN (?)', [createdUserIds])
+      .catch((error) => cleanupErrors.push(`bookings by user: ${error.message}`));
+
+    await db
+      .query('DELETE FROM users WHERE id IN (?)', [createdUserIds])
+      .catch((error) => cleanupErrors.push(`users: ${error.message}`));
+  }
+
   if (cleanupErrors.length > 0) {
     console.error(`Booking test cleanup was incomplete:\n- ${cleanupErrors.join('\n- ')}`);
   }
@@ -231,6 +256,8 @@ before(async () => {
     ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
   });
 
+  testUserId = await createUser();
+
   let ready = false;
   for (let attempt = 0; attempt < 50; attempt += 1) {
     if (server.exitCode !== null) {
@@ -267,13 +294,14 @@ test('Room booking without move_out_date is accepted and stored as NULL', async 
   const propertyId = await createProperty('Room');
   const result = trackBooking(await postBooking({
     property_id: propertyId,
+    user_id: testUserId,
     move_in_date: '2031-01-10',
   }));
 
   assert.equal(result.status, 201, JSON.stringify(result.body));
   assert.equal(result.body.data.move_out_date, null);
   assert.equal(result.body.data.status, 'Pending');
-  assert.equal(result.body.data.user_id, null);
+  assert.equal(result.body.data.user_id, testUserId);
   assert.equal(result.body.data.monthly_rent, '1000.00');
   assert.equal(result.body.data.advance_amount, '500.00');
 
@@ -285,6 +313,7 @@ test('Room booking with move_out_date is still accepted', async () => {
   const propertyId = await createProperty('Room');
   const result = trackBooking(await postBooking({
     property_id: propertyId,
+    user_id: testUserId,
     move_in_date: '2031-01-10',
     move_out_date: '2031-02-10',
   }));
@@ -295,7 +324,7 @@ test('Room booking with move_out_date is still accepted', async () => {
 
 test('move_in_date remains required', async () => {
   const propertyId = await createProperty('Room');
-  const result = await postBooking({ property_id: propertyId });
+  const result = await postBooking({ property_id: propertyId, user_id: testUserId });
 
   assert.equal(result.status, 400);
   assert.match(result.body.error, /move_in_date is required/);
@@ -305,6 +334,7 @@ test('move_out_date must be after move_in_date when provided', async () => {
   const propertyId = await createProperty('Room');
   const result = await postBooking({
     property_id: propertyId,
+    user_id: testUserId,
     move_in_date: '2031-02-10',
     move_out_date: '2031-02-10',
   });
@@ -318,12 +348,14 @@ test('an open-ended Room booking blocks overlapping Pending bookings', async () 
 
   const first = trackBooking(await postBooking({
     property_id: propertyId,
+    user_id: testUserId,
     move_in_date: '2031-03-01',
   }));
   assert.equal(first.status, 201, JSON.stringify(first.body));
 
   const overlap = await postBooking({
     property_id: propertyId,
+    user_id: testUserId,
     move_in_date: '2031-04-01',
     move_out_date: '2031-05-01',
   });
@@ -332,6 +364,7 @@ test('an open-ended Room booking blocks overlapping Pending bookings', async () 
 
   const before = trackBooking(await postBooking({
     property_id: propertyId,
+    user_id: testUserId,
     move_in_date: '2031-01-01',
     move_out_date: '2031-02-01',
   }));
@@ -344,13 +377,14 @@ test('Confirmed bookings still block overlapping ranges', async () => {
   const [confirmed] = await db.execute(
     `INSERT INTO bookings
        (property_id, user_id, move_in_date, move_out_date, monthly_rent, advance_amount, status)
-     VALUES (?, NULL, '2031-06-01', '2031-07-01', 1000.00, 500.00, 'Confirmed')`,
-    [propertyId]
+     VALUES (?, ?, '2031-06-01', '2031-07-01', 1000.00, 500.00, 'Confirmed')`,
+    [propertyId, testUserId]
   );
   createdBookingIds.push(confirmed.insertId);
 
   const overlap = await postBooking({
     property_id: propertyId,
+    user_id: testUserId,
     move_in_date: '2031-06-15',
     move_out_date: '2031-06-20',
   });
@@ -359,6 +393,7 @@ test('Confirmed bookings still block overlapping ranges', async () => {
   // A full free day must sit between the two bookings.
   const adjacent = trackBooking(await postBooking({
     property_id: propertyId,
+    user_id: testUserId,
     move_in_date: '2031-07-02',
     move_out_date: '2031-07-10',
   }));
@@ -370,6 +405,7 @@ test('property detail lists booked ranges for the calendar', async () => {
 
   const booking = trackBooking(await postBooking({
     property_id: propertyId,
+    user_id: testUserId,
     move_in_date: '2031-08-01',
     move_out_date: '2031-08-15',
   }));
@@ -388,6 +424,7 @@ test('property detail exposes an open-ended booked range as null move_out_date',
 
   const booking = trackBooking(await postBooking({
     property_id: propertyId,
+    user_id: testUserId,
     move_in_date: '2031-09-01',
   }));
   assert.equal(booking.status, 201, JSON.stringify(booking.body));
@@ -398,4 +435,106 @@ test('property detail exposes an open-ended booked range as null move_out_date',
   assert.deepEqual(body.data.booked_ranges, [
     { move_in_date: '2031-09-01', move_out_date: null },
   ]);
+});
+
+test('valid user can create a booking', async () => {
+  const propertyId = await createProperty('Apartment');
+  const result = trackBooking(await postBooking({
+    property_id: propertyId,
+    user_id: testUserId,
+    move_in_date: '2032-01-10',
+    move_out_date: '2032-02-10',
+  }));
+
+  assert.equal(result.status, 201, JSON.stringify(result.body));
+  assert.equal(result.body.success, true);
+  assert.equal(result.body.data.property_id, propertyId);
+  assert.equal(result.body.data.status, 'Pending');
+});
+
+test('booking is associated with the correct user', async () => {
+  const propertyId = await createProperty('Apartment');
+  const bookingUserId = await createUser();
+
+  const result = trackBooking(await postBooking({
+    property_id: propertyId,
+    user_id: bookingUserId,
+    move_in_date: '2032-03-01',
+    move_out_date: '2032-04-01',
+  }));
+
+  assert.equal(result.status, 201, JSON.stringify(result.body));
+  assert.equal(result.body.data.user_id, bookingUserId);
+
+  const [[row]] = await db.query('SELECT user_id FROM bookings WHERE id = ?', [result.body.data.id]);
+  assert.equal(Number(row.user_id), bookingUserId);
+});
+
+test('missing user ID is rejected', async () => {
+  const propertyId = await createProperty('Apartment');
+  const result = await postBooking({
+    property_id: propertyId,
+    move_in_date: '2032-05-01',
+    move_out_date: '2032-06-01',
+  });
+
+  assert.equal(result.status, 400, JSON.stringify(result.body));
+  assert.match(result.body.error, /user_id is required/);
+});
+
+test('invalid user ID is rejected', async () => {
+  const propertyId = await createProperty('Apartment');
+  const result = await postBooking({
+    property_id: propertyId,
+    user_id: 999999999,
+    move_in_date: '2032-05-01',
+    move_out_date: '2032-06-01',
+  });
+
+  assert.equal(result.status, 400, JSON.stringify(result.body));
+  assert.match(result.body.error, /invalid user id/i);
+});
+
+test('existing date validation still works', async () => {
+  const propertyId = await createProperty('Apartment');
+  const past = await postBooking({
+    property_id: propertyId,
+    user_id: testUserId,
+    move_in_date: '2000-01-01',
+  });
+
+  assert.equal(past.status, 400, JSON.stringify(past.body));
+  assert.match(past.body.error, /move-in date cannot be in the past/i);
+
+  const badRange = await postBooking({
+    property_id: propertyId,
+    user_id: testUserId,
+    move_in_date: '2032-07-10',
+    move_out_date: '2032-07-10',
+  });
+
+  assert.equal(badRange.status, 400, JSON.stringify(badRange.body));
+  assert.match(badRange.body.error, /move_out_date must be after move_in_date/);
+});
+
+test('overlapping booking protection still works', async () => {
+  const propertyId = await createProperty('Apartment');
+
+  const first = trackBooking(await postBooking({
+    property_id: propertyId,
+    user_id: testUserId,
+    move_in_date: '2032-08-01',
+    move_out_date: '2032-08-10',
+  }));
+  assert.equal(first.status, 201, JSON.stringify(first.body));
+
+  const overlap = await postBooking({
+    property_id: propertyId,
+    user_id: testUserId,
+    move_in_date: '2032-08-05',
+    move_out_date: '2032-08-12',
+  });
+
+  assert.equal(overlap.status, 409, JSON.stringify(overlap.body));
+  assert.match(overlap.body.error, /already booked/);
 });
