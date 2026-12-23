@@ -98,6 +98,22 @@ async function getProperty(id) {
   return { status: response.status, body };
 }
 
+async function getMyBookings(userId) {
+  const url = userId === undefined
+    ? `${BASE_URL}/api/bookings/my-bookings`
+    : `${BASE_URL}/api/bookings/my-bookings?user_id=${encodeURIComponent(userId)}`;
+  const response = await fetch(url);
+
+  let body = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+
+  return { status: response.status, body };
+}
+
 async function createProperty(type, overrides = {}) {
   const values = {
     title: `${RUN_MARKER} ${type}`,
@@ -537,4 +553,146 @@ test('overlapping booking protection still works', async () => {
 
   assert.equal(overlap.status, 409, JSON.stringify(overlap.body));
   assert.match(overlap.body.error, /already booked/);
+});
+
+test('my-bookings returns only bookings belonging to the requested user', async () => {
+  const propertyA = await createProperty('Apartment', { title: `${RUN_MARKER} MyBookings A` });
+  const propertyB = await createProperty('House', { title: `${RUN_MARKER} MyBookings B` });
+  const userA = await createUser();
+  const userB = await createUser();
+
+  const bookingA = trackBooking(await postBooking({
+    property_id: propertyA,
+    user_id: userA,
+    move_in_date: '2033-01-01',
+    move_out_date: '2033-02-01',
+  }));
+  assert.equal(bookingA.status, 201, JSON.stringify(bookingA.body));
+
+  const bookingB = trackBooking(await postBooking({
+    property_id: propertyB,
+    user_id: userB,
+    move_in_date: '2033-01-01',
+    move_out_date: '2033-02-01',
+  }));
+  assert.equal(bookingB.status, 201, JSON.stringify(bookingB.body));
+
+  const result = await getMyBookings(userA);
+
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.equal(result.body.success, true);
+  assert.ok(Array.isArray(result.body.data));
+
+  const ids = result.body.data.map((booking) => booking.id);
+  assert.ok(ids.includes(bookingA.body.data.id));
+  assert.ok(!ids.includes(bookingB.body.data.id));
+  assert.ok(result.body.data.every((booking) => booking.property && booking.property.id));
+
+  const ownBooking = result.body.data.find((booking) => booking.id === bookingA.body.data.id);
+  assert.equal(ownBooking.property.id, propertyA);
+  assert.equal(ownBooking.property.title, `${RUN_MARKER} MyBookings A`);
+  assert.equal(ownBooking.property.location, 'Test location');
+  assert.equal(ownBooking.property.type, 'Apartment');
+  assert.equal(ownBooking.property.monthly_rent, '1000.00');
+  assert.equal(ownBooking.monthly_rent, '1000.00');
+  assert.equal(ownBooking.advance_amount, '500.00');
+  assert.equal(ownBooking.status, 'Pending');
+  assert.equal(ownBooking.move_in_date, '2033-01-01');
+  assert.equal(ownBooking.move_out_date, '2033-02-01');
+  assert.equal(ownBooking.cancellation_reason, null);
+  assert.equal(ownBooking.cancelled_by, null);
+  assert.ok(ownBooking.created_at);
+  assert.ok(ownBooking.updated_at);
+  assert.equal(Object.prototype.hasOwnProperty.call(ownBooking.property, 'image'), true);
+});
+
+test('my-bookings excludes bookings from other users', async () => {
+  const propertyId = await createProperty('Room');
+  const userA = await createUser();
+  const userB = await createUser();
+
+  const bookingB = trackBooking(await postBooking({
+    property_id: propertyId,
+    user_id: userB,
+    move_in_date: '2033-03-01',
+    move_out_date: '2033-03-10',
+  }));
+  assert.equal(bookingB.status, 201, JSON.stringify(bookingB.body));
+
+  const result = await getMyBookings(userA);
+
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.equal(result.body.success, true);
+  assert.deepEqual(result.body.data, []);
+});
+
+test('my-bookings returns an empty array when the user has no bookings', async () => {
+  const userId = await createUser();
+
+  const result = await getMyBookings(userId);
+
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.deepEqual(result.body, { success: true, data: [] });
+});
+
+test('my-bookings rejects an invalid user ID', async () => {
+  const missing = await getMyBookings();
+  assert.equal(missing.status, 400, JSON.stringify(missing.body));
+  assert.equal(missing.body.success, false);
+  assert.match(missing.body.error, /user_id/i);
+
+  const invalid = await getMyBookings('abc');
+  assert.equal(invalid.status, 400, JSON.stringify(invalid.body));
+  assert.equal(invalid.body.success, false);
+
+  const negative = await getMyBookings('-1');
+  assert.equal(negative.status, 400, JSON.stringify(negative.body));
+  assert.equal(negative.body.success, false);
+});
+
+test('my-bookings rejects a nonexistent user', async () => {
+  const result = await getMyBookings(999999999);
+
+  assert.equal(result.status, 404, JSON.stringify(result.body));
+  assert.equal(result.body.success, false);
+  assert.match(result.body.error, /user not found/i);
+});
+
+test('my-bookings includes cancelled and completed bookings', async () => {
+  const propertyId = await createProperty('House');
+  const userId = await createUser();
+  const otherUserId = await createUser();
+
+  const [cancelled] = await db.execute(
+    `INSERT INTO bookings
+       (property_id, user_id, move_in_date, move_out_date, monthly_rent, advance_amount, status, cancellation_reason, cancelled_by)
+     VALUES (?, ?, '2033-04-01', '2033-04-10', 1000.00, 500.00, 'Cancelled', 'Changed plans', 'User')`,
+    [propertyId, userId]
+  );
+  createdBookingIds.push(cancelled.insertId);
+
+  const [completed] = await db.execute(
+    `INSERT INTO bookings
+       (property_id, user_id, move_in_date, move_out_date, monthly_rent, advance_amount, status)
+     VALUES (?, ?, '2033-05-01', '2033-05-10', 1000.00, 500.00, 'Completed')`,
+    [propertyId, userId]
+  );
+  createdBookingIds.push(completed.insertId);
+
+  const result = await getMyBookings(userId);
+
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.equal(result.body.success, true);
+
+  const byId = new Map(result.body.data.map((booking) => [booking.id, booking]));
+  assert.ok(byId.has(cancelled.insertId));
+  assert.ok(byId.has(completed.insertId));
+
+  const cancelledBooking = byId.get(cancelled.insertId);
+  assert.equal(cancelledBooking.status, 'Cancelled');
+  assert.equal(cancelledBooking.cancellation_reason, 'Changed plans');
+  assert.equal(cancelledBooking.cancelled_by, 'User');
+
+  const completedBooking = byId.get(completed.insertId);
+  assert.equal(completedBooking.status, 'Completed');
 });

@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
+const { getCoversForProperties } = require('../lib/propertyImages');
 
 // The properties table stores the type as a short string. Only these values are
 // produced by the listing flow (see VALID_TYPES in routes/properties.js).
@@ -89,6 +90,88 @@ async function rollbackQuietly(connection) {
     console.error('Booking rollback failed:', rollbackError.message);
   }
 }
+
+// GET /api/bookings/my-bookings?user_id=:userId
+router.get('/my-bookings', async (req, res) => {
+  const rawUserId = req.query.user_id;
+
+  if (rawUserId === undefined || rawUserId === null || rawUserId === '' || Array.isArray(rawUserId)) {
+    return res.status(400).json({ success: false, error: 'user_id must be a valid positive integer' });
+  }
+
+  const userId = Number(rawUserId);
+
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return res.status(400).json({ success: false, error: 'user_id must be a valid positive integer' });
+  }
+
+  try {
+    const [userRows] = await pool.execute(
+      'SELECT id FROM users WHERE id = ? LIMIT 1',
+      [userId]
+    );
+
+    if (userRows.length === 0) {
+      return res.status(404).json({ success: false, error: 'User not found' });
+    }
+
+    const [rows] = await pool.execute(
+      `SELECT
+         b.id,
+         b.property_id,
+         DATE_FORMAT(b.move_in_date, '%Y-%m-%d') AS move_in_date,
+         DATE_FORMAT(b.move_out_date, '%Y-%m-%d') AS move_out_date,
+         b.monthly_rent,
+         b.advance_amount,
+         b.status,
+         b.cancellation_reason,
+         b.cancelled_by,
+         b.created_at,
+         b.updated_at,
+         p.title AS property_title,
+         p.location AS property_location,
+         p.type AS property_type,
+         p.price AS property_monthly_rent
+       FROM bookings b
+       INNER JOIN properties p ON p.id = b.property_id
+       WHERE b.user_id = ?
+       ORDER BY b.created_at DESC, b.id DESC`,
+      [userId]
+    );
+
+    const propertyIds = [...new Set(rows.map((row) => row.property_id))];
+    const covers = await getCoversForProperties(propertyIds);
+
+    const data = rows.map((row) => ({
+      id: row.id,
+      move_in_date: row.move_in_date,
+      move_out_date: row.move_out_date,
+      monthly_rent: row.monthly_rent,
+      advance_amount: row.advance_amount,
+      status: row.status,
+      cancellation_reason: row.cancellation_reason,
+      cancelled_by: row.cancelled_by,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      property: {
+        id: row.property_id,
+        title: row.property_title,
+        location: row.property_location,
+        type: row.property_type,
+        monthly_rent: row.property_monthly_rent,
+        image: covers.get(row.property_id) ?? null
+      }
+    }));
+
+    return res.json({ success: true, data });
+  } catch (error) {
+    console.error('Error fetching user bookings:', error);
+    return res.status(500).json({
+      success: false,
+      error: 'Internal server error while fetching bookings.'
+    });
+  }
+});
 
 // POST /api/bookings and POST /api/bookings/:id
 //
