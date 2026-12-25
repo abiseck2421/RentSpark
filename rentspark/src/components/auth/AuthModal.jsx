@@ -7,13 +7,16 @@ import OtpStep from "./OtpStep";
 import IdentifierStep from "./IdentifierStep";
 import useBodyScrollLock from "./useBodyScrollLock";
 import useOverlayScrollbar from "./useOverlayScrollbar";
-import { normalizeIdentifier, parseIdentifier, readKnownUsers, rememberUser } from "./authStorage";
-import { createUser } from "../../api";
+import { parseIdentifier } from "./authStorage";
+import { createUser, lookupUser } from "../../api";
 import "./auth-modal.css";
 
-// Stands in for the real API call while the backend is not wired up. It
-// honours the request's AbortSignal, so closing the modal cancels a pending
-// send/verify instead of resolving into a toast.
+// Temporary development auth: the OTP step below is simulated on the client.
+// No OTP is delivered or verified on the server yet; the backend/database is
+// only used to check whether the identifier belongs to an existing account and
+// to create new users after the simulated OTP step. It honours the request's
+// AbortSignal, so closing the modal cancels a pending step instead of resolving
+// into a toast.
 function simulatedDelay(ms, signal) {
   return new Promise((resolve, reject) => {
     function onAbort() {
@@ -38,6 +41,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const [isClosing, setIsClosing] = useState(false);
   const [step, setStep] = useState("identifier"); // 'identifier' | 'otp' | 'profile'
   const [identifier, setIdentifier] = useState("");
+  const [existingUser, setExistingUser] = useState(null);
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [isAllSelected, setIsAllSelected] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -101,6 +105,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
       setIsClosing(false);
       setStep("identifier");
       setIdentifier("");
+      setExistingUser(null);
       setOtp(["", "", "", "", "", ""]);
       setIsAllSelected(false);
       setIsVerifying(false);
@@ -127,6 +132,15 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
   if (!isOpen && !isClosing) return null;
 
+  // Maps a backend user row (from lookup or create) to the AuthContext profile
+  // shape, preserving the MySQL user ID and profile details.
+  const profileFromUser = (user) => ({
+    id: user.id,
+    name: `${user.first_name || ""} ${user.last_name || ""}`.trim(),
+    email: user.email || "",
+    phone: user.phone || "",
+  });
+
   const handleIdentifierSubmit = async (e) => {
     e.preventDefault();
     const val = identifier.trim();
@@ -146,19 +160,12 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     sendAbortRef.current = controller;
 
     try {
-      /*
-      // Uncomment this block when your backend /api/send-otp route is ready
-      const backendIdentifier = isEmail ? val : phone;
-      const res = await fetch("/api/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: backendIdentifier }),
-        signal: controller.signal
-      });
-      if (!res.ok) throw new Error("API error");
-      */
+      // Backend/database is the source of truth for whether an account exists.
+      const result = await lookupUser(val, { signal: controller.signal });
+      if (!isMountedRef.current) return;
+      setExistingUser(result.exists && result.user ? result.user : null);
 
-      // Simulated delay since backend isn't connected yet
+      // Temporary dev behaviour: OTP is simulated on the client only.
       await simulatedDelay(800, controller.signal);
 
       if (!isMountedRef.current) return;
@@ -167,7 +174,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     } catch (error) {
       if (error.name === "AbortError") return;
       if (!isMountedRef.current) return;
-      toast.error("Failed to send verification code. Please try again.");
+      toast.error(error.message || "Could not check your account. Please try again.");
     } finally {
       if (isMountedRef.current) setIsSending(false);
       if (sendAbortRef.current === controller) sendAbortRef.current = null;
@@ -190,43 +197,25 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     verifyAbortRef.current = controller;
 
     try {
-      /*
-      // Uncomment this block when your backend /api/check-user route is ready
-      const { email, phone } = parseIdentifier(identifier);
-      const backendIdentifier = email || phone;
-      const res = await fetch("/api/check-user", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: backendIdentifier, otp: enteredOtp }),
-        signal: controller.signal
-      });
-      if (!res.ok) throw new Error("API error");
-      const { isNewUser } = await res.json();
-      */
-
-      // Simulated delay and mock response since backend isn't connected yet.
+      // Temporary dev behaviour: any 6-digit OTP is accepted. No OTP is
+      // delivered or verified on the backend in this phase.
       await simulatedDelay(800, controller.signal);
 
       if (!isMountedRef.current) return;
 
-      // Dummy new/returning check: an identifier that already completed profile
-      // setup before is treated as a returning user and skips the profile step.
-      const normalizedId = normalizeIdentifier(identifier);
-      const existingProfile = readKnownUsers()[normalizedId];
-      const isNewUser = !existingProfile;
-
       toast.success("Successfully verified!");
 
-      if (isNewUser) {
-        setStep("profile");
+      if (existingUser) {
+        const profile = profileFromUser(existingUser);
+        handleClose();
+
+        navTimeoutRef.current = setTimeout(() => {
+          onLoginSuccess(profile);
+        }, 250);
         return;
       }
 
-      handleClose();
-
-      navTimeoutRef.current = setTimeout(() => {
-        onLoginSuccess(existingProfile);
-      }, 250);
+      setStep("profile");
     } catch (error) {
       if (error.name === "AbortError") return;
       if (!isMountedRef.current) return;
@@ -253,8 +242,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
   // Validates the profile step, persists the new user through the backend and
   // hands the returned profile to the existing AuthContext via `onLoginSuccess`,
-  // preserving the email/phone captured earlier. The password is intentionally
-  // neither sent nor persisted while authentication remains a dummy flow.
+  // preserving the MySQL user ID and the email/phone captured earlier. The
+  // password is intentionally neither sent nor persisted in this dev flow.
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
     if (isRegistering) return;
@@ -282,27 +271,31 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     profileAbortRef.current = controller;
 
     try {
-      const created = await createUser(
-        {
-          first_name: firstName,
-          last_name: lastName,
-          dob: profileForm.dob,
-          email: isEmail ? email : null,
-          phone: isEmail ? null : phone,
-        },
-        { signal: controller.signal }
-      );
+      let user;
+      try {
+        user = await createUser(
+          {
+            first_name: firstName,
+            last_name: lastName,
+            dob: profileForm.dob,
+            email: isEmail ? email : null,
+            phone: isEmail ? null : phone,
+          },
+          { signal: controller.signal }
+        );
+      } catch (error) {
+        // Duplicate-account race: another request created this account after
+        // the initial lookup. Re-check the backend and sign in with that user
+        // instead of showing a duplicate-account error.
+        if (error.status !== 409) throw error;
+        const result = await lookupUser(identifier, { signal: controller.signal });
+        if (!result.exists || !result.user) throw error;
+        user = result.user;
+      }
 
       if (!isMountedRef.current) return;
 
-      const profile = {
-        id: created.id,
-        name: `${created.first_name} ${created.last_name}`.trim(),
-        email: created.email || "",
-        phone: created.phone || "",
-      };
-
-      rememberUser(normalizeIdentifier(identifier), profile);
+      const profile = profileFromUser(user);
 
       handleClose();
 
@@ -312,7 +305,12 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
     } catch (error) {
       if (error.name === "AbortError") return;
       if (!isMountedRef.current) return;
-      toast.error(error.message || "Could not create your account. Please try again.");
+      // Never surface backend duplicate-account wording in the unified flow.
+      toast.error(
+        error.status === 409
+          ? "This account is already available. Please try logging in again."
+          : error.message || "Could not create your account. Please try again."
+      );
     } finally {
       if (isMountedRef.current) setIsRegistering(false);
       if (profileAbortRef.current === controller) profileAbortRef.current = null;
@@ -341,6 +339,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
                   return;
                 }
                 setStep("identifier");
+                setExistingUser(null);
                 setOtp(["", "", "", "", "", ""]);
                 setIsAllSelected(false);
               }}

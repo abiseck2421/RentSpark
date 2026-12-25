@@ -74,6 +74,18 @@ export const createProperty = async (propertyData) => {
 };
 
 /**
+ * Looks up an existing account by email or phone.
+ * The backend/database is the source of truth for whether an identifier exists.
+ */
+export const lookupUser = async (identifier, { signal } = {}) => {
+  const response = await fetch(
+    `${BASE_URL}/users/lookup?identifier=${encodeURIComponent(identifier)}`,
+    { signal }
+  );
+  return handleResponse(response);
+};
+
+/**
  * Creates a user in the backend from the signup flow. The password collected by
  * the UI is intentionally not sent: dummy authentication does not store
  * passwords yet, and the server leaves password_hash NULL.

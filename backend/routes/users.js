@@ -137,6 +137,35 @@ function parseDateOfBirth(value, errors) {
   return dob;
 }
 
+function normalizeIdentifier(value) {
+  const raw = typeof value === 'string' ? value.trim() : String(value ?? '').trim();
+  if (!raw) return { type: null, email: null, phone: null, normalized: null };
+
+  if (raw.includes('@')) {
+    const errors = [];
+    const email = parseEmail(raw, errors);
+    return { type: 'email', email, phone: null, normalized: email };
+  }
+
+  const errors = [];
+  const phone = parsePhone(raw, errors);
+  return { type: 'phone', email: null, phone, normalized: phone };
+}
+
+function formatUser(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    first_name: row.first_name,
+    last_name: row.last_name,
+    dob: row.dob,
+    email: row.email ?? null,
+    phone: row.phone ?? null,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
+}
+
 async function findExistingUser(column, value) {
   if (!value) return null;
 
@@ -147,6 +176,74 @@ async function findExistingUser(column, value) {
 
   return rows[0] ?? null;
 }
+
+const USER_SELECT = `
+  SELECT id, first_name, last_name,
+         DATE_FORMAT(dob, '%Y-%m-%d') AS dob,
+         email, phone, created_at, updated_at
+  FROM users
+`;
+
+async function findUserByIdentity({ email, phone }) {
+  if (email) {
+    const [rows] = await pool.execute(`${USER_SELECT} WHERE email = ? LIMIT 1`, [email]);
+    if (rows[0]) return rows[0];
+  }
+  if (phone) {
+    const [rows] = await pool.execute(`${USER_SELECT} WHERE phone = ? LIMIT 1`, [phone]);
+    if (rows[0]) return rows[0];
+  }
+  return null;
+}
+
+// GET /api/users/lookup?identifier=...
+//
+// Looks up an existing user by email or phone (same normalization as signup).
+// Used by the unified auth modal to decide between login and signup without
+// relying on client-side localStorage. Returns only non-sensitive profile data.
+router.get('/lookup', async (req, res) => {
+  const rawIdentifier = typeof req.query.identifier === 'string' ? req.query.identifier : '';
+
+  if (!rawIdentifier.trim()) {
+    return res.status(400).json({ success: false, error: 'identifier is required' });
+  }
+
+  const identity = normalizeIdentifier(rawIdentifier);
+  if (!identity.normalized) {
+    const message =
+      identity.type === 'email'
+        ? 'Please enter a valid email address.'
+        : 'Please enter a valid phone number.';
+    return res.status(400).json({ success: false, error: message });
+  }
+
+  try {
+    const column = identity.type === 'email' ? 'email' : 'phone';
+    const [rows] = await pool.execute(
+      `${USER_SELECT} WHERE ${column} = ? LIMIT 1`,
+      [identity.normalized]
+    );
+
+    const user = rows[0] ? formatUser(rows[0]) : null;
+    return res.json({
+      success: true,
+      data: {
+        exists: Boolean(user),
+        user,
+        identifier: {
+          type: identity.type,
+          value: identity.normalized,
+        },
+      },
+    });
+  } catch (error) {
+    console.error('Error looking up user:', error);
+    return res.status(500).json({
+      success: false,
+      error: 'Internal server error while checking the account.',
+    });
+  }
+});
 
 // POST /api/users
 //
@@ -185,6 +282,19 @@ router.post('/', async (req, res) => {
       if (existingEmail) conflicts.push('email');
       if (existingPhone) conflicts.push('phone');
 
+      // For the unified dev-auth flow, treat a duplicate create as "account exists"
+      // and return the existing profile so the client can sign in instead of showing
+      // a duplicate-account error. Real OTP verification will replace this behavior.
+      const existing = await findUserByIdentity({ email, phone });
+      if (existing) {
+        return res.status(200).json({
+          success: true,
+          data: formatUser(existing),
+          existing: true,
+          fields: conflicts,
+        });
+      }
+
       return res.status(409).json({
         success: false,
         error: `An account with this ${conflicts.join(' and ')} already exists.`,
@@ -199,17 +309,27 @@ router.post('/', async (req, res) => {
     );
 
     const [rows] = await pool.execute(
-      `SELECT id, first_name, last_name,
-              DATE_FORMAT(dob, '%Y-%m-%d') AS dob,
-              email, phone, created_at, updated_at
-       FROM users
-       WHERE id = ?`,
+      `${USER_SELECT} WHERE id = ?`,
       [result.insertId]
     );
 
-    return res.status(201).json({ success: true, data: rows[0] });
+    return res.status(201).json({ success: true, data: formatUser(rows[0]) });
   } catch (error) {
     if (error.code === 'ER_DUP_ENTRY') {
+      // Race condition: another request created the user between the check and insert.
+      // Return the existing user so the unified dev-auth flow can continue gracefully.
+      try {
+        const existing = await findUserByIdentity({ email, phone });
+        if (existing) {
+          return res.status(200).json({
+            success: true,
+            data: formatUser(existing),
+            existing: true,
+          });
+        }
+      } catch (lookupError) {
+        console.error('Error resolving duplicate user after race:', lookupError);
+      }
       return res.status(409).json({
         success: false,
         error: 'An account with this email or phone number already exists.',

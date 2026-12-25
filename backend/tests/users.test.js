@@ -95,6 +95,21 @@ async function postUser(payload) {
   return { status: response.status, body };
 }
 
+async function lookupUser(identifier) {
+  const response = await fetch(
+    `${BASE_URL}/api/users/lookup?identifier=${encodeURIComponent(identifier)}`
+  );
+
+  let body = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+
+  return { status: response.status, body };
+}
+
 async function findUserById(id) {
   const [[row]] = await db.query(
     `SELECT id, first_name, last_name,
@@ -348,7 +363,7 @@ test('rejects an invalid date of birth', async () => {
   assert.match(future.body.error, /dob cannot be in the future/);
 });
 
-test('prevents duplicate email addresses after normalization', async () => {
+test('prevents duplicate email addresses after normalization and returns the existing user', async () => {
   const email = makeEmail('duplicate-email');
   const first = await postUser(userPayload({ email, phone: makePhone() }));
   assert.equal(first.status, 201, JSON.stringify(first.body));
@@ -357,15 +372,18 @@ test('prevents duplicate email addresses after normalization', async () => {
     userPayload({ email: `  ${email.toUpperCase()}  `, phone: makePhone() })
   );
 
-  assert.equal(duplicate.status, 409, JSON.stringify(duplicate.body));
-  assert.match(duplicate.body.error, /email/);
+  assert.equal(duplicate.status, 200, JSON.stringify(duplicate.body));
+  assert.equal(duplicate.body.success, true);
+  assert.equal(duplicate.body.existing, true);
+  assert.equal(duplicate.body.data.id, first.body.data.id);
   assert.deepEqual(duplicate.body.fields, ['email']);
+  assert.equal(duplicate.body.error, undefined, 'unified flow must not show a duplicate-account message');
 
   const rows = await findUsersByEmail(email);
   assert.equal(rows.length, 1, 'the duplicate email must not create a second row');
 });
 
-test('prevents duplicate phone numbers after normalization', async () => {
+test('prevents duplicate phone numbers after normalization and returns the existing user', async () => {
   const phone = makePhone();
   const first = await postUser(userPayload({ email: makeEmail('duplicate-phone'), phone }));
   assert.equal(first.status, 201, JSON.stringify(first.body));
@@ -377,10 +395,61 @@ test('prevents duplicate phone numbers after normalization', async () => {
     })
   );
 
-  assert.equal(duplicate.status, 409, JSON.stringify(duplicate.body));
-  assert.match(duplicate.body.error, /phone/);
+  assert.equal(duplicate.status, 200, JSON.stringify(duplicate.body));
+  assert.equal(duplicate.body.success, true);
+  assert.equal(duplicate.body.existing, true);
+  assert.equal(duplicate.body.data.id, first.body.data.id);
   assert.deepEqual(duplicate.body.fields, ['phone']);
+  assert.equal(duplicate.body.error, undefined, 'unified flow must not show a duplicate-account message');
 
   const rows = await findUsersByPhone(phone);
   assert.equal(rows.length, 1, 'the duplicate phone must not create a second row');
+});
+
+test('lookup reports a new identifier before signup and the existing user afterwards', async () => {
+  const email = makeEmail('lookup-new');
+  const phone = makePhone();
+
+  const before = await lookupUser(`  ${email.toUpperCase()}  `);
+  assert.equal(before.status, 200, JSON.stringify(before.body));
+  assert.equal(before.body.success, true);
+  assert.equal(before.body.data.exists, false);
+  assert.equal(before.body.data.user, null);
+  assert.deepEqual(before.body.data.identifier, { type: 'email', value: email });
+
+  const created = await postUser(
+    userPayload({ email, phone, first_name: 'Lookup', last_name: 'Tester', dob: '1992-06-15' })
+  );
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+
+  const after = await lookupUser(`  ${email.toUpperCase()}  `);
+  assert.equal(after.status, 200, JSON.stringify(after.body));
+  assert.equal(after.body.data.exists, true);
+  assert.equal(after.body.data.user.id, created.body.data.id);
+  assert.equal(after.body.data.user.first_name, 'Lookup');
+  assert.equal(after.body.data.user.last_name, 'Tester');
+  assert.equal(after.body.data.user.dob, '1992-06-15');
+  assert.equal(after.body.data.user.email, email);
+  assert.equal(after.body.data.user.phone, phone);
+  assert.equal(after.body.data.user.password_hash, undefined);
+
+  const byPhone = await lookupUser(`+91 ${phone.slice(0, 5)}-${phone.slice(5)}`);
+  assert.equal(byPhone.status, 200, JSON.stringify(byPhone.body));
+  assert.equal(byPhone.body.data.exists, true);
+  assert.equal(byPhone.body.data.user.id, created.body.data.id);
+  assert.deepEqual(byPhone.body.data.identifier, { type: 'phone', value: phone });
+});
+
+test('lookup rejects a missing or invalid identifier', async () => {
+  const missing = await lookupUser('   ');
+  assert.equal(missing.status, 400, JSON.stringify(missing.body));
+  assert.match(missing.body.error, /identifier is required/);
+
+  const badEmail = await lookupUser('user@invalid');
+  assert.equal(badEmail.status, 400, JSON.stringify(badEmail.body));
+  assert.match(badEmail.body.error, /valid email/);
+
+  const badPhone = await lookupUser('12345');
+  assert.equal(badPhone.status, 400, JSON.stringify(badPhone.body));
+  assert.match(badPhone.body.error, /valid phone number/);
 });
