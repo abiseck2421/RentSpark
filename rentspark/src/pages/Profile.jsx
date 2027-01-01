@@ -28,7 +28,7 @@ function getInitials(name) {
 
 const quickLinks = [
   {
-    to: "/rentals",
+    to: "/my-bookings",
     icon: CalendarCheck,
     title: "My Bookings",
     description: "Browse and manage your stays",

@@ -187,3 +187,25 @@ export const bookProperty = async (id, bookingData = {}) => {
 
   return handleResponse(response);
 };
+
+/**
+ * Fetches every booking belonging to the given database user id.
+ * `signal` allows callers to abort an in-flight request on unmount.
+ */
+export const getMyBookings = async (userId, { signal } = {}) => {
+  let response;
+
+  try {
+    response = await fetch(
+      `${BASE_URL}/bookings/my-bookings?user_id=${encodeURIComponent(userId)}`,
+      { signal }
+    );
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+    throw new Error(
+      "Unable to reach the booking service. Please check your connection and try again."
+    );
+  }
+
+  return handleResponse(response);
+};

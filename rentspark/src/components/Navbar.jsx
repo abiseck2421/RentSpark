@@ -112,8 +112,14 @@ export default function Navbar() {
                       <button className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 font-medium transition-colors cursor-pointer bg-transparent border-none">
                         Messages
                       </button>
-                      <button className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 font-medium transition-colors cursor-pointer bg-transparent border-none">
-                        Trips
+                      <button
+                        onClick={() => {
+                          setIsProfileMenuOpen(false);
+                          navigate('/my-bookings');
+                        }}
+                        className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 font-medium transition-colors cursor-pointer bg-transparent border-none"
+                      >
+                        My Bookings
                       </button>
                       <div className="border-t border-gray-100 my-1"></div>
                       <button 

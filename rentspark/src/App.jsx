@@ -8,6 +8,7 @@ import BecomeHost from "./pages/BecomeHost";
 import PropertyDetails from "./pages/PropertyDetails";
 import Wishlist from "./pages/Wishlist";
 import Profile from "./pages/Profile";
+import MyBookings from "./pages/MyBookings";
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
             <Route path="/property/:id" element={<PropertyDetails />} />
             <Route path="/wishlist" element={<Wishlist />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/my-bookings" element={<MyBookings />} />
           </Routes>
         </AuthProvider>
       </Router>
